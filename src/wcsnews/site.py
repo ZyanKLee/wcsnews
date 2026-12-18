@@ -1,4 +1,4 @@
-"""Baut die statische Website aus den gespeicherten Ausgaben."""
+"""Baut die statische Website aus Feed, Community-Liste und Terminen."""
 
 import shutil
 from collections import Counter
@@ -9,10 +9,12 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .community import KIND_LABELS
 from .event_types import EventTypes, load_event_types
-from .model import SECTIONS, Edition
+from .model import KINDS, Item
 
 HERE = Path(__file__).parent
 SITE_NAME = "WCS Neuigkeiten"
+FRONT_PAGE_ITEMS = 60  # so viele Beiträge zeigt die Startseite, ältere stehen im Archiv
+FEED_ITEMS = 50
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember"]  # fmt: skip
 
@@ -29,8 +31,21 @@ def german_weekday(iso: str) -> str:
     return f"{WEEKDAYS[day.weekday()]}, {german_date(day)}"
 
 
+def german_month(key: str) -> str:
+    year, month = key.split("-")
+    return f"{MONTHS[int(month) - 1]} {year}"
+
+
+def by_month(items: list[Item]) -> dict[str, list[Item]]:
+    """Beiträge nach Monat ihres Erscheinens, neuester Monat zuerst."""
+    months: dict[str, list[Item]] = {}
+    for item in sorted(items, key=lambda i: i.published, reverse=True):
+        months.setdefault(item.published[:7], []).append(item)
+    return months
+
+
 def build_site(
-    editions: list[Edition],
+    items: list[Item],
     sites: list[dict],
     status: dict,
     events: list,
@@ -39,7 +54,7 @@ def build_site(
     plausible: str | None = None,
     types: EventTypes | None = None,
 ) -> None:
-    """editions: neueste zuerst. Ohne site_url bleiben alle Links relativ (lokal ansehbar)."""
+    """Ohne site_url bleiben alle Links relativ, die Seite lässt sich dann lokal ansehen."""
     types = types or load_event_types()
     if plausible is not None and not plausible.startswith("https://"):
         raise ValueError("Das Plausible-Skript muss eine https-Adresse sein")
@@ -56,9 +71,10 @@ def build_site(
         lstrip_blocks=True,
     )
     env.filters["german_date"] = german_date
+    env.filters["german_month"] = german_month
+    env.filters["german_day"] = lambda iso: german_date(date.fromisoformat(iso[:10]))
     shared = {
         "site_name": SITE_NAME,
-        "sections": SECTIONS,
         "plausible": plausible,
         "site_url": site_url.rstrip("/"),
     }
@@ -69,22 +85,27 @@ def build_site(
         depth = path.count("/")
         root = "../" * depth
         target.write_text(
-            env.get_template(template).render(**shared, root=root, **context), encoding="utf-8"
+            env.get_template(template).render(**{**shared, "root": root, **context}), encoding="utf-8"
         )
 
-    latest = editions[0] if editions else None
-    write("index.html", "edition.html", edition=latest, active="feed",
-          previous=editions[1] if len(editions) > 1 else None)  # fmt: skip
-    for i, edition in enumerate(editions):
+    items = sorted(items, key=lambda i: i.published, reverse=True)
+    months = by_month(items)
+    kinds = [k for k in KINDS if any(i.kind == k[0] for i in items)]
+    write("index.html", "feed.html", months=by_month(items[:FRONT_PAGE_ITEMS]), kinds=kinds,
+          active="feed", more=len(items) > FRONT_PAGE_ITEMS)  # fmt: skip
+    keys = list(months)
+    for n, key in enumerate(keys):
         write(
-            f"{edition.day.isoformat()}/index.html",
-            "edition.html",
-            edition=edition,
+            f"archiv/{key}/index.html",
+            "feed.html",
+            months={key: months[key]},
+            kinds=kinds,
             active="archive",
-            previous=editions[i + 1] if i + 1 < len(editions) else None,
-            following=editions[i - 1] if i > 0 else None,
+            month=key,
+            newer=keys[n - 1] if n > 0 else None,
+            older=keys[n + 1] if n + 1 < len(keys) else None,
         )
-    write("archiv/index.html", "archive.html", editions=editions, active="archive")
+    write("archiv/index.html", "archive.html", months=months, active="archive")
 
     groups = {}
     for site in sites:
@@ -114,6 +135,6 @@ def build_site(
 
     updated = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     (output / "feed.xml").write_text(
-        env.get_template("feed.xml").render(**shared, editions=editions[:30], updated=updated),
+        env.get_template("feed.xml").render(**shared, items=items[:FEED_ITEMS], updated=updated),
         encoding="utf-8",
     )

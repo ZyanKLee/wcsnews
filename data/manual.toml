@@ -1,5 +1,5 @@
 # Von Hand ergänzte Beiträge, vor allem Instagram-Reels (Instagram lässt sich nicht
-# automatisch lesen). Ein Block je Beitrag, der nächste Lauf nimmt ihn auf.
+# automatisch lesen). Ein Block je Beitrag, der nächste Lauf nimmt ihn in den Feed auf.
 #
 # [[item]]
 # url    = "https://www.instagram.com/reel/XXXXXXXX/"

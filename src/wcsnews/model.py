@@ -1,13 +1,13 @@
-"""Datenmodell: ein Beitrag im Feed und eine Ausgabe (ein Tag)."""
+"""Datenmodell: ein Beitrag im Feed."""
 
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
+from datetime import datetime
 
-# Reihenfolge der Abschnitte auf der Seite
-SECTIONS = [
-    ("video", "Videos"),
-    ("short", "Shorts & Reels"),
-    ("news", "News & Blogs"),
+# Arten von Beiträgen, in der Reihenfolge der Filter auf der Seite
+KINDS = [
+    ("video", "Videos", "🎬"),
+    ("short", "Shorts & Reels", "📱"),
+    ("news", "News & Blogs", "📰"),
 ]
 
 
@@ -21,6 +21,7 @@ class Item:
     lang: str = ""
     summary: str = ""
     thumbnail: str = ""
+    found: str = ""  # Tag, an dem der Lauf den Beitrag zuerst gesehen hat (JJJJ-MM-TT)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -28,12 +29,3 @@ class Item:
     @property
     def published_at(self) -> datetime:
         return datetime.fromisoformat(self.published)
-
-
-@dataclass(frozen=True)
-class Edition:
-    day: date
-    items: list[Item]
-
-    def section(self, kind: str) -> list[Item]:
-        return [i for i in self.items if i.kind == kind]

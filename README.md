@@ -1,9 +1,9 @@
 # wcsnews
 
-Ein täglicher Feed rund um West Coast Swing und eine Sammlung nicht-kommerzieller
-Community-Seiten in Deutschland. Aufbau nach dem Vorbild von `explore-gh`: ein täglicher
-Lauf in GitHub Actions speichert eine unveränderliche Ausgabe als JSON, daraus entsteht eine
-statische Seite auf GitHub Pages mit Archiv und Atom-Feed.
+Ein fortlaufender Feed rund um West Coast Swing, eine Terminübersicht und eine Sammlung
+nicht-kommerzieller Community-Seiten in Deutschland. Ein täglicher Lauf in GitHub Actions
+hängt neue Beiträge an `data/items.json` an. Daraus entsteht eine statische Seite auf GitHub
+Pages mit Monatsarchiv und Atom-Feed.
 
 ## Was der Feed zeigt
 
@@ -22,8 +22,11 @@ oder Online-Kursen werben, nimmt das Projekt nicht auf. Zusätzlich fällt jeder
 Beitrag weg, dessen Titel oder Beschreibung so etwas enthält (`ADVERTISING` in
 `src/wcsnews/feeds.py`).
 
-Ein Beitrag erscheint genau einmal: in der ersten Ausgabe, in der er neu ist und höchstens
-sieben Tage alt. Je Quelle gibt es höchstens vier Beiträge am Tag.
+Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
+Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze
+Geschichte mitbringt. Die Startseite zeigt die 60 neuesten Beiträge, ältere stehen im
+Monatsarchiv. Wird eine Quelle aus `sources.toml` entfernt, verschwinden auch ihre Beiträge
+von der Seite.
 
 ## Community-Sammlung
 
@@ -59,7 +62,7 @@ wenn man sie öffnet.
 ## Quellen ergänzen
 
 - Blog oder Newsletter mit Feed: Block `[[source]]` mit `kind = "news"` und `url`.
-- YouTube-Kanal: `uv run wcsnews youtube-id @kanalname`, die Ausgabe als `youtube = "UC…"`
+- YouTube-Kanal: `uv run wcsnews youtube-id @kanalname`, das Ergebnis als `youtube = "UC…"`
   eintragen.
 - Community-Seite: Block `[[site]]` in `community.toml`.
 
@@ -67,7 +70,7 @@ wenn man sie öffnet.
 
 ```
 uv sync
-uv run wcsnews collect          # Ausgabe des Tages
+uv run wcsnews collect          # neue Beiträge an den Feed anhängen
 uv run wcsnews check-community
 uv run wcsnews site             # baut _site/, index.html im Browser öffnen
 uv run pytest

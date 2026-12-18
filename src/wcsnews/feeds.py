@@ -153,7 +153,10 @@ def video_id(url: str) -> str | None:
 
 
 def is_youtube_short(client: httpx.Client, url: str) -> bool:
-    """YouTube antwortet auf /shorts/ID mit 200, wenn es ein Short ist, sonst mit 303."""
+    """Der Feed verlinkt Shorts meist schon als /shorts/ID. Sonst fragt die Funktion nach:
+    YouTube antwortet auf /shorts/ID mit 200, wenn es ein Short ist, sonst mit 303."""
+    if "/shorts/" in url:
+        return True
     vid = video_id(url)
     if vid is None:
         return False

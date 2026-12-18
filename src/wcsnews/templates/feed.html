@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if month %}{{ month | german_month }} · {% endif %}{{ site_name }}{% endblock %}
+{% block content %}
+{% if month %}
+<h1>{{ month | german_month }}</h1>
+{% else %}
+<h1>Neues rund um West Coast Swing</h1>
+<p>Videos, Shorts und Beiträge aus der Community, neueste zuerst. Ohne Werbung: Beiträge mit Rabattcodes, Kurs- oder Mitgliedschaftswerbung fallen heraus.</p>
+{% endif %}
+
+{% if kinds | length > 1 %}
+<div class="chips" id="kind-filter" role="group" aria-label="Art des Beitrags" hidden>
+  {% for key, label, emoji in kinds %}
+  <button type="button" class="chip" data-kind="{{ key }}" aria-pressed="true" style="--chip: var(--accent)">{{ emoji }} {{ label }}</button>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not months %}<p>Noch keine Beiträge.</p>{% endif %}
+{% for key, items in months.items() %}
+<section class="month">
+  {% if not month %}<h2>{{ key | german_month }}</h2>{% endif %}
+  <ul class="items">
+  {% for item in items %}
+    <li class="item" data-kind="{{ item.kind }}">
+      {% if item.thumbnail %}<a class="thumb" href="{{ item.url }}" tabindex="-1" aria-hidden="true"><img src="{{ item.thumbnail }}" alt="" loading="lazy"></a>{% endif %}
+      <div>
+        <a class="title" href="{{ item.url }}" rel="noopener">{{ item.title }}</a>
+        <div class="meta">{% for k, label, emoji in kinds if k == item.kind %}{{ emoji }} {% endfor %}{{ item.source }}{% if item.lang %} · {{ item.lang | upper }}{% endif %} · {{ item.published | german_day }}</div>
+        {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+<p class="pager">
+  {% if month %}
+    {% if newer %}<a href="{{ root }}archiv/{{ newer }}/index.html">← {{ newer | german_month }}</a>{% else %}<span></span>{% endif %}
+    {% if older %}<a href="{{ root }}archiv/{{ older }}/index.html">{{ older | german_month }} →</a>{% endif %}
+  {% elif more %}
+    <a href="{{ root }}archiv/index.html">Ältere Beiträge im Archiv →</a>
+  {% endif %}
+</p>
+<script src="{{ root }}feed.js" defer></script>
+{% endblock %}

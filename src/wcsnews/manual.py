@@ -1,7 +1,7 @@
 """Von Hand eingetragene Beiträge, vor allem Instagram-Reels.
 
 Instagram erlaubt kein automatisches Auslesen. Wer ein gutes Reel findet, trägt es in
-data/manual.toml ein, der nächste Lauf nimmt es in die Ausgabe auf.
+data/manual.toml ein, der nächste Lauf nimmt es in den Feed auf.
 """
 
 import tomllib

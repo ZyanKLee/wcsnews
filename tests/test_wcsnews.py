@@ -1,9 +1,9 @@
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.edition import EditionStore, select
 from wcsnews.feeds import parse_feed, plain_text
-from wcsnews.model import Edition, Item
+from wcsnews.model import Item
+from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
 from wcsnews.site import build_site
 
@@ -50,23 +50,27 @@ def test_plain_text_truncates():
     assert plain_text("<p>" + "wort " * 200 + "</p>").endswith("…")
 
 
-def test_select_drops_seen_old_duplicate_and_caps_per_source():
-    today = date(2026, 12, 18)
-    now = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
-    cands = [item(f"https://e/{n}", published=f"2026-12-1{n}T10:00:00+00:00") for n in range(1, 8)]
-    cands += [item("https://e/old", published="2026-12-01T10:00:00+00:00"), cands[0]]
-    chosen = select(cands, {"https://e/7"}, today, now=now)
-    urls = [i.url for i in chosen]
-    assert "https://e/old" not in urls and "https://e/7" not in urls
-    assert len(urls) == 4 and len(set(urls)) == 4  # MAX_PER_SOURCE
-    assert urls[0] == "https://e/6"  # neueste zuerst
+def test_new_items_keeps_only_unknown_urls_and_stamps_found_day():
+    known = [item("https://e/1")]
+    candidates = [item("https://e/1"), item("https://e/2"), item("https://e/2"), item("https://e/3")]
+    fresh = new_items(candidates, known, date(2026, 12, 18))
+    assert [i.url for i in fresh] == ["https://e/2", "https://e/3"]
+    assert {i.found for i in fresh} == {"2026-12-18"}
+    ancient = item("https://e/ancient", published="2017-08-18T10:00:00+00:00")
+    assert new_items([ancient], [], date(2026, 12, 18)) == []
 
 
-def test_store_roundtrip(tmp_path):
-    store = EditionStore(tmp_path)
-    store.save(Edition(date(2026, 12, 18), [item("https://e/1")]))
-    assert store.exists(date(2026, 12, 18))
-    assert store.seen_urls() == {"https://e/1"}
+def test_short_urls_are_recognised_without_request():
+    from wcsnews.feeds import is_youtube_short
+
+    assert is_youtube_short(None, "https://www.youtube.com/shorts/ErLzTZlORKM")
+
+
+def test_store_roundtrip_sorts_newest_first(tmp_path):
+    store = ItemStore(tmp_path / "items.json")
+    assert store.load() == []
+    store.save([item("https://e/old", published="2026-11-01T10:00:00+00:00"), item("https://e/new")])
+    assert [i.url for i in store.load()] == ["https://e/new", "https://e/old"]
 
 
 def test_status_remembers_first_failure_day():
@@ -79,14 +83,18 @@ def test_status_remembers_first_failure_day():
 def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
     evil = Item(url="https://e/1", title="<script>x</script>", source="S", kind="news",
                 published="2026-12-17T10:00:00+00:00")  # fmt: skip
-    editions = [Edition(date(2026, 12, 18), [evil])]
+    older = item("https://e/0", published="2026-11-03T10:00:00+00:00")
     sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
-    build_site(editions, sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
+    build_site([older, evil], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
-    assert (tmp_path / "out" / "2026-12-18" / "index.html").exists()
+    assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
+    assert "Dezember 2026" in (tmp_path / "out" / "archiv" / "2026-12" / "index.html").read_text()
+    archive = (tmp_path / "out" / "archiv" / "index.html").read_text()
+    assert "archiv/2026-11/index.html" in archive
     assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
-    assert (tmp_path / "out" / "feed.xml").exists()
+    feed = (tmp_path / "out" / "feed.xml").read_text()
+    assert feed.count("<entry>") == 2 and "&lt;script&gt;" in feed
 
 
 def test_shipped_community_list_is_valid():

@@ -2,66 +2,58 @@
 
 import argparse
 import sys
+import tomllib
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from . import community
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse
-from .edition import EditionStore, select
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client
 from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
 from .ical import load_events, save_events, upcoming
 from .manual import load_manual
-from .model import Edition
 from .site import build_site
+from .store import ItemStore, new_items
 
 DATA = Path("data")
 
 
-def collect(args) -> int:
-    import tomllib
-
-    store = EditionStore(DATA / "editions")
-    today = datetime.now(UTC).date() if args.day is None else datetime.fromisoformat(args.day).date()
-    if store.exists(today) and not args.force:
-        print(f"Die Ausgabe vom {today} gibt es schon.")
-        return 0
-
+def load_sources() -> list[dict]:
+    """Quellen aus sources.toml und die Feeds der Community-Seiten."""
     sources = tomllib.loads((DATA / "sources.toml").read_text(encoding="utf-8"))["source"]
     sites = community.load_sites(DATA / "community.toml")
-    sources += [
+    return sources + [
         {"name": s["name"], "kind": "news", "lang": "de", "url": s["feed"]}
         for s in sites
         if s.get("feed") and s["feed"] not in {x.get("url") for x in sources}
     ]
 
+
+def collect(args) -> int:
+    """Alle Quellen lesen und neue Beiträge an den Feed anhängen."""
+    store = ItemStore(DATA / "items.json")
+    known = store.load()
+    today = datetime.now(UTC).date()
     candidates, failures = [], []
     with make_client() as client:
-        for source in sources:
+        for source in load_sources():
             try:
                 candidates += fetch_source(client, source)
             except SourceUnavailable as error:
                 failures.append(str(error))
         candidates += load_manual(DATA / "manual.toml")
-        seen = store.seen_urls(before=today)
-        items = select(candidates, seen, today)
-        # Kurzvideos erst jetzt prüfen: Das kostet eine Anfrage je Video.
-        items = [
-            i.__class__(**{**i.to_dict(), "kind": "short"})
-            if i.kind == "video" and is_youtube_short(client, i.url)
-            else i
-            for i in items
+        fresh = new_items(candidates, known, today)
+        # Kurzvideos nur bei neuen Beiträgen prüfen: Das kostet eine Anfrage je Video.
+        fresh = [
+            replace(i, kind="short") if i.kind == "video" and is_youtube_short(client, i.url) else i
+            for i in fresh
         ]
-
     for failure in failures:
         print(f"::warning::{failure}")
-    if not candidates:
-        print("Keine Quelle hat geantwortet, es entsteht keine Ausgabe.", file=sys.stderr)
-        return 1
-    store.save(Edition(today, items))
-    print(f"Ausgabe vom {today}: {len(items)} Beiträge, {len(failures)} Quellen gestört.")
+    store.save(known + fresh)
+    print(f"{len(fresh)} neue Beiträge, {len(known) + len(fresh)} insgesamt, {len(failures)} Quellen gestört.")
     return 0
 
 
@@ -121,8 +113,10 @@ def collect_events(args) -> int:
 
 
 def site(args) -> int:
+    # Beiträge entfernter Quellen verschwinden von der Seite
+    shown = {s["name"] for s in load_sources()} | {i.source for i in load_manual(DATA / "manual.toml")}
     build_site(
-        EditionStore(DATA / "editions").load_all(),
+        [i for i in ItemStore(DATA / "items.json").load() if i.source in shown],
         community.load_sites(DATA / "community.toml"),
         community.load_status(DATA / "community-status.json"),
         load_events(DATA / "events.json"),
@@ -154,9 +148,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="wcsnews")
     commands = parser.add_subparsers(required=True)
 
-    p = commands.add_parser("collect", help="Quellen lesen und die Ausgabe des Tages speichern")
-    p.add_argument("--day", help="Tag als JJJJ-MM-TT, Standard: heute (UTC)")
-    p.add_argument("--force", action="store_true", help="vorhandene Ausgabe ersetzen")
+    p = commands.add_parser("collect", help="Quellen lesen, neue Beiträge an den Feed anhängen")
     p.set_defaults(run=collect)
 
     p = commands.add_parser("check-community", help="Prüfen, ob die Community-Seiten antworten")
