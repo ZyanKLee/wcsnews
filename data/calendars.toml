@@ -30,13 +30,6 @@ url = "https://www.wcs-hannover.de/feeds/region-termine.ics"
 region = "Hannover"
 
 [[calendar]]
-name = "Westie Community"
-role = "local"
-format = "ical"
-url = "https://westiecommunity.de/events/list/?ical=1"
-region = "Köln"
-
-[[calendar]]
 name = "FOMO.dance"
 role = "fallback"
 format = "fomo"

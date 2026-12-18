@@ -56,20 +56,6 @@ kind = "info"
 description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
 
 [[site]]
-name = "Westie Community"
-url = "https://westiecommunity.de/"
-region = "Nordrhein-Westfalen"
-kind = "info"
-description = "Kalender für Partys, Workshops, Bootcamps und Festivals in NRW, dazu der Newsletter WestiePost und ein Festival-Guide."
-
-[[site]]
-name = "WCS Germany"
-url = "https://www.wcsgermany.com/"
-region = "Überregional"
-kind = "info"
-description = "Treffpunkt der deutschen Szene: Karte der Tanzschulen, Kalender, Westipedia und Blog."
-
-[[site]]
 name = "FOMO.dance"
 url = "https://fomo.dance/"
 region = "Überregional"

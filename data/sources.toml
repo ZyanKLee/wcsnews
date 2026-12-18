@@ -40,10 +40,3 @@ name = "Swing Planet (YouTube)"
 kind = "video"
 lang = "en"
 youtube = "UCHT0NT-OBay233jFBn_IE-w"
-
-[[source]]
-name = "WCS Germany"
-kind = "news"
-lang = "de"
-url = "https://www.wcsgermany.com/blog-feed.xml"
-skip_urls = ["/en/"]   # englische Fassungen deutscher Beiträge

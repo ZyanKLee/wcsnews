@@ -30,7 +30,7 @@ vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
 `data/calendars.toml` listet die Kalender. `wcsnews collect-events` liest sie täglich, die
 Seite „Termine“ zeigt die nächsten 120 Tage.
 
-- **Lokale Kalender** (WCS Stuttgart, WCS Hannover, Westie Community für NRW) gelten immer.
+- **Lokale Kalender** (WCS Stuttgart, WCS Hannover) gelten immer.
 - **Sammelquellen** (FOMO.dance, Weekenders) füllen nur Lücken. Ihre Termine fallen weg,
   wenn sie im Umkreis von 25 km (einstellbar mit `covers_km`) um eine Stadt liegen, für die
   ein lokaler Kalender Termine führt.
