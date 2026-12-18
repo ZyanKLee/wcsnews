@@ -1,0 +1,34 @@
+# Sammlung nicht-kommerzieller Community-Seiten rund um West Coast Swing in Deutschland.
+#
+# Aufnahmeregel: Die Seite gehört einer Gruppe, einem Verein oder einer Einzelperson und
+# verkauft nichts (keine Tanzschule, kein Kursanbieter). Festivals ohne Gewinnabsicht
+# gehen als kind = "event".
+#
+# kind:   community = Gruppe oder Stammtisch, Termine und Neuigkeiten für die Region
+#         event     = Festival oder Wettbewerb
+#         info      = Kalender oder Verzeichnis für mehrere Orte
+# region: Ort oder Region, danach wird auf der Seite gruppiert
+# feed:   optional. Hat die Seite einen Feed, erscheinen ihre Beiträge im Tagesfeed.
+
+[[site]]
+name = "West Coast Swing Stuttgart"
+url = "https://wcsstuttgart.dance/"
+region = "Stuttgart"
+kind = "community"
+description = "Wöchentlicher Terminüberblick, Neuigkeiten und Newsletter für die Stuttgarter Szene."
+feed = "https://wcsstuttgart.dance/feed.xml"
+
+[[site]]
+name = "Cologne Swing Connection"
+url = "https://cologneswingconnection.de/"
+region = "Köln"
+kind = "community"
+description = "Partys, Übungsabende und Workshops in Köln."
+feed = "https://cologneswingconnection.de/feed/"
+
+[[site]]
+name = "West Coast Swing Leipzig"
+url = "https://westcoastswingleipzig.de/"
+region = "Leipzig"
+kind = "community"
+description = "Die Leipziger West-Coast-Swing-Szene."

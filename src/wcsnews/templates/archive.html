@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Archiv · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Archiv</h1>
+{% if not editions %}<p>Noch keine Ausgabe.</p>{% endif %}
+<ul class="archive">
+{% for edition in editions %}
+  <li><a href="{{ root }}{{ edition.day.isoformat() }}/index.html">{{ edition.day | german_date }}</a> · {{ edition.items | length }} Beiträge</li>
+{% endfor %}
+</ul>
+{% endblock %}

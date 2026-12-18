@@ -1,0 +1,41 @@
+# Quellen für den täglichen Feed. Neue Quelle = neuer Block, sonst ist nichts zu tun.
+#
+# kind:      news  = Artikel, Blog, Ankündigung
+#            video = YouTube-Kanal (Kurzvideos erkennt der Lauf selbst und sortiert sie
+#                    unter "Shorts & Reels")
+#            reel  = Quelle mit Reels, etwa ein selbst betriebener RSS-Bridge für Instagram
+# url:       Adresse des Feeds (RSS oder Atom)
+# youtube:   statt url: die Kanal-ID (beginnt mit UC…), der Feed-Link wird gebaut
+# keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
+#            Für Quellen, die nicht nur von West Coast Swing handeln.
+# skip_categories: optional. Beiträge dieser Kategorien fallen weg.
+
+[[source]]
+name = "West Coast Swing Stuttgart"
+kind = "news"
+lang = "de"
+url = "https://wcsstuttgart.dance/feed.xml"
+
+[[source]]
+name = "Cologne Swing Connection"
+kind = "news"
+lang = "de"
+url = "https://cologneswingconnection.de/feed/"
+
+[[source]]
+name = "West Coast Swing Online"
+kind = "news"
+lang = "en"
+url = "https://www.westcoastswingonline.com/feed/"
+
+[[source]]
+name = "West Coast Swing Online (YouTube)"
+kind = "video"
+lang = "en"
+youtube = "UC-7DK1Fr7M8UzPBVHFULk2A"
+
+[[source]]
+name = "Swing Planet (YouTube)"
+kind = "video"
+lang = "en"
+youtube = "UCHT0NT-OBay233jFBn_IE-w"
