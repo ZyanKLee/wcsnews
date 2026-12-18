@@ -71,7 +71,8 @@
 
   function matches(item, state, first, last, centre) {
     const day = parseDay(item.dataset.day);
-    if (day < first || (last && day > last)) return false;
+    const end = parseDay(item.dataset.end || item.dataset.day);
+    if (end < first || (last && day > last)) return false;
     if (!state.typ.split(",").includes(item.dataset.type)) return false;
     if (state.stadt) {
       const city = item.dataset.city;

@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{{ root }}leaflet/leaflet.css">{% endblock %}
 {% block content %}
 <h1>Kommende Termine</h1>
-<p>Aus den Kalendern der Community-Seiten, die einen anbieten. Angaben ohne Gewähr, im Zweifel zählt die verlinkte Seite.</p>
+<p>Aus den Kalendern der Community-Seiten. Wo eine Region einen eigenen Kalender hat, gilt nur dieser. FOMO.dance und Weekenders füllen die übrigen Regionen. Angaben ohne Gewähr, im Zweifel zählt die verlinkte Seite.</p>
 
 <form class="filters" id="filters" hidden>
   <label>Zeitraum
@@ -58,8 +58,8 @@
   <ul class="sites">
   {% for event in events %}
     {% set t = type_of.get(event.type, type_of["sonstiges"]) %}
-    <li class="event" data-day="{{ event.day }}" data-type="{{ t.key }}" data-city="{{ event.city or event.region }}" style="--chip: {{ t.color }}">
-      <span class="meta">{{ event.time or "ganztägig" }}</span>
+    <li class="event" data-day="{{ event.day }}" data-end="{{ event.end_day or event.day }}" data-type="{{ t.key }}" data-city="{{ event.city or event.region }}" style="--chip: {{ t.color }}">
+      <span class="meta">{% if event.end_day %}bis {{ german_short(event.end_day) }}{% else %}{{ event.time or "ganztägig" }}{% endif %}</span>
       <span class="badge" title="{{ t.definition }}">{{ t.emoji }} {{ t.label }}</span>
       <a class="title" href="{{ event.url }}" rel="noopener">{{ event.title }}</a>
       <div class="meta">{{ event.city or event.region }}{% if event.location %} · {{ event.location }}{% endif %} · Quelle: {{ event.source }}</div>

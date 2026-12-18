@@ -233,3 +233,102 @@ def test_events_page_has_filters_and_places(tmp_path):
     assert 'data-type="workshop"' not in page  # nur Chips für vorhandene Arten
     assert (tmp_path / "out" / "events.js").exists()
     assert (tmp_path / "out" / "leaflet" / "leaflet.js").exists()
+
+
+def ev(title, day, city, source, lat=None, lon=None, end_day=""):
+    from wcsnews.ical import Event
+
+    return Event(title, day, "", "", "https://e/", source, "", city=city, lat=lat, lon=lon,
+                 end_day=end_day)  # fmt: skip
+
+
+def test_merge_keeps_local_and_fills_only_uncovered_regions():
+    from wcsnews.calendars import merge
+
+    local = [ev("WCS Party", "2027-01-08", "Stuttgart", "Stuttgart", 48.78, 9.18)]
+    fallback = [
+        ev("Party Esslingen", "2027-01-09", "Esslingen", "FOMO", 48.74, 9.31),  # 10 km
+        ev("Party Tübingen", "2027-01-09", "Tübingen", "FOMO", 48.52, 9.05),  # 31 km
+        ev("Party München", "2027-01-09", "München", "FOMO", 48.14, 11.58),
+        ev("Party Stuttgart", "2027-01-10", "Stuttgart", "FOMO"),  # ohne Koordinaten
+        ev("Ort unbekannt", "2027-01-10", "Irgendwo", "FOMO"),
+    ]
+    titles = [e.title for e in merge(local, fallback, {"Stuttgart": 25})]
+    assert titles == ["WCS Party", "Party Tübingen", "Party München", "Ort unbekannt"]
+    titles = [e.title for e in merge(local, fallback, {"Stuttgart": 40})]
+    assert "Party Tübingen" not in titles
+
+
+def test_merge_drops_duplicates_from_later_sources():
+    from wcsnews.calendars import merge
+
+    fallback = [
+        ev("Chaos Swing", "2027-01-22", "Dresden", "FOMO", 51.05, 13.74, "2027-01-24"),
+        ev("Chaos Swing 2027", "2027-01-22", "Dresden", "Weekenders", 51.05, 13.74, "2027-01-24"),
+        ev("Chaos Swing", "2027-02-22", "Dresden", "Weekenders", 51.05, 13.74),  # anderer Tag
+    ]
+    kept = merge([], fallback, {})
+    assert [(e.source, e.day) for e in kept] == [("FOMO", "2027-01-22"), ("Weekenders", "2027-02-22")]
+    # zwei lokale Kalender mit demselben Termin: der erste gewinnt
+    local = [ev("Saturday Swing", "2027-01-09", "Bielefeld", "Hannover", 52.0, 8.5),
+             ev("Saturday Swing Party", "2027-01-09", "Bielefeld", "NRW", 52.0, 8.5)]  # fmt: skip
+    assert [e.source for e in merge(local, [], {})] == ["Hannover"]
+
+
+def test_parse_fomo_filters_country_cancelled_and_overnight_parties():
+    from wcsnews.calendars import parse_fomo
+
+    def item(name, start, end, country="DE", **extra):
+        return {"event_name": name, "event_type": "Social Party", "start_date": start,
+                "end_date": end, "location_info": {"city": "Regensburg", "country": country,
+                "address": "Str. 1, 93047 Regensburg, DE"}, "external_links": {}, **extra}  # fmt: skip
+
+    feed = {"items": [
+        item("Party", "2027-01-16T20:00:00", "2027-01-17T01:00:00"),
+        item("Festival", "2027-02-09T00:00:00", "2027-02-14T00:00:00"),
+        item("Abgesagt", "2027-01-16T20:00:00", "2027-01-16T23:00:00", is_cancelled=True),
+        item("Wien", "2027-01-16T20:00:00", "2027-01-16T23:00:00", country="AT"),
+    ]}  # fmt: skip
+    events = parse_fomo(feed, "FOMO", TYPES, {"DE"})
+    assert [(e.title, e.time, e.end_day, e.type) for e in events] == [
+        ("Party", "20:00", "", "party"),
+        ("Festival", "", "2027-02-14", "party"),  # Typ aus "Social Party"
+    ]
+    assert events[0].url == "https://fomo.dance/"
+
+
+def test_parse_weekenders_spans_friday_to_sunday():
+    from wcsnews.calendars import parse_weekenders
+
+    data = {"events": [
+        {"name": "Cozy Swing", "sunday": "2026-12-20", "country_code": "de",
+         "location": {"address": "Viktoriastraße 3B, 86150 Augsburg, Deutschland"},
+         "links": [{"url": "http://alt"}, {"url": "https://cozyswing.com/"}]},
+        {"name": "Paris", "sunday": "2026-12-20", "country_code": "fr"},
+    ]}  # fmt: skip
+    [event] = parse_weekenders(data, "W", TYPES, {"DE"})
+    assert (event.day, event.end_day, event.type) == ("2026-12-18", "2026-12-20", "festival")
+    assert event.url == "https://cozyswing.com/"
+
+
+def test_city_names_are_normalized():
+    from wcsnews.geo import city_of, normalize_city
+
+    assert city_of("Studio, Liebigstraße 9, Aachen, NRW, 52070, Germany") == "Aachen"
+    assert city_of("Rust, Baden-Württemberg, Germany") == "Rust"
+    assert city_of("Cologne, Germany") == "Köln"
+    assert normalize_city("München-Ludwigsvorstadt-Isarvorstadt") == "München"
+    assert normalize_city("Freiburg im Breisgau") == "Freiburg"
+    assert normalize_city("Kirchheim bei München") == "Kirchheim bei München"
+
+
+def test_shipped_calendars_are_valid():
+    from wcsnews.calendars import load_calendars
+
+    calendars = load_calendars("data/calendars.toml")
+    assert {c["role"] for c in calendars} == {"local", "fallback"}
+
+
+def test_feed_skip_urls():
+    rss = RSS.replace(b"https://example.org/a", b"https://example.org/en/a")
+    assert parse_feed(rss, {"name": "X", "skip_urls": ["/en/"], "skip_categories": ["Board"]}) == []

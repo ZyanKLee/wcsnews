@@ -26,6 +26,7 @@ class Event:
     city: str = ""
     lat: float | None = None
     lon: float | None = None
+    end_day: str = ""  # letzter Tag mehrtägiger Termine, sonst leer
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -156,7 +157,11 @@ def upcoming(events: list[Event], today: date) -> list[Event]:
     last = today + timedelta(days=HORIZON_DAYS)
     unique = {(e.day, e.time, e.title, e.source): e for e in events}
     return sorted(
-        (e for e in unique.values() if today <= date.fromisoformat(e.day) <= last),
+        (
+            e
+            for e in unique.values()
+            if today <= date.fromisoformat(e.end_day or e.day) and date.fromisoformat(e.day) <= last
+        ),
         key=lambda e: (e.day, e.time, e.title),
     )
 

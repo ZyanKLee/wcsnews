@@ -8,8 +8,7 @@
 #         event     = Festival oder Wettbewerb
 #         info      = Kalender oder Verzeichnis für mehrere Orte
 # region: Ort oder Region, danach wird auf der Seite gruppiert
-# ical:   optional. Adresse eines iCal-Kalenders (oder eine Liste von Adressen), die Termine erscheinen unter "Termine".
-# event_url: optional, mit {uid} für die Kennung des Termins, wohin ein Termin verlinkt.
+# Kalender für die Seite "Termine" stehen in calendars.toml.
 # feed:   optional. Hat die Seite einen Feed, erscheinen ihre Beiträge im Tagesfeed.
 
 [[site]]
@@ -19,8 +18,6 @@ region = "Stuttgart"
 kind = "community"
 description = "Wöchentlicher Terminüberblick, Neuigkeiten und Newsletter für die Stuttgarter Szene."
 feed = "https://wcsstuttgart.dance/feed.xml"
-ical = "https://wcsstuttgart.dance/calendar.ics"
-event_url = "https://wcsstuttgart.dance/calendar/#event={uid}"
 
 [[site]]
 name = "Cologne Swing Connection"
@@ -42,7 +39,6 @@ name = "WCS Hannover"
 url = "https://www.wcs-hannover.de/"
 region = "Hannover"
 kind = "info"
-ical = "https://www.wcs-hannover.de/feeds/region-termine.ics"
 description = "Live-Kalender für Partys, Kurse und Workshops in Hannover, Braunschweig, Hildesheim und Umgebung, dazu eine Übersicht der Szene."
 
 [[site]]
@@ -58,3 +54,38 @@ url = "https://west-coast-swing.net/"
 region = "Überregional"
 kind = "info"
 description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
+
+[[site]]
+name = "Westie Community"
+url = "https://westiecommunity.de/"
+region = "Nordrhein-Westfalen"
+kind = "info"
+description = "Kalender für Partys, Workshops, Bootcamps und Festivals in NRW, dazu der Newsletter WestiePost und ein Festival-Guide."
+
+[[site]]
+name = "WCS Germany"
+url = "https://www.wcsgermany.com/"
+region = "Überregional"
+kind = "info"
+description = "Treffpunkt der deutschen Szene: Karte der Tanzschulen, Kalender, Westipedia und Blog."
+
+[[site]]
+name = "FOMO.dance"
+url = "https://fomo.dance/"
+region = "Überregional"
+kind = "info"
+description = "Kalender für Partys, Kurse, Workshops und Festivals aus über 25 Regionen in Deutschland und Österreich, mit Karte und iCal-Abos je Region."
+
+[[site]]
+name = "Weekenders"
+url = "https://weekenders.dance/"
+region = "International"
+kind = "info"
+description = "Weltweite Übersicht der West-Coast-Swing-Festivals und Workshop-Wochenenden, automatisch zusammengetragen."
+
+[[site]]
+name = "Your Dance Buddy"
+url = "https://www.yourdancebuddy.com/events"
+region = "International"
+kind = "info"
+description = "Festivals und Weekender weltweit, mit Filtern nach Region und Größe und Erfahrungsberichten von Teilnehmenden."

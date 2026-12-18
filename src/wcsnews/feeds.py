@@ -76,6 +76,7 @@ def parse_feed(xml: bytes, source: dict) -> list[Item]:
     kind = "video" if "youtube" in source else source.get("kind", "news")
     keywords = [k.lower() for k in source.get("keywords", [])]
     skipped = {c.lower() for c in source.get("skip_categories", [])}
+    skipped_urls = source.get("skip_urls", [])
     items = []
     for entry in entries:
         atom = entry.tag.endswith("}entry")
@@ -101,6 +102,8 @@ def parse_feed(xml: bytes, source: dict) -> list[Item]:
         if not (url.startswith("https://") or url.startswith("http://")):
             continue
         if not title or published is None:
+            continue
+        if any(part in url for part in skipped_urls):
             continue
         if skipped & {c.lower() for c in categories}:
             continue

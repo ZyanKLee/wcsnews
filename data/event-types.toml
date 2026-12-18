@@ -22,7 +22,7 @@ label = "Party & Social"
 emoji = "💃"
 color = "#d6336c"
 definition = "Freies Tanzen: Partys, Socials, Practice- und Übungsabende, auch mit kurzem Schnupperkurs davor."
-categories = ["party", "social", "practice"]
+categories = ["party", "social", "practice", "social party"]
 keywords = ["party", "social", "practice", "übungsabend", "tanzabend", "tanznacht", "night", "lounge", "outdoor"]
 
 [[type]]
@@ -58,7 +58,7 @@ label = "Stammtisch"
 emoji = "🍺"
 color = "#2b8a3e"
 definition = "Treffen ohne Tanzfläche: Stammtisch, Community-Treffen."
-categories = ["stammtisch", "meetup"]
+categories = ["stammtisch", "meetup", "community"]
 keywords = ["stammtisch", "community-treffen"]
 
 [[type]]

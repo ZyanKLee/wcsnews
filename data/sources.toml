@@ -9,6 +9,7 @@
 # keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
 #            Für Quellen, die nicht nur von West Coast Swing handeln.
 # skip_categories: optional. Beiträge dieser Kategorien fallen weg.
+# skip_urls: optional. Beiträge, deren Adresse eines dieser Stücke enthält, fallen weg.
 
 [[source]]
 name = "West Coast Swing Stuttgart"
@@ -39,3 +40,10 @@ name = "Swing Planet (YouTube)"
 kind = "video"
 lang = "en"
 youtube = "UCHT0NT-OBay233jFBn_IE-w"
+
+[[source]]
+name = "WCS Germany"
+kind = "news"
+lang = "de"
+url = "https://www.wcsgermany.com/blog-feed.xml"
+skip_urls = ["/en/"]   # englische Fassungen deutscher Beiträge

@@ -1,0 +1,49 @@
+# Kalender für die Seite "Termine".
+#
+# role:   local    = Kalender einer Region. Seine Termine erscheinen immer.
+#         fallback = Sammelquelle für ganz Deutschland. Ihre Termine erscheinen nur dort,
+#                    wo kein lokaler Kalender Termine hat: nicht im Umkreis von covers_km um
+#                    jede Stadt, in der ein lokaler Kalender gerade Termine führt.
+# format: ical       = iCal-Datei (.ics)
+#         fomo       = JSON-Feed von FOMO.dance
+#         weekenders = events.json von weekenders.dance (nur Festivals, ohne genaue Uhrzeit)
+# url:    Adresse des Kalenders
+# region: Ort, der gilt, wenn ein Termin keine erkennbare Stadt nennt (nur bei local)
+# event_url: optional bei ical, mit {uid}: wohin ein Termin ohne eigene Adresse verlinkt
+# covers_km: optional bei local, Umkreis der Abdeckung in km, Standard 25
+# countries: optional bei fallback, Ländercodes, Standard ["DE"]
+
+[[calendar]]
+name = "West Coast Swing Stuttgart"
+role = "local"
+format = "ical"
+url = "https://wcsstuttgart.dance/calendar.ics"
+event_url = "https://wcsstuttgart.dance/calendar/#event={uid}"
+region = "Stuttgart"
+covers_km = 40
+
+[[calendar]]
+name = "WCS Hannover"
+role = "local"
+format = "ical"
+url = "https://www.wcs-hannover.de/feeds/region-termine.ics"
+region = "Hannover"
+
+[[calendar]]
+name = "Westie Community"
+role = "local"
+format = "ical"
+url = "https://westiecommunity.de/events/list/?ical=1"
+region = "Köln"
+
+[[calendar]]
+name = "FOMO.dance"
+role = "fallback"
+format = "fomo"
+url = "https://fomo.dance/api/calendar/feed"
+
+[[calendar]]
+name = "Weekenders"
+role = "fallback"
+format = "weekenders"
+url = "https://weekenders.dance/events.json"

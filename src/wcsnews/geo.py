@@ -20,17 +20,43 @@ BIG_CITIES = {
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 
 
-def city_of(location: str) -> str:
-    """Letzter Teil der Ortsangabe ohne Postleitzahl, Klammer und Stadtteil."""
-    if "," not in location:
-        return ""
-    city = location.rsplit(",", 1)[1]
-    city = re.sub(r"\(.*?\)|\(.*$", "", city)
-    city = re.sub(r"^\s*(D-)?\d{4,5}\s+", "", city).strip()
+COUNTRIES = {"germany", "deutschland", "de", "deu"}
+STATES = {
+    "baden-württemberg", "bw", "bayern", "bavaria", "berlin", "brandenburg", "bremen",
+    "hamburg", "hessen", "mecklenburg-vorpommern", "niedersachsen", "nordrhein-westfalen",
+    "nrw", "rheinland-pfalz", "saarland", "sachsen", "sachsen-anhalt", "schleswig-holstein",
+    "thüringen",
+}  # fmt: skip
+ALIASES = {
+    "Cologne": "Köln", "Munich": "München", "Nuremberg": "Nürnberg",
+    "Frankfurt am Main": "Frankfurt", "Freiburg im Breisgau": "Freiburg",
+}  # fmt: skip
+
+
+def normalize_city(city: str) -> str:
+    """Einheitlicher Stadtname: deutsche Form, ohne Zusatz und ohne Stadtteil."""
+    city = ALIASES.get(city.strip(), city.strip())
     head = city.split("-", 1)[0].strip()
-    if head in BIG_CITIES:
-        city = head
-    return city if re.fullmatch(r"[^\d]{2,40}", city) else ""
+    return head if head in BIG_CITIES else city
+
+
+def city_of(location: str) -> str:
+    """Stadt aus einer Ortsangabe wie "Saal, Straße 1, 38100 Braunschweig" oder
+    "Studio, Straße 9, Aachen, NRW, 52070, Germany". Von hinten gelesen: Land,
+    Bundesland und nackte Postleitzahl überspringen, Klammer und Stadtteil abschneiden."""
+    parts = [p.strip() for p in location.split(",")]
+    if len(parts) < 2:
+        return ""
+    for part in reversed(parts):
+        part = re.sub(r"\(.*?\)|\(.*$", "", part).strip()
+        if part.lower() in COUNTRIES or re.fullmatch(r"(D-)?\d{4,5}", part):
+            continue
+        city = re.sub(r"^(D-)?\d{4,5}\s+", "", part).strip()
+        if city.lower() in STATES and city not in BIG_CITIES:
+            continue
+        city = normalize_city(city)
+        return city if re.fullmatch(r"[^\d]{2,40}", city) else ""
+    return ""
 
 
 class Geocoder:
@@ -53,7 +79,13 @@ class Geocoder:
         try:
             response = self.client.get(
                 NOMINATIM,
-                params={"q": city, "featureType": "settlement", "format": "json", "limit": 1},
+                params={
+                    "q": city,
+                    "featureType": "settlement",
+                    "countrycodes": "de,at,ch",  # sonst landet "Kirchheim" in Frankreich
+                    "format": "json",
+                    "limit": 1,
+                },
             )
             response.raise_for_status()
             hits = response.json()

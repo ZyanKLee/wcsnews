@@ -7,11 +7,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import community
+from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse
 from .edition import EditionStore, select
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client
 from .event_types import load_event_types
-from .geo import Geocoder, city_of
-from .ical import load_events, parse_ical, save_events, upcoming
+from .geo import Geocoder, city_of, normalize_city
+from .ical import load_events, save_events, upcoming
 from .manual import load_manual
 from .model import Edition
 from .site import build_site
@@ -78,46 +79,45 @@ def check_community(args) -> int:
 
 
 def locate(event, geocoder):
-    """Stadt und Koordinaten eines Termins. Ist die Stadt unbekannt, gilt die Region der Seite."""
-    city = city_of(event.location)
+    """Stadt und Koordinaten eines Termins. Ist die Stadt unbekannt, gilt die Region."""
+    city = normalize_city(event.city) if event.city else city_of(event.location)
     where = geocoder.locate(city) if city else None
-    if where is None:
+    if where is None and event.region:
         city, where = event.region, geocoder.locate(event.region)
     lat, lon = where or (None, None)
     return replace(event, city=city, lat=lat, lon=lon)
 
 
 def collect_events(args) -> int:
-    """Kalender aller Seiten mit "ical" lesen. Ausfälle behalten die alten Termine der Seite."""
-    sites = [s for s in community.load_sites(DATA / "community.toml") if s.get("ical")]
+    """Alle Kalender aus calendars.toml lesen. Fällt einer aus, bleiben seine alten Termine."""
+    calendars = load_calendars(DATA / "calendars.toml")
     path = DATA / "events.json"
     today = datetime.now(UTC).date()
     kept = load_events(path)
     types = load_event_types(DATA / "event-types.toml")
-    events, failed = [], set()
-    with make_client() as client:
-        for s in sites:
-            try:
-                addresses = [s["ical"]] if isinstance(s["ical"], str) else s["ical"]
-                for address in addresses:
-                    response = client.get(address)
-                    response.raise_for_status()
-                    events += parse_ical(
-                        response.text, source=s["name"], region=s["region"],
-                        event_url=s.get("event_url", s["url"]), types=types, today=today,
-                    )  # fmt: skip
-            except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
-                failed.add(s["name"])
-                print(f"::warning::Kalender von {s['name']}: {error}")
-    events += [e for e in kept if e.source in failed]
-    events = upcoming(events, today)
+    found: dict[str, list] = {}
     with make_client() as client:
         geocoder = Geocoder(DATA / "geocache.json", client)
-        events = [locate(e, geocoder) for e in events]
+        for calendar in calendars:
+            name = calendar["name"]
+            try:
+                response = client.get(calendar["url"])
+                response.raise_for_status()
+                events = parse(calendar, response.text, types, today)
+            except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
+                print(f"::warning::Kalender {name}: {error}")
+                events = [e for e in kept if e.source == name]
+            found[name] = [locate(e, geocoder) for e in upcoming(events, today)]
         geocoder.save()
+    local = [e for c in calendars if c["role"] == "local" for e in found[c["name"]]]
+    fallback = [e for c in calendars if c["role"] == "fallback" for e in found[c["name"]]]
+    cover = {c["name"]: c.get("covers_km", DEFAULT_COVER_KM) for c in calendars}
+    events = upcoming(merge(local, fallback, cover), today)
     save_events(path, events, today)
-    print(f"{len(events)} kommende Termine aus {len(sites)} Kalendern.")
-    return 0 if len(failed) < len(sites) or not sites else 1
+    for calendar in calendars:
+        shown = sum(e.source == calendar["name"] for e in events)
+        print(f"{calendar['name']}: {len(found[calendar['name']])} gelesen, {shown} gezeigt")
+    return 0
 
 
 def site(args) -> int:

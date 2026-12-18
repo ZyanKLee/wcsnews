@@ -105,6 +105,7 @@ def build_site(
         days=days,
         active="events",
         german_day=german_weekday,
+        german_short=lambda iso: date.fromisoformat(iso).strftime("%d.%m."),
         types=[t for t in types.types if any(e.type == t.key for e in events)],
         type_of={t.key: t for t in types.types},
         cities=sorted(cities.items()),

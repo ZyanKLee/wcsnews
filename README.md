@@ -27,10 +27,17 @@ vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
 
 ## Termine
 
-Hat eine Community-Seite einen iCal-Kalender, trägt man ihn in `community.toml` als `ical`
-ein. `wcsnews collect-events` liest ihn täglich, die Seite „Termine“ zeigt die nächsten 120
-Tage. Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen. Bisher bietet
-WCS Stuttgart und WCS Hannover einen Kalender an.
+`data/calendars.toml` listet die Kalender. `wcsnews collect-events` liest sie täglich, die
+Seite „Termine“ zeigt die nächsten 120 Tage.
+
+- **Lokale Kalender** (WCS Stuttgart, WCS Hannover, Westie Community für NRW) gelten immer.
+- **Sammelquellen** (FOMO.dance, Weekenders) füllen nur Lücken. Ihre Termine fallen weg,
+  wenn sie im Umkreis von 25 km (einstellbar mit `covers_km`) um eine Stadt liegen, für die
+  ein lokaler Kalender Termine führt.
+- **Doppelte Termine** (gleiche Stadt, gleiche Tage, ein gemeinsames bezeichnendes Wort im
+  Titel) erscheinen einmal. Es gewinnt der Kalender, der in `calendars.toml` weiter oben
+  steht.
+- Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen.
 
 Die Seite filtert nach Zeitraum (Standard 30 Tage), Stadt mit Umkreis, Art und Freitext.
 Der Zustand steht in der Adresse, gefilterte Ansichten lassen sich also teilen
