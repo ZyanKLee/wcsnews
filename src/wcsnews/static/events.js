@@ -118,7 +118,7 @@
       map = L.map("map", { scrollWheelZoom: false });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       }).addTo(map);
       markers = L.layerGroup().addTo(map);
       map.setView([51.2, 10.4], 6);
@@ -143,8 +143,13 @@
       const link = document.createElement("a");
       const source = item.querySelector("a.title");
       link.href = source.href;
-      link.rel = "noopener";
-      link.textContent = source.textContent;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = source.childNodes[0].textContent + " ";
+      const hint = document.createElement("span");
+      hint.className = "sr-only";
+      hint.textContent = "(öffnet in neuem Tab)";
+      link.appendChild(hint);
       const day = item.dataset.day.split("-").reverse().join(".");
       li.append(day + " ", link);
       ul.appendChild(li);

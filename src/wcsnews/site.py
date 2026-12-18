@@ -17,8 +17,10 @@ FEED_ITEMS = 50
 # Die Seiten des Feeds. Videos liegen auf der Startseite, Blogs und News in einem Unterordner.
 SECTIONS = [
     {"key": "videos", "prefix": "", "title": "Videos", "kinds": ("video", "short"),
+     "headline": "Was tanzt die Szene gerade?",
      "intro": "Videos und Shorts aus der Community, neueste zuerst."},
     {"key": "blogs", "prefix": "blogs/", "title": "Blogs & News", "kinds": ("news",),
+     "headline": "Was schreibt die Szene?",
      "intro": "Artikel, Blogs und Ankündigungen aus der Community, neueste zuerst."},
 ]  # fmt: skip
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",

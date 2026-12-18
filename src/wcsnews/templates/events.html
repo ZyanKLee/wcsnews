@@ -2,7 +2,7 @@
 {% block title %}Termine · {{ site_name }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ root }}leaflet/leaflet.css">{% endblock %}
 {% block content %}
-<h1>Kommende Termine</h1>
+<h1 class="page-title">Kommende Termine</h1>
 <p>Aus den Kalendern der Community-Seiten. Wo eine Region einen eigenen Kalender hat, gilt nur dieser. FOMO.dance und Weekenders füllen die übrigen Regionen. Angaben ohne Gewähr, im Zweifel zählt die verlinkte Seite.</p>
 
 <form class="filters" id="filters" hidden>
@@ -33,7 +33,7 @@
   </label>
   <div class="chips" role="group" aria-label="Art des Termins">
     {% for t in types %}
-    <button type="button" class="chip" data-type="{{ t.key }}" aria-pressed="true" title="{{ t.definition }}" style="--chip: {{ t.color }}">{{ t.emoji }} {{ t.label }}</button>
+    <button type="button" class="chip" data-type="{{ t.key }}" aria-pressed="true" title="{{ t.definition }}" style="--chip: {{ t.color }}">{{ t.label }}</button>
     {% endfor %}
   </div>
   <p class="filter-status"><span id="count"></span> · <button type="button" id="reset" class="link">Filter zurücksetzen</button> · <button type="button" id="map-toggle" class="link" aria-expanded="false">Karte zeigen</button></p>
@@ -41,7 +41,7 @@
 <details class="legend">
   <summary>Was bedeuten die Arten?</summary>
   <dl>
-  {% for t in type_of.values() %}<dt>{{ t.emoji }} {{ t.label }}</dt><dd>{{ t.definition }}</dd>{% endfor %}
+  {% for t in type_of.values() %}<dt>{{ t.label }}</dt><dd>{{ t.definition }}</dd>{% endfor %}
   </dl>
 </details>
 
@@ -60,8 +60,8 @@
     {% set t = type_of.get(event.type, type_of["sonstiges"]) %}
     <li class="event" data-day="{{ event.day }}" data-end="{{ event.end_day or event.day }}" data-type="{{ t.key }}" data-city="{{ event.city or event.region }}" style="--chip: {{ t.color }}">
       <span class="meta">{% if event.end_day %}bis {{ german_short(event.end_day) }}{% else %}{{ event.time or "ganztägig" }}{% endif %}</span>
-      <span class="badge" title="{{ t.definition }}">{{ t.emoji }} {{ t.label }}</span>
-      <a class="title" href="{{ event.url }}" rel="noopener">{{ event.title }}</a>
+      <span class="badge" title="{{ t.definition }}">{{ t.label }}</span>
+      <a class="title" href="{{ event.url }}" target="_blank" rel="noopener noreferrer">{{ event.title }}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
       <div class="meta">{{ event.city or event.region }}{% if event.location %} · {{ event.location }}{% endif %} · Quelle: {{ event.source }}</div>
     </li>
   {% endfor %}
