@@ -3,7 +3,15 @@
   "checked": "2026-12-18",
   "down_since": null
  },
+ "https://fomo.dance/": {
+  "checked": "2026-12-18",
+  "down_since": null
+ },
  "https://wcsstuttgart.dance/": {
+  "checked": "2026-12-18",
+  "down_since": null
+ },
+ "https://weekenders.dance/": {
   "checked": "2026-12-18",
   "down_since": null
  },
@@ -20,6 +28,10 @@
   "down_since": null
  },
  "https://www.wcs-hannover.de/": {
+  "checked": "2026-12-18",
+  "down_since": null
+ },
+ "https://www.yourdancebuddy.com/events": {
   "checked": "2026-12-18",
   "down_since": null
  }
