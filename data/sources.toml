@@ -48,6 +48,13 @@ kind = "video"
 lang = "en"
 youtube = "UC2lACkKlXsBE4ExLqObln1g"
 
+[[source]]
+name = "Hep Cat Club (Augsburg Westie Station)"
+kind = "video"
+lang = "en"
+youtube = "UCwJsacQBL2HsVMNvJ9gxl7w"
+keywords = ["west coast", "wcs", "westie"]  # Tanzstudio, zeigt auch andere Swing-Tänze
+
 # Tänzerinnen und Tänzer aus Deutschland
 [[source]]
 name = "Bianca & Carsten Schöttler"
@@ -66,6 +73,13 @@ name = "Giulia Rusch"
 kind = "video"
 lang = "en"
 youtube = "UC_1EcXAkgR_mDE1dfDT2W3g"
+
+# Joshua Schubert steht für Deutschland in der WSDC-Rangliste (Annie Hirsch Award)
+[[source]]
+name = "Joshua & Maïna"
+kind = "video"
+lang = "en"
+youtube = "UCgn_v9H6f4Ygycakg1ZBhnw"
 
 # Communitys in Deutschland
 [[source]]
