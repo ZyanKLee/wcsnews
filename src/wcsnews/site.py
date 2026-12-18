@@ -107,6 +107,8 @@ def build_site(
     for site in sites:
         info = status.get(site["url"], {})
         groups.setdefault(site["kind"], []).append({**site, "down_since": info.get("down_since")})
+    write("impressum/index.html", "impressum.html", active="impressum")
+    write("datenschutz/index.html", "datenschutz.html", active="privacy")
     write("community/index.html", "community.html", groups=groups, labels=KIND_LABELS, active="community")
 
     days = {}

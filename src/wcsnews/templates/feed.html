@@ -19,7 +19,6 @@
   <ul class="items">
   {% for item in items %}
     <li class="item" data-kind="{{ item.kind }}">
-      {% if item.thumbnail %}<a class="thumb" href="{{ item.url }}" tabindex="-1" aria-hidden="true"><img src="{{ item.thumbnail }}" alt="" loading="lazy"></a>{% endif %}
       <div>
         <a class="title" href="{{ item.url }}" rel="noopener">{{ item.title }}</a>
         <div class="meta">{% for k, label, emoji in kinds if k == item.kind %}{{ emoji }} {% endfor %}{{ item.source }}{% if item.lang %} · {{ item.lang | upper }}{% endif %} · {{ item.published | german_day }}</div>
