@@ -81,6 +81,13 @@ kind = "video"
 lang = "en"
 youtube = "UCgn_v9H6f4Ygycakg1ZBhnw"
 
+# Dimitri Hector steht mit deutscher Flagge in der WSDC-Rangliste, tanzt aber viel im Ausland
+[[source]]
+name = "Dimitri Hector"
+kind = "video"
+lang = "en"
+youtube = "UCUZX6UsICzHLbQPaHccmZTw"
+
 # Communitys in Deutschland
 [[source]]
 name = "West Coast Swing Ruhrgebiet"
