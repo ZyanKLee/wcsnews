@@ -30,7 +30,7 @@ vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
 Hat eine Community-Seite einen iCal-Kalender, trägt man ihn in `community.toml` als `ical`
 ein. `wcsnews collect-events` liest ihn täglich, die Seite „Termine“ zeigt die nächsten 120
 Tage. Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen. Bisher bietet
-nur WCS Stuttgart einen Kalender an.
+WCS Stuttgart und WCS Hannover einen Kalender an.
 
 ## Quellen ergänzen
 

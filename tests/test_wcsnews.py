@@ -141,3 +141,28 @@ def test_events_page_lists_events(tmp_path):
     build_site([], [], {}, [event], tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
     assert "Samstag, 19. Dezember 2026" in page and "20:15" in page
+
+
+def test_weekly_rule_expands_and_respects_exdate_until():
+    from wcsnews.ical import parse_ical
+
+    ics = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:w
+SUMMARY:Practice
+DTSTART;TZID=Europe/Berlin:20261218T200000
+RRULE:FREQ=WEEKLY;BYDAY=FR,SU;UNTIL=20270103T000000Z
+EXDATE;TZID=Europe/Berlin:20261225T200000
+END:VEVENT
+END:VCALENDAR
+"""
+    events = parse_ical(ics, source="S", region="R", event_url="https://s/", today=date(2026, 12, 18))
+    assert [e.day for e in events] == ["2026-12-18", "2026-12-20", "2026-12-27", "2027-01-01", "2027-01-03"]
+    assert {e.time for e in events} == {"20:00"}
+
+
+def test_yearly_timezone_rule_is_not_an_event():
+    from wcsnews.ical import parse_ical
+
+    ics = "BEGIN:VCALENDAR\nBEGIN:VTIMEZONE\nBEGIN:DAYLIGHT\nDTSTART:19700329T020000\nRRULE:FREQ=YEARLY\nEND:DAYLIGHT\nEND:VTIMEZONE\nEND:VCALENDAR\n"
+    assert parse_ical(ics, source="S", region="R", event_url="x", today=date(2026, 12, 18)) == []

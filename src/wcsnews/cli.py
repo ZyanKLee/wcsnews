@@ -84,12 +84,14 @@ def collect_events(args) -> int:
     with make_client() as client:
         for s in sites:
             try:
-                response = client.get(s["ical"])
-                response.raise_for_status()
-                events += parse_ical(
-                    response.text, source=s["name"], region=s["region"],
-                    event_url=s.get("event_url", s["url"]),
-                )  # fmt: skip
+                addresses = [s["ical"]] if isinstance(s["ical"], str) else s["ical"]
+                for address in addresses:
+                    response = client.get(address)
+                    response.raise_for_status()
+                    events += parse_ical(
+                        response.text, source=s["name"], region=s["region"],
+                        event_url=s.get("event_url", s["url"]), today=today,
+                    )  # fmt: skip
             except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
                 failed.add(s["name"])
                 print(f"::warning::Kalender von {s['name']}: {error}")

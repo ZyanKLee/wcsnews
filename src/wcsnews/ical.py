@@ -61,12 +61,51 @@ def _when(params: str, value: str) -> tuple[datetime | None, bool]:
     return moment.replace(tzinfo=zone).astimezone(LOCAL), False
 
 
-def parse_ical(text: str, *, source: str, region: str, event_url: str) -> list[Event]:
+WEEKDAY_CODES = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+
+
+def _occurrences(start: datetime, rule: str, excluded: set[str], last: date) -> list[datetime]:
+    """Wiederholungen eines Termins. Unterstützt wird nur FREQ=WEEKLY (mit BYDAY, INTERVAL,
+    UNTIL, COUNT), alles andere zählt als Einzeltermin."""
+    parts = dict(p.split("=", 1) for p in rule.split(";") if "=" in p)
+    if parts.get("FREQ") != "WEEKLY":
+        return [start]
+    interval = int(parts.get("INTERVAL", 1))
+    codes = [c[-2:] for c in parts.get("BYDAY", WEEKDAY_CODES[start.weekday()]).split(",")]
+    weekdays = sorted(WEEKDAY_CODES.index(c) for c in codes if c in WEEKDAY_CODES)
+    until = last
+    if "UNTIL" in parts:
+        until_moment, _ = _when("", parts["UNTIL"])
+        if until_moment is not None:
+            until = min(until, until_moment.date())
+    limit = int(parts["COUNT"]) if "COUNT" in parts else None
+    week_start = start.date() - timedelta(days=start.weekday())
+    found: list[datetime] = []
+    count = 0
+    while week_start <= until:
+        for weekday in weekdays:
+            day = week_start + timedelta(days=weekday)
+            if day < start.date():
+                continue
+            count += 1
+            if limit is not None and count > limit:
+                return found
+            if day <= until and day.strftime("%Y%m%d") not in excluded:
+                found.append(datetime.combine(day, start.time(), LOCAL))
+        week_start += timedelta(weeks=interval)
+    return found
+
+
+def parse_ical(
+    text: str, *, source: str, region: str, event_url: str, today: date | None = None
+) -> list[Event]:
     """event_url darf {uid} enthalten, zum Beispiel https://…/calendar/#event={uid}."""
+    last = (today or date.today()) + timedelta(days=HORIZON_DAYS)
     events, current = [], None
     for line in _unfold(text):
         if line == "BEGIN:VEVENT":
             current = {}
+            excluded = set()
         elif line == "END:VEVENT" and current is not None:
             start, all_day = _when(*current.get("DTSTART", ("", "")))
             if start is not None and current.get("SUMMARY"):
@@ -74,22 +113,27 @@ def parse_ical(text: str, *, source: str, region: str, event_url: str) -> list[E
                 url = current.get("URL", ("", ""))[1].strip()
                 if not url.startswith("https://"):
                     url = event_url.replace("{uid}", uid)
-                events.append(
-                    Event(
-                        title=_unescape(current["SUMMARY"][1]),
-                        day=start.date().isoformat(),
-                        time="" if all_day else start.strftime("%H:%M"),
-                        location=_unescape(current.get("LOCATION", ("", ""))[1]),
-                        url=url,
-                        source=source,
-                        region=region,
+                rule = current.get("RRULE", ("", ""))[1]
+                for moment in _occurrences(start, rule, excluded, last) if rule else [start]:
+                    events.append(
+                        Event(
+                            title=_unescape(current["SUMMARY"][1]),
+                            day=moment.date().isoformat(),
+                            time="" if all_day else moment.strftime("%H:%M"),
+                            location=_unescape(current.get("LOCATION", ("", ""))[1]),
+                            url=url,
+                            source=source,
+                            region=region,
+                        )
                     )
-                )
             current = None
         elif current is not None and ":" in line:
             head, _, value = line.partition(":")
             name, _, params = head.partition(";")
-            current.setdefault(name.upper(), (params, value))
+            if name.upper() == "EXDATE":
+                excluded.update(v[:8] for v in value.split(","))
+            else:
+                current.setdefault(name.upper(), (params, value))
     return events
 
 

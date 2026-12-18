@@ -12,7 +12,7 @@
     <li>
       <span class="meta">{{ event.time or "ganztägig" }}</span>
       <a class="title" href="{{ event.url }}" rel="noopener">{{ event.title }}</a>
-      <div class="meta">{{ event.region }}{% if event.location %} · {{ event.location }}{% endif %}</div>
+      <div class="meta">{{ event.source }}{% if event.location %} · {{ event.location }}{% endif %}</div>
     </li>
   {% endfor %}
   </ul>

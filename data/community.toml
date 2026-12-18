@@ -8,7 +8,7 @@
 #         event     = Festival oder Wettbewerb
 #         info      = Kalender oder Verzeichnis für mehrere Orte
 # region: Ort oder Region, danach wird auf der Seite gruppiert
-# ical:   optional. Adresse eines iCal-Kalenders, die Termine erscheinen unter "Termine".
+# ical:   optional. Adresse eines iCal-Kalenders (oder eine Liste von Adressen), die Termine erscheinen unter "Termine".
 # event_url: optional, mit {uid} für die Kennung des Termins, wohin ein Termin verlinkt.
 # feed:   optional. Hat die Seite einen Feed, erscheinen ihre Beiträge im Tagesfeed.
 
@@ -42,6 +42,10 @@ name = "WCS Hannover"
 url = "https://www.wcs-hannover.de/"
 region = "Hannover"
 kind = "info"
+ical = [
+    "https://www.wcs-hannover.de/feeds/region-termine.ics",
+    "https://www.wcs-hannover.de/feeds/region-partys.ics",
+]
 description = "Live-Kalender für Partys, Kurse und Workshops in Hannover, Braunschweig, Hildesheim und Umgebung, dazu eine Übersicht der Szene."
 
 [[site]]

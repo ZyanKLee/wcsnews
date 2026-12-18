@@ -2,6 +2,33 @@
  "updated": "2026-12-18",
  "events": [
   {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2026-12-18",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2026-12-18",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Hamburg Christmas Swing 2026 (19.–22.12.2026)",
+   "day": "2026-12-19",
+   "time": "11:00",
+   "location": "Tanzschule Heiko Stender, Tibarg 40, Hamburg",
+   "url": "https://www.wcs-hannover.de/events/2026-12-19-hamburg-christmas-swing-2026-19-22-12-2026-yaf19y/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "Open Level Workshop mit Jason und Wiltrud",
    "day": "2026-12-19",
    "time": "18:00",
@@ -38,6 +65,60 @@
    "region": "Stuttgart"
   },
   {
+   "title": "West Coast Swing Workshop für Fortgeschrittene",
+   "day": "2026-12-20",
+   "time": "15:15",
+   "location": "Tanzschule Renz & Partner, Bornstr. 63/64, 28195 Bremen",
+   "url": "https://www.wcs-hannover.de/events/2026-12-20-west-coast-swing-workshop-fuer-fortgeschrittene-bremen-a0ca2t/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2026-12-20",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2026-12-21",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2026-12-23",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2026-12-23",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2026-12-24",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "WCS 3 Raum Christmas Party",
    "day": "2026-12-25",
    "time": "19:30",
@@ -45,6 +126,186 @@
    "url": "https://wcsstuttgart.dance/calendar/#event=announce-783-2026-12-25",
    "source": "West Coast Swing Stuttgart",
    "region": "Stuttgart"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2026-12-25",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2026-12-25",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2026-12-27",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2026-12-28",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2026-12-30",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2026-12-30",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2026-12-31",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Silvesterparty „White & Gold Night“ mit West Coast Swing",
+   "day": "2026-12-31",
+   "time": "20:30",
+   "location": "ADTV Tanzschule Hoffmann, Karrenführerstraße 1, 38100 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/2026-12-31-silvesterparty-white-gold-night-mit-west-coast-s-braunschweig-8ynz8t/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-01-01",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-01-01",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-01-03",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-01-04",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-01-06",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-01-06",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-01-07",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-01-08",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Party mit Schnupperkurs in den Social Dance Studios",
+   "day": "2027-01-08",
+   "time": "20:00",
+   "location": "Social Dance Studios Hamburg, Stresemannstraße 374B, 22761 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/2027-01-08-wcs-party-mit-schnupperkurs-in-den-social-dance-hamburg-i1e19h/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-01-08",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Tag der offenen Tür (inkl. West Coast Swing Reinschnuppern)",
+   "day": "2027-01-09",
+   "time": "13:30",
+   "location": "ADTV Tanzschule Wehke, Am Mühlengraben 24 (Schillerteich Center), 38440 Wolfsburg",
+   "url": "https://www.wcs-hannover.de/events/2027-01-09-tag-der-offenen-tuer-inkl-west-coast-swing-reins-wolfsburg-1u2y7b/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Open House – Tag der offenen Tür (inkl. West Coast Swing Workshop & Party)",
+   "day": "2027-01-09",
+   "time": "15:00",
+   "location": "ADTV Tanzschule Hoffmann, Karrenführerstraße 1, 38100 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/2027-01-09-open-house-tag-der-offenen-tuer-inkl-west-coast-braunschweig-12uoz1/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
   },
   {
    "title": "Open Level Workshop mit Jason und Wiltrud",
@@ -74,6 +335,42 @@
    "region": "Stuttgart"
   },
   {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-01-10",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-01-11",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-01-13",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-01-13",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "WCS Practice Night",
    "day": "2027-01-13",
    "time": "20:30",
@@ -83,6 +380,24 @@
    "region": "Stuttgart"
   },
   {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-01-14",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-01-15",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "WCS 3 Raum Party",
    "day": "2027-01-15",
    "time": "20:30",
@@ -90,6 +405,24 @@
    "url": "https://wcsstuttgart.dance/calendar/#event=announce-798-2027-01-15",
    "source": "West Coast Swing Stuttgart",
    "region": "Stuttgart"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-01-15",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Dance Dates Workshop & Party Weekend mit Joscha Brick & Lea Hörner",
+   "day": "2027-01-16",
+   "time": "14:00",
+   "location": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
+   "url": "https://www.wcs-hannover.de/events/2027-01-16-dance-dates-workshop-party-weekend-mit-joscha-br-hannover-l3e1f/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
   },
   {
    "title": "Open Level Workshop mit Jason und Wiltrud",
@@ -110,6 +443,60 @@
    "region": "Stuttgart"
   },
   {
+   "title": "Dance Dates WCS-Party (Workshop-Weekend Januar)",
+   "day": "2027-01-16",
+   "time": "21:00",
+   "location": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
+   "url": "https://www.wcs-hannover.de/events/2027-01-16-dance-dates-wcs-party-workshop-weekend-januar-hannover-t30kp/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Workshop West Coast Swing",
+   "day": "2027-01-17",
+   "time": "13:00",
+   "location": "Aula Gorch-Fock-Straße (TTC Oldenburg), 26127 Oldenburg",
+   "url": "https://www.wcs-hannover.de/events/2027-01-17-workshop-west-coast-swing-oldenburg-1t5hnp/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-01-17",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-01-18",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-01-20",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-01-20",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "WCS Practice Night",
    "day": "2027-01-20",
    "time": "20:30",
@@ -117,6 +504,24 @@
    "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-01-20",
    "source": "West Coast Swing Stuttgart",
    "region": "Stuttgart"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-01-21",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-01-22",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
   },
   {
    "title": "WCS 3 Raum Party",
@@ -128,6 +533,24 @@
    "region": "Stuttgart"
   },
   {
+   "title": "West Coast Swing Social",
+   "day": "2027-01-22",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "ADTV Spezialausbildung West Coast Swing (UT-1 Präsenzseminar)",
+   "day": "2027-01-23",
+   "time": "10:00",
+   "location": "ADTV Tanzschule Familie Bothe – Tanzhaus, Podbielskistraße 299B, 30655 Hannover",
+   "url": "https://www.wcs-hannover.de/events/2027-01-23-adtv-spezialausbildung-west-coast-swing-ut-1-pra-hannover-hxfft0/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "Open Level Workshop mit Jason und Wiltrud",
    "day": "2027-01-23",
    "time": "18:00",
@@ -135,6 +558,24 @@
    "url": "https://wcsstuttgart.dance/calendar/#event=announce-791-2027-01-23",
    "source": "West Coast Swing Stuttgart",
    "region": "Stuttgart"
+  },
+  {
+   "title": "Practice-Night mit West Coast Swing & Salsa-Party",
+   "day": "2027-01-23",
+   "time": "19:00",
+   "location": "ADTV Tanzschule Hoffmann, Karrenführerstraße 1, 38100 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/2027-01-23-practice-night-mit-west-coast-swing-salsa-party-braunschweig-194lnz/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Party mit kostenloser Schnupperstunde (Let's Dance e.V.)",
+   "day": "2027-01-23",
+   "time": "19:00",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/2027-01-23-west-coast-swing-party-mit-kostenloser-schnupper-braunschweig-ceoc7c/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
   },
   {
    "title": "WCS Party",
@@ -155,6 +596,60 @@
    "region": "Stuttgart"
   },
   {
+   "title": "Übungsabend WCS",
+   "day": "2027-01-23",
+   "time": "21:00",
+   "location": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+   "url": "https://www.wcs-hannover.de/events/2027-01-23-uebungsabend-wcs-muenster-1vwwt7/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Beginners Day – Dein Einstieg in West Coast Swing",
+   "day": "2027-01-24",
+   "time": "13:00",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/2027-01-24-beginners-day-dein-einstieg-in-west-coast-swing-bielefeld-11mzo1/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-01-24",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-01-25",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-01-27",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-01-27",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "WCS Practice Night",
    "day": "2027-01-27",
    "time": "20:30",
@@ -162,6 +657,33 @@
    "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-01-27",
    "source": "West Coast Swing Stuttgart",
    "region": "Stuttgart"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-01-28",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-01-29",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Tanznacht „Last Friday Swing“",
+   "day": "2027-01-29",
+   "time": "21:00",
+   "location": "Hamburg Dance Academy, Stader Str. 2–4, 21075 Hamburg-Harburg",
+   "url": "https://www.wcs-hannover.de/events/2027-01-29-tanznacht-last-friday-swing-hamburg-1rag7n/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
   },
   {
    "title": "WCS Party",
@@ -173,6 +695,60 @@
    "region": "Stuttgart"
   },
   {
+   "title": "West Coast Swing Social",
+   "day": "2027-01-29",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Saturday Swing (Westiefeld Bielefeld)",
+   "day": "2027-01-30",
+   "time": "15:30",
+   "location": "AlarmTheater, Gustav-Adolf-Straße 17, 33615 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/2027-01-30-saturday-swing-westiefeld-bielefeld-11f0hu/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-01-31",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-02-01",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-02-03",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-02-03",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
    "title": "WCS Practice Night",
    "day": "2027-02-03",
    "time": "20:30",
@@ -180,6 +756,816 @@
    "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-02-03",
    "source": "West Coast Swing Stuttgart",
    "region": "Stuttgart"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-02-04",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Ball des Hochschulsports Münster (inkl. WCS-Workshop & WCS-Floor)",
+   "day": "2027-02-05",
+   "time": "18:30",
+   "location": "Mensa am Ring, Domagkstraße 61, 48149 Münster",
+   "url": "https://www.wcs-hannover.de/events/2027-02-05-ball-des-hochschulsports-muenster-inkl-wcs-works-fwzyha/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-02-05",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-02-05",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Dance Dates Workshop Weekend mit Florian Simon & Lea Hörner",
+   "day": "2027-02-06",
+   "time": "10:00",
+   "location": "Hamburg (genauer Saal & Zeitplan über Dance Dates)",
+   "url": "https://www.wcs-hannover.de/events/2027-02-06-dance-dates-workshop-weekend-mit-florian-simon-l-hamburg-19oe9b/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-02-07",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-02-08",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-02-10",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-02-10",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-02-11",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-02-12",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-02-12",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Party + Schnupper-Workshop",
+   "day": "2027-02-13",
+   "time": "19:00",
+   "location": "ADTV Tanzschule Schaper, Bergstraße 8, 21465 Reinbek",
+   "url": "https://www.wcs-hannover.de/events/2027-02-13-west-coast-swing-party-schnupper-workshop-reinbek-1bv83n/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing-Party im SPOKUSA",
+   "day": "2027-02-13",
+   "time": "20:00",
+   "location": "SPOKUSA, Callinstraße 26a, 30167 Hannover (Nordstadt)",
+   "url": "https://www.wcs-hannover.de/events/2027-02-13-west-coast-swing-party-im-spokusa-hannover-1bbwc6/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing – Basics Workshop (Bad Driburg)",
+   "day": "2027-02-14",
+   "time": "14:30",
+   "location": "Schützenhaus (Tanzschule Stüwe-Weissenberg), Schützenstraße 26, 33014 Bad Driburg",
+   "url": "https://www.wcs-hannover.de/events/2027-02-14-west-coast-swing-basics-workshop-bad-driburg-19y8p2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-02-14",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-02-15",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-02-17",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-02-17",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-02-18",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-02-19",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-02-19",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Workshop Weekend mit Marc Heldt",
+   "day": "2027-02-20",
+   "time": "13:00",
+   "location": "Klüthotel Hameln, Klütturm 1, 31787 Hameln",
+   "url": "https://www.wcs-hannover.de/events/2027-02-20-wcs-workshop-weekend-mit-marc-heldt-hameln-6lkmmy/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS-Party im Klüthotel (Marc Heldt Workshop Weekend)",
+   "day": "2027-02-20",
+   "time": "20:00",
+   "location": "Klüthotel Hameln, Klütturm 1, 31787 Hameln",
+   "url": "https://www.wcs-hannover.de/events/2027-02-20-wcs-party-im-kluethotel-marc-heldt-workshop-week-hameln-zv8cna/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-02-21",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-02-22",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-02-24",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-02-24",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-02-25",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Drunken Sailor Hamburg – West Coast Swing Tanzfestival 2027 (26.–28.02.2027)",
+   "day": "2027-02-26",
+   "time": "17:00",
+   "location": "Hamburg Dance Academy, Stader Str. 2–4, 21075 Hamburg-Harburg",
+   "url": "https://www.wcs-hannover.de/events/2027-02-26-drunken-sailor-hamburg-west-coast-swing-tanzfest-6a30jo/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-02-26",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Tanznacht „Last Friday Swing“ (Drunken Sailor Festival-Party)",
+   "day": "2027-02-26",
+   "time": "20:30",
+   "location": "Haus der Jugend / Tanzschule, Hamburg-Harburg",
+   "url": "https://www.wcs-hannover.de/events/2027-02-26-tanznacht-last-friday-swing-drunken-sailor-festi-hamburg-14dsfh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-02-26",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing – Basics Workshop (Bad Driburg)",
+   "day": "2027-02-28",
+   "time": "14:30",
+   "location": "Schützenhaus (Tanzschule Stüwe-Weissenberg), Schützenstraße 26, 33014 Bad Driburg",
+   "url": "https://www.wcs-hannover.de/events/2027-02-28-west-coast-swing-basics-workshop-bad-driburg-11e89s/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-02-28",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-03-01",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-03-03",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-03-03",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-03-04",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-03-05",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-03-05",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Workshop-Wochenende West Coast Swing – Frühjahr 2027 (Save the Date)",
+   "day": "2027-03-06",
+   "time": "10:00",
+   "location": "Münster (Details über wcs-muenster.de)",
+   "url": "https://www.wcs-hannover.de/events/2027-03-06-workshop-wochenende-west-coast-swing-fruehjahr-2-muenster-1uqn2t/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Party + Schnupper-Workshop",
+   "day": "2027-03-06",
+   "time": "19:00",
+   "location": "ADTV Tanzschule Schaper, Bergstraße 8, 21465 Reinbek",
+   "url": "https://www.wcs-hannover.de/events/2027-03-06-west-coast-swing-party-schnupper-workshop-reinbek-1q68o9/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing – mit Vorkenntnissen (Bad Driburg)",
+   "day": "2027-03-07",
+   "time": "14:30",
+   "location": "Schützenhaus (Tanzschule Stüwe-Weissenberg), Schützenstraße 26, 33014 Bad Driburg",
+   "url": "https://www.wcs-hannover.de/events/2027-03-07-west-coast-swing-mit-vorkenntnissen-bad-driburg-svd8tl/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-03-07",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-03-08",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-03-10",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-03-10",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-03-11",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-03-12",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-03-12",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-03-14",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-03-15",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-03-17",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-03-17",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-03-18",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-03-19",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-03-19",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Open Ballroom Special – West Coast Swing Party inkl. Taster (BTSC)",
+   "day": "2027-03-20",
+   "time": "19:00",
+   "location": "Braunschweiger TSC (BTSC), Böcklerstraße 219a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/2027-03-20-open-ballroom-special-west-coast-swing-party-ink-braunschweig-xnrnw3/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-03-21",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-03-22",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-03-24",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-03-24",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-03-25",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-03-26",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-03-26",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-03-28",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-03-29",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-03-31",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-03-31",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-04-01",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-04-02",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-04-02",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-04-04",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-04-05",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-04-07",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-04-07",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-04-08",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-04-09",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-04-09",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-04-11",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-04-12",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-04-14",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-04-14",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-04-15",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Mein Tanzstudio West Coast Swing Party",
+   "day": "2027-04-16",
+   "time": "20:00",
+   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "West Coast Swing Social",
+   "day": "2027-04-16",
+   "time": "21:00",
+   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
+   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Dance Dates Workshop & Party Weekend mit Marc Heldt & Sarah Latton",
+   "day": "2027-04-17",
+   "time": "14:00",
+   "location": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
+   "url": "https://www.wcs-hannover.de/events/2027-04-17-dance-dates-workshop-party-weekend-mit-marc-held-hannover-12lns3/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Dance Dates WCS-Party (Workshop-Weekend April)",
+   "day": "2027-04-17",
+   "time": "21:00",
+   "location": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
+   "url": "https://www.wcs-hannover.de/events/2027-04-17-dance-dates-wcs-party-workshop-weekend-april-hannover-10x8ns/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
+  },
+  {
+   "title": "Übungsabend WCS",
+   "day": "2027-04-17",
+   "time": "21:00",
+   "location": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+   "url": "https://www.wcs-hannover.de/events/2027-04-17-uebungsabend-wcs-muenster-13xkde/",
+   "source": "WCS Hannover",
+   "region": "Hannover"
   }
  ]
 }
