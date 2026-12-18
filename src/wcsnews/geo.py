@@ -16,20 +16,26 @@ import httpx
 BIG_CITIES = {
     "Berlin", "Bremen", "Dortmund", "Dresden", "Düsseldorf", "Essen", "Frankfurt",
     "Hamburg", "Hannover", "Köln", "Leipzig", "München", "Nürnberg", "Stuttgart",
+    "Wien", "Zürich",
 }  # fmt: skip
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 
 
-COUNTRIES = {"germany", "deutschland", "de", "deu"}
+COUNTRIES = {
+    "germany", "deutschland", "de", "deu", "austria", "österreich", "at", "aut",
+    "switzerland", "schweiz", "suisse", "ch", "che",
+}  # fmt: skip
 STATES = {
     "baden-württemberg", "bw", "bayern", "bavaria", "berlin", "brandenburg", "bremen",
     "hamburg", "hessen", "mecklenburg-vorpommern", "niedersachsen", "nordrhein-westfalen",
     "nrw", "rheinland-pfalz", "saarland", "sachsen", "sachsen-anhalt", "schleswig-holstein",
-    "thüringen",
+    "thüringen", "burgenland", "kärnten", "niederösterreich", "oberösterreich", "steiermark",
+    "tirol", "vorarlberg",
 }  # fmt: skip
 ALIASES = {
     "Cologne": "Köln", "Munich": "München", "Nuremberg": "Nürnberg",
     "Frankfurt am Main": "Frankfurt", "Freiburg im Breisgau": "Freiburg",
+    "Vienna": "Wien", "Zurich": "Zürich", "Lucerne": "Luzern", "Berne": "Bern",
 }  # fmt: skip
 
 

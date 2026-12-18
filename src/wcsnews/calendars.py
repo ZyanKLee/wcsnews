@@ -53,6 +53,14 @@ def parse(calendar: dict, body: str, types: EventTypes, today: date) -> list[Eve
     return parse_weekenders(json.loads(body), calendar["name"], types, countries)
 
 
+def without_cities(events: list[Event], names: list[str]) -> list[Event]:
+    """Termine fallen weg, wenn Stadt oder Ortsangabe einen der Namen enthält."""
+    if not names:
+        return events
+    pattern = re.compile(r"(?<!\w)(" + "|".join(re.escape(n) for n in names) + r")(?!\w)", re.IGNORECASE)
+    return [e for e in events if not pattern.search(f"{e.city} {e.location}")]
+
+
 def _first_https(*urls) -> str:
     return next((u for u in urls if isinstance(u, str) and u.startswith("https://")), "")
 

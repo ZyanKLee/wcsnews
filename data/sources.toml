@@ -55,6 +55,13 @@ lang = "en"
 youtube = "UCwJsacQBL2HsVMNvJ9gxl7w"
 keywords = ["west coast", "wcs", "westie"]  # Tanzstudio, zeigt auch andere Swing-Tänze
 
+# Festivals in Österreich und der deutschsprachigen Schweiz
+[[source]]
+name = "Swingtzerland (Zürich)"
+kind = "video"
+lang = "en"
+youtube = "UCLCQ5COgo_0W1vUXTUfb2pw"
+
 # Tänzerinnen und Tänzer aus Deutschland
 [[source]]
 name = "Bianca & Carsten Schöttler"

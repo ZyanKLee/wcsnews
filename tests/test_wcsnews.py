@@ -380,3 +380,24 @@ def test_legal_pages_and_plausible(tmp_path):
     assert "Plausible Analytics" in (tmp_path / "a" / "datenschutz" / "index.html").read_text()
     without = (tmp_path / "b" / "datenschutz" / "index.html").read_text()
     assert "Plausible" not in without and "plausible" not in (tmp_path / "b" / "index.html").read_text()
+
+
+def test_austria_and_german_speaking_switzerland():
+    from wcsnews.calendars import parse_fomo, without_cities
+    from wcsnews.geo import city_of
+
+    assert city_of("Studio, Mariahilfer Straße 1, 1060 Wien, Österreich") == "Wien"
+    assert city_of("Halle, Pfingstweidstrasse 101, 8005 Zürich, Schweiz") == "Zürich"
+    assert city_of("Saal, Hauptstraße 3, 6020 Innsbruck, Tirol, Austria") == "Innsbruck"
+
+    def entry(name, city, country):
+        return {"event_name": name, "event_type": "Festival", "start_date": "2026-12-20T20:00:00",
+                "end_date": "2026-12-20T23:00:00", "location_info": {"city": city, "country": country},
+                "external_links": {}}  # fmt: skip
+
+    feed = {"items": [entry("Wien", "Wien", "AT"), entry("Zürich", "Zürich", "CH"),
+                      entry("Genf", "Genève", "CH"), entry("Paris", "Paris", "FR"),
+                      entry("Passion", "Basel", "CH")]}  # fmt: skip
+    events = parse_fomo(feed, "F", load_event_types(Path("data/event-types.toml")), {"DE", "AT", "CH"})
+    kept = without_cities(events, ["Genf", "Genève", "Sion"])
+    assert [e.title for e in kept] == ["Wien", "Zürich", "Passion"]  # "Passion" enthält "sion"

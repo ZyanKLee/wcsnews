@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import community
-from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse
+from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client
 from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
@@ -99,6 +99,7 @@ def collect_events(args) -> int:
             except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
                 print(f"::warning::Kalender {name}: {error}")
                 events = [e for e in kept if e.source == name]
+            events = without_cities(events, calendar.get("exclude_cities", []))
             events = [e for e in events if e.type not in types.excluded()]
             found[name] = [locate(e, geocoder) for e in upcoming(events, today)]
         geocoder.save()
