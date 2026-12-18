@@ -1,4 +1,4 @@
-# Sammlung nicht-kommerzieller Community-Seiten rund um West Coast Swing in Deutschland.
+# Sammlung nicht-kommerzieller Community-Seiten rund um West Coast Swing in Deutschland, Österreich und der deutschsprachigen Schweiz.
 #
 # Aufnahmeregel: Die Seite gehört einer Gruppe, einem Verein oder einer Einzelperson und
 # verkauft nichts (keine Tanzschule, kein Kursanbieter). Festivals ohne Gewinnabsicht
@@ -75,3 +75,24 @@ url = "https://www.yourdancebuddy.com/events"
 region = "International"
 kind = "info"
 description = "Festivals und Weekender weltweit, mit Filtern nach Region und Größe und Erfahrungsberichten von Teilnehmenden."
+
+[[site]]
+name = "West Coast Swing Carinthia"
+url = "https://www.wcsc.at/"
+region = "Kärnten"
+kind = "community"
+description = "Der erste West-Coast-Swing-Verein in Kärnten: Clubabende, Workshops und Veranstaltungen."
+
+[[site]]
+name = "Super Secret Moves e.V."
+url = "https://www.super-secret-moves.com/"
+region = "Nürnberg"
+kind = "community"
+description = "Tanzverein für West Coast Swing in Nürnberg, Erlangen und Fürth mit Partys und Workshops."
+
+[[site]]
+name = "West Coast Swing Rosenheim"
+url = "https://westcoastswing-rosenheim.de/"
+region = "Rosenheim"
+kind = "community"
+description = "Kleine Gruppe mit Veranstaltungen, Workshops und Partys in Rosenheim und Umgebung."
