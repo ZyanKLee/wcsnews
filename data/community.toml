@@ -32,3 +32,24 @@ url = "https://westcoastswingleipzig.de/"
 region = "Leipzig"
 kind = "community"
 description = "Die Leipziger West-Coast-Swing-Szene."
+
+[[site]]
+name = "WCS Hannover"
+url = "https://www.wcs-hannover.de/"
+region = "Hannover"
+kind = "info"
+description = "Live-Kalender für Partys, Kurse und Workshops in Hannover, Braunschweig, Hildesheim und Umgebung, dazu eine Übersicht der Szene."
+
+[[site]]
+name = "West Coast Swing Hamburg"
+url = "https://westcoastswing-hamburg.net/"
+region = "Hamburg"
+kind = "community"
+description = "Unabhängige Community-Seite mit Party- und Terminkalender, Kursübersicht und lokalen Gruppen für Hamburg und Norddeutschland."
+
+[[site]]
+name = "West-Coast-Swing.Net"
+url = "https://west-coast-swing.net/"
+region = "Überregional"
+kind = "info"
+description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
