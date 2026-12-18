@@ -78,7 +78,7 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
                 published="2026-12-17T10:00:00+00:00")  # fmt: skip
     editions = [Edition(date(2026, 12, 18), [evil])]
     sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
-    build_site(editions, sites, {"https://a/": {"down_since": "2026-12-10"}}, tmp_path / "out")
+    build_site(editions, sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
     page = (tmp_path / "out" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
     assert (tmp_path / "out" / "2026-12-18" / "index.html").exists()
@@ -88,3 +88,56 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
 
 def test_shipped_community_list_is_valid():
     assert load_sites("data/community.toml")
+
+
+ICS = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:abc-1
+SUMMARY:WCS Party\\, Stuttgart
+DESCRIPTION:lang
+ gezogen
+LOCATION:Tanzloft\\, Stuttgart
+DTSTART;TZID=Europe/Berlin:20261219T201500
+END:VEVENT
+BEGIN:VEVENT
+UID:abc-2
+SUMMARY:Ganztags
+DTSTART;VALUE=DATE:20261220
+URL:https://example.org/x
+END:VEVENT
+BEGIN:VEVENT
+UID:abc-3
+SUMMARY:UTC-Termin
+DTSTART:20261221T190000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:old
+SUMMARY:Vorbei
+DTSTART:20251001T190000Z
+END:VEVENT
+END:VCALENDAR
+"""
+
+
+def test_ical_parsing_and_upcoming():
+    from wcsnews.ical import parse_ical, upcoming
+
+    events = parse_ical(ICS, source="S", region="R", event_url="https://s/#event={uid}")
+    assert len(events) == 4
+    party = events[0]
+    assert (party.title, party.day, party.time) == ("WCS Party, Stuttgart", "2026-12-19", "20:15")
+    assert party.url == "https://s/#event=abc-1" and party.location == "Tanzloft, Stuttgart"
+    assert events[1].time == "" and events[1].url == "https://example.org/x"
+    assert events[2].time == "20:00"  # 19:00 UTC im Winter = 20:00 Ortszeit
+    assert [e.title for e in upcoming(events, date(2026, 12, 18))] == [
+        "WCS Party, Stuttgart", "Ganztags", "UTC-Termin"
+    ]  # fmt: skip
+
+
+def test_events_page_lists_events(tmp_path):
+    from wcsnews.ical import Event
+
+    event = Event("Party", "2026-12-19", "20:15", "Ort", "https://e/1", "S", "Stuttgart")
+    build_site([], [], {}, [event], tmp_path / "out")
+    page = (tmp_path / "out" / "termine" / "index.html").read_text()
+    assert "Samstag, 19. Dezember 2026" in page and "20:15" in page

@@ -1,7 +1,7 @@
 """Baut die statische Website aus den gespeicherten Ausgaben."""
 
 import shutil
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -19,10 +19,19 @@ def german_date(day) -> str:
     return f"{day.day}. {MONTHS[day.month - 1]} {day.year}"
 
 
+WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+
+
+def german_weekday(iso: str) -> str:
+    day = date.fromisoformat(iso)
+    return f"{WEEKDAYS[day.weekday()]}, {german_date(day)}"
+
+
 def build_site(
     editions: list[Edition],
     sites: list[dict],
     status: dict,
+    events: list,
     output: Path,
     site_url: str = "",
     plausible: str | None = None,
@@ -78,6 +87,11 @@ def build_site(
         info = status.get(site["url"], {})
         groups.setdefault(site["kind"], []).append({**site, "down_since": info.get("down_since")})
     write("community/index.html", "community.html", groups=groups, labels=KIND_LABELS, active="community")
+
+    days = {}
+    for event in events:
+        days.setdefault(event.day, []).append(event)
+    write("termine/index.html", "events.html", days=days, active="events", german_day=german_weekday)
 
     updated = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     (output / "feed.xml").write_text(

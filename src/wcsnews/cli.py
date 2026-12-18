@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import community
+from .ical import load_events, parse_ical, save_events, upcoming
 from .edition import EditionStore, select
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client
 from .manual import load_manual
@@ -73,11 +74,37 @@ def check_community(args) -> int:
     return 0
 
 
+def collect_events(args) -> int:
+    """Kalender aller Seiten mit "ical" lesen. Ausfälle behalten die alten Termine der Seite."""
+    sites = [s for s in community.load_sites(DATA / "community.toml") if s.get("ical")]
+    path = DATA / "events.json"
+    today = datetime.now(UTC).date()
+    kept = load_events(path)
+    events, failed = [], set()
+    with make_client() as client:
+        for s in sites:
+            try:
+                response = client.get(s["ical"])
+                response.raise_for_status()
+                events += parse_ical(
+                    response.text, source=s["name"], region=s["region"],
+                    event_url=s.get("event_url", s["url"]),
+                )  # fmt: skip
+            except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
+                failed.add(s["name"])
+                print(f"::warning::Kalender von {s['name']}: {error}")
+    events += [e for e in kept if e.source in failed]
+    save_events(path, upcoming(events, today), today)
+    print(f"{len(upcoming(events, today))} kommende Termine aus {len(sites)} Kalendern.")
+    return 0 if len(failed) < len(sites) or not sites else 1
+
+
 def site(args) -> int:
     build_site(
         EditionStore(DATA / "editions").load_all(),
         community.load_sites(DATA / "community.toml"),
         community.load_status(DATA / "community-status.json"),
+        load_events(DATA / "events.json"),
         Path(args.output),
         site_url=args.site_url or "",
         plausible=args.plausible,
@@ -112,6 +139,9 @@ def main() -> None:
 
     p = commands.add_parser("check-community", help="Prüfen, ob die Community-Seiten antworten")
     p.set_defaults(run=check_community)
+
+    p = commands.add_parser("collect-events", help="Termine aus den iCal-Kalendern holen")
+    p.set_defaults(run=collect_events)
 
     p = commands.add_parser("site", help="Website bauen")
     p.add_argument("--output", default="_site")

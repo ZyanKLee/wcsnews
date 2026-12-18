@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Termine · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Kommende Termine</h1>
+<p>Aus den Kalendern der Community-Seiten, die einen anbieten. Angaben ohne Gewähr, im Zweifel zählt die verlinkte Seite.</p>
+{% if not days %}<p>Keine Termine gefunden.</p>{% endif %}
+{% for day, events in days.items() %}
+<section>
+  <h2>{{ german_day(day) }}</h2>
+  <ul class="sites">
+  {% for event in events %}
+    <li>
+      <span class="meta">{{ event.time or "ganztägig" }}</span>
+      <a class="title" href="{{ event.url }}" rel="noopener">{{ event.title }}</a>
+      <div class="meta">{{ event.region }}{% if event.location %} · {{ event.location }}{% endif %}</div>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

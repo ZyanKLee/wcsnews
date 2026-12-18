@@ -13,6 +13,7 @@
   <a class="brand" href="{{ root }}index.html">{{ site_name }}</a>
   <nav>
     <a href="{{ root }}index.html"{% if active == 'feed' %} aria-current="page"{% endif %}>Feed</a>
+    <a href="{{ root }}termine/index.html"{% if active == 'events' %} aria-current="page"{% endif %}>Termine</a>
     <a href="{{ root }}archiv/index.html"{% if active == 'archive' %} aria-current="page"{% endif %}>Archiv</a>
     <a href="{{ root }}community/index.html"{% if active == 'community' %} aria-current="page"{% endif %}>Community</a>
     <a href="{{ root }}feed.xml">Abo (Atom)</a>

@@ -25,6 +25,13 @@ sieben Tage alt. Je Quelle gibt es höchstens vier Beiträge am Tag.
 `data/community.toml` listet die Seiten. Der Lauf prüft täglich, ob sie antworten, und
 vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
 
+## Termine
+
+Hat eine Community-Seite einen iCal-Kalender, trägt man ihn in `community.toml` als `ical`
+ein. `wcsnews collect-events` liest ihn täglich, die Seite „Termine“ zeigt die nächsten 120
+Tage. Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen. Bisher bietet
+nur WCS Stuttgart einen Kalender an.
+
 ## Quellen ergänzen
 
 - Blog oder Newsletter mit Feed: Block `[[source]]` mit `kind = "news"` und `url`.

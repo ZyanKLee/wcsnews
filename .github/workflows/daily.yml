@@ -32,12 +32,13 @@ jobs:
       # Eine gestörte Quelle bricht den Lauf nicht ab, sie erscheint als Warnung.
       - run: uv run wcsnews collect
       - run: uv run wcsnews check-community
+      - run: uv run wcsnews collect-events
 
       - name: Ausgabe ins Repo schreiben
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/editions data/community-status.json
+          git add data/editions data/community-status.json data/events.json
           if git diff --cached --quiet; then echo "Nichts Neues."; else
             git commit -m "Ausgabe vom $(date -u +%F)"
             git pull --rebase -X ours && git push

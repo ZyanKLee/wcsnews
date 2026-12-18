@@ -8,6 +8,8 @@
 #         event     = Festival oder Wettbewerb
 #         info      = Kalender oder Verzeichnis für mehrere Orte
 # region: Ort oder Region, danach wird auf der Seite gruppiert
+# ical:   optional. Adresse eines iCal-Kalenders, die Termine erscheinen unter "Termine".
+# event_url: optional, mit {uid} für die Kennung des Termins, wohin ein Termin verlinkt.
 # feed:   optional. Hat die Seite einen Feed, erscheinen ihre Beiträge im Tagesfeed.
 
 [[site]]
@@ -17,6 +19,8 @@ region = "Stuttgart"
 kind = "community"
 description = "Wöchentlicher Terminüberblick, Neuigkeiten und Newsletter für die Stuttgarter Szene."
 feed = "https://wcsstuttgart.dance/feed.xml"
+ical = "https://wcsstuttgart.dance/calendar.ics"
+event_url = "https://wcsstuttgart.dance/calendar/#event={uid}"
 
 [[site]]
 name = "Cologne Swing Connection"
