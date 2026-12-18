@@ -85,16 +85,21 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
                 published="2026-12-17T10:00:00+00:00")  # fmt: skip
     older = item("https://e/0", published="2026-11-03T10:00:00+00:00")
     sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
-    build_site([older, evil], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
-    page = (tmp_path / "out" / "index.html").read_text()
+    video = item("https://e/v", kind="video")
+    short = item("https://e/s", kind="short")
+    build_site([older, evil, video, short], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
+    page = (tmp_path / "out" / "blogs" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
     assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
-    assert "Dezember 2026" in (tmp_path / "out" / "archiv" / "2026-12" / "index.html").read_text()
-    archive = (tmp_path / "out" / "archiv" / "index.html").read_text()
-    assert "archiv/2026-11/index.html" in archive
+    assert "Dezember 2026" in (tmp_path / "out" / "blogs" / "archiv" / "2026-12" / "index.html").read_text()
+    archive = (tmp_path / "out" / "blogs" / "archiv" / "index.html").read_text()
+    assert "blogs/archiv/2026-11/index.html" in archive
     assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
+    videos = (tmp_path / "out" / "index.html").read_text()
+    assert "https://e/v" in videos and "https://e/s" in videos and "https://e/0" not in videos
+    assert "https://e/v" not in page
     feed = (tmp_path / "out" / "feed.xml").read_text()
-    assert feed.count("<entry>") == 2 and "&lt;script&gt;" in feed
+    assert feed.count("<entry>") == 4 and "&lt;script&gt;" in feed
 
 
 def test_shipped_community_list_is_valid():

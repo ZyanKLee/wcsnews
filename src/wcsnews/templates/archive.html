@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Archiv · {{ site_name }}{% endblock %}
+{% block title %}{{ section.title }} · Archiv · {{ site_name }}{% endblock %}
 {% block content %}
-<h1>Archiv</h1>
+<h1>{{ section.title }} · Archiv</h1>
 {% if not months %}<p>Noch keine Beiträge.</p>{% endif %}
 <ul class="archive">
 {% for key, items in months.items() %}
-  <li><a href="{{ root }}archiv/{{ key }}/index.html">{{ key | german_month }}</a> · {{ items | length }} Beiträge</li>
+  <li><a href="{{ root }}{{ section.prefix }}archiv/{{ key }}/index.html">{{ key | german_month }}</a> · {{ items | length }} Beiträge</li>
 {% endfor %}
 </ul>
 {% endblock %}

@@ -25,7 +25,7 @@ Beitrag weg, dessen Titel oder Beschreibung so etwas enthält (`ADVERTISING` in
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
 Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze
 Geschichte mitbringt. Die Startseite zeigt die 60 neuesten Beiträge, ältere stehen im
-Monatsarchiv. Wird eine Quelle aus `sources.toml` entfernt, verschwinden auch ihre Beiträge
+Monatsarchiv, getrennt für Videos (Startseite) und Blogs & News (`blogs/`). Wird eine Quelle aus `sources.toml` entfernt, verschwinden auch ihre Beiträge
 von der Seite.
 
 ## Community-Sammlung

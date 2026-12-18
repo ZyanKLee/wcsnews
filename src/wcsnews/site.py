@@ -15,6 +15,13 @@ HERE = Path(__file__).parent
 SITE_NAME = "WCS Neuigkeiten"
 FRONT_PAGE_ITEMS = 60  # so viele Beiträge zeigt die Startseite, ältere stehen im Archiv
 FEED_ITEMS = 50
+# Die Seiten des Feeds. Videos liegen auf der Startseite, Blogs und News in einem Unterordner.
+SECTIONS = [
+    {"key": "videos", "prefix": "", "title": "Videos", "kinds": ("video", "short"),
+     "intro": "Videos und Shorts aus der Community, neueste zuerst."},
+    {"key": "blogs", "prefix": "blogs/", "title": "Blogs & News", "kinds": ("news",),
+     "intro": "Artikel, Blogs und Ankündigungen aus der Community, neueste zuerst."},
+]  # fmt: skip
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember"]  # fmt: skip
 
@@ -89,23 +96,26 @@ def build_site(
         )
 
     items = sorted(items, key=lambda i: i.published, reverse=True)
-    months = by_month(items)
-    kinds = [k for k in KINDS if any(i.kind == k[0] for i in items)]
-    write("index.html", "feed.html", months=by_month(items[:FRONT_PAGE_ITEMS]), kinds=kinds,
-          active="feed", more=len(items) > FRONT_PAGE_ITEMS)  # fmt: skip
-    keys = list(months)
-    for n, key in enumerate(keys):
-        write(
-            f"archiv/{key}/index.html",
-            "feed.html",
-            months={key: months[key]},
-            kinds=kinds,
-            active="archive",
-            month=key,
-            newer=keys[n - 1] if n > 0 else None,
-            older=keys[n + 1] if n + 1 < len(keys) else None,
-        )
-    write("archiv/index.html", "archive.html", months=months, active="archive")
+    for section in SECTIONS:
+        mine = [i for i in items if i.kind in section["kinds"]]
+        months = by_month(mine)
+        kinds = [k for k in KINDS if k[0] in section["kinds"] and any(i.kind == k[0] for i in mine)]
+        prefix = section["prefix"]
+        common = {"section": section, "kinds": kinds, "active": section["key"]}
+        write(f"{prefix}index.html", "feed.html", months=by_month(mine[:FRONT_PAGE_ITEMS]),
+              more=len(mine) > FRONT_PAGE_ITEMS, **common)  # fmt: skip
+        keys = list(months)
+        for n, key in enumerate(keys):
+            write(
+                f"{prefix}archiv/{key}/index.html",
+                "feed.html",
+                months={key: months[key]},
+                month=key,
+                newer=keys[n - 1] if n > 0 else None,
+                older=keys[n + 1] if n + 1 < len(keys) else None,
+                **common,
+            )
+        write(f"{prefix}archiv/index.html", "archive.html", months=months, **common)
 
     groups = {}
     for site in sites:

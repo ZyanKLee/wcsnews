@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{% if month %}{{ month | german_month }} · {% endif %}{{ site_name }}{% endblock %}
+{% block title %}{% if month %}{{ month | german_month }} · {% endif %}{{ section.title }} · {{ site_name }}{% endblock %}
 {% block content %}
 {% if month %}
-<h1>{{ month | german_month }}</h1>
+<h1>{{ section.title }} · {{ month | german_month }}</h1>
 {% else %}
-<h1>Neues rund um West Coast Swing</h1>
-<p>Videos, Shorts und Beiträge aus der Community, neueste zuerst. Ohne Werbung: Beiträge mit Rabattcodes, Kurs- oder Mitgliedschaftswerbung fallen heraus.</p>
+<h1>{{ section.title }}</h1>
+<p>{{ section.intro }} Ohne Werbung: Beiträge mit Rabattcodes, Kurs- oder Mitgliedschaftswerbung fallen heraus.</p>
 {% endif %}
 
 {% if kinds | length > 1 %}
@@ -37,10 +37,10 @@
 
 <p class="pager">
   {% if month %}
-    {% if newer %}<a href="{{ root }}archiv/{{ newer }}/index.html">← {{ newer | german_month }}</a>{% else %}<span></span>{% endif %}
-    {% if older %}<a href="{{ root }}archiv/{{ older }}/index.html">{{ older | german_month }} →</a>{% endif %}
+    {% if newer %}<a href="{{ root }}{{ section.prefix }}archiv/{{ newer }}/index.html">← {{ newer | german_month }}</a>{% else %}<span></span>{% endif %}
+    {% if older %}<a href="{{ root }}{{ section.prefix }}archiv/{{ older }}/index.html">{{ older | german_month }} →</a>{% endif %}
   {% elif more %}
-    <a href="{{ root }}archiv/index.html">Ältere Beiträge im Archiv →</a>
+    <a href="{{ root }}{{ section.prefix }}archiv/index.html">Ältere Beiträge im Archiv →</a>
   {% endif %}
 </p>
 <script src="{{ root }}feed.js" defer></script>
