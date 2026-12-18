@@ -1,0 +1,63 @@
+# Täglich: Quellen lesen, neue Beiträge an den Feed anhängen, Seite bauen und auf GitHub
+# Pages veröffentlichen.
+# Einmalig nötig: Settings → Pages → Source: "GitHub Actions".
+name: Täglicher Feed
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # 04:17 UTC, krumme Minute, weil zur vollen Stunde viel los ist
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/**", "data/sources.toml", "data/community.toml", "data/manual.toml", "data/event-types.toml", "data/calendars.toml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+
+      # Eine gestörte Quelle bricht den Lauf nicht ab, sie erscheint als Warnung.
+      - run: uv run wcsnews collect
+      - run: uv run wcsnews check-community
+      - run: uv run wcsnews collect-events
+
+      - name: Feed und Termine ins Repo schreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/items.json data/community-status.json data/events.json data/geocache.json
+          if git diff --cached --quiet; then echo "Nichts Neues."; else
+            git commit -m "Feed und Termine vom $(date -u +%F)"
+            git pull --rebase -X ours && git push
+          fi
+
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: uv run wcsnews site --output _site --site-url "${{ steps.pages.outputs.base_url }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

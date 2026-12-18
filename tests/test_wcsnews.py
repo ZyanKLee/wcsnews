@@ -1,0 +1,357 @@
+from datetime import date, datetime, timezone
+
+from wcsnews.community import load_sites, update_status
+from wcsnews.feeds import parse_feed, plain_text
+from wcsnews.model import Item
+from wcsnews.store import ItemStore, new_items
+from wcsnews.event_types import load_event_types
+from wcsnews.site import build_site
+
+TYPES = load_event_types()
+
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Neuer Termin</title><link>https://example.org/a</link>
+<pubDate>Thu, 17 Dec 2026 10:00:00 +0000</pubDate>
+<description>&lt;p&gt;Party am &lt;b&gt;Freitag&lt;/b&gt;&lt;/p&gt;</description><category>Events</category></item>
+<item><title>Vorstand</title><link>https://example.org/b</link>
+<pubDate>Thu, 17 Dec 2026 10:00:00 +0000</pubDate><category>Board</category></item>
+<item><title>Ohne Datum</title><link>https://example.org/c</link></item>
+<item><title>Böse</title><link>javascript:alert(1)</link><pubDate>Thu, 17 Dec 2026 10:00:00 +0000</pubDate></item>
+</channel></rss>""".encode()
+
+ATOM = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"
+ xmlns:media="http://search.yahoo.com/mrss/" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+<entry><title>Lektion</title><link rel="alternate" href="https://www.youtube.com/watch?v=abcdefghijk"/>
+<published>2026-12-16T09:00:00+00:00</published>
+<media:group><media:thumbnail url="https://i.ytimg.com/x.jpg"/><media:description>lang</media:description></media:group>
+</entry></feed>""".encode()
+
+
+def item(url, source="S", published="2026-12-17T10:00:00+00:00", kind="news"):
+    return Item(url=url, title="t", source=source, kind=kind, published=published)
+
+
+def test_rss_filters_category_missing_date_and_bad_scheme():
+    items = parse_feed(RSS, {"name": "X", "skip_categories": ["Board"]})
+    assert [i.url for i in items] == ["https://example.org/a"]
+    assert items[0].summary == "Party am Freitag"
+
+
+def test_youtube_atom_becomes_video_without_summary():
+    [video] = parse_feed(ATOM, {"name": "Y", "youtube": "UCx"})
+    assert video.kind == "video" and video.summary == "" and video.thumbnail.startswith("https://")
+
+
+def test_keywords_filter():
+    assert parse_feed(RSS, {"name": "X", "keywords": ["swing"]}) == []
+
+
+def test_plain_text_truncates():
+    assert plain_text("<p>" + "wort " * 200 + "</p>").endswith("…")
+
+
+def test_new_items_keeps_only_unknown_urls_and_stamps_found_day():
+    known = [item("https://e/1")]
+    candidates = [item("https://e/1"), item("https://e/2"), item("https://e/2"), item("https://e/3")]
+    fresh = new_items(candidates, known, date(2026, 12, 18))
+    assert [i.url for i in fresh] == ["https://e/2", "https://e/3"]
+    assert {i.found for i in fresh} == {"2026-12-18"}
+    ancient = item("https://e/ancient", published="2017-08-18T10:00:00+00:00")
+    assert new_items([ancient], [], date(2026, 12, 18)) == []
+
+
+def test_short_urls_are_recognised_without_request():
+    from wcsnews.feeds import is_youtube_short
+
+    assert is_youtube_short(None, "https://www.youtube.com/shorts/ErLzTZlORKM")
+
+
+def test_store_roundtrip_sorts_newest_first(tmp_path):
+    store = ItemStore(tmp_path / "items.json")
+    assert store.load() == []
+    store.save([item("https://e/old", published="2026-11-01T10:00:00+00:00"), item("https://e/new")])
+    assert [i.url for i in store.load()] == ["https://e/new", "https://e/old"]
+
+
+def test_status_remembers_first_failure_day():
+    first = update_status({}, {"https://a/": False}, date(2026, 12, 1))
+    later = update_status(first, {"https://a/": False}, date(2026, 12, 5))
+    assert later["https://a/"]["down_since"] == "2026-12-01"
+    assert update_status(later, {"https://a/": True}, date(2026, 12, 6))["https://a/"]["down_since"] is None
+
+
+def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
+    evil = Item(url="https://e/1", title="<script>x</script>", source="S", kind="news",
+                published="2026-12-17T10:00:00+00:00")  # fmt: skip
+    older = item("https://e/0", published="2026-11-03T10:00:00+00:00")
+    sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
+    build_site([older, evil], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
+    page = (tmp_path / "out" / "index.html").read_text()
+    assert "<script>x" not in page and "&lt;script&gt;" in page
+    assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
+    assert "Dezember 2026" in (tmp_path / "out" / "archiv" / "2026-12" / "index.html").read_text()
+    archive = (tmp_path / "out" / "archiv" / "index.html").read_text()
+    assert "archiv/2026-11/index.html" in archive
+    assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
+    feed = (tmp_path / "out" / "feed.xml").read_text()
+    assert feed.count("<entry>") == 2 and "&lt;script&gt;" in feed
+
+
+def test_shipped_community_list_is_valid():
+    assert load_sites("data/community.toml")
+
+
+ICS = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:abc-1
+SUMMARY:WCS Party\\, Stuttgart
+DESCRIPTION:lang
+ gezogen
+LOCATION:Tanzloft\\, Stuttgart
+DTSTART;TZID=Europe/Berlin:20261219T201500
+END:VEVENT
+BEGIN:VEVENT
+UID:abc-2
+SUMMARY:Ganztags
+DTSTART;VALUE=DATE:20261220
+URL:https://example.org/x
+END:VEVENT
+BEGIN:VEVENT
+UID:abc-3
+SUMMARY:UTC-Termin
+DTSTART:20261221T190000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:old
+SUMMARY:Vorbei
+DTSTART:20251001T190000Z
+END:VEVENT
+END:VCALENDAR
+"""
+
+
+def test_ical_parsing_and_upcoming():
+    from wcsnews.ical import parse_ical, upcoming
+
+    events = parse_ical(ICS, source="S", region="R", event_url="https://s/#event={uid}", types=TYPES)
+    assert len(events) == 4
+    party = events[0]
+    assert (party.title, party.day, party.time) == ("WCS Party, Stuttgart", "2026-12-19", "20:15")
+    assert party.url == "https://s/#event=abc-1" and party.location == "Tanzloft, Stuttgart"
+    assert events[1].time == "" and events[1].url == "https://example.org/x"
+    assert events[2].time == "20:00"  # 19:00 UTC im Winter = 20:00 Ortszeit
+    assert [e.title for e in upcoming(events, date(2026, 12, 18))] == [
+        "WCS Party, Stuttgart", "Ganztags", "UTC-Termin"
+    ]  # fmt: skip
+
+
+def test_events_page_lists_events(tmp_path):
+    from wcsnews.ical import Event
+
+    event = Event("Party", "2026-12-19", "20:15", "Ort", "https://e/1", "S", "Stuttgart")
+    build_site([], [], {}, [event], tmp_path / "out")
+    page = (tmp_path / "out" / "termine" / "index.html").read_text()
+    assert "Samstag, 19. Dezember 2026" in page and "20:15" in page
+
+
+def test_weekly_rule_expands_and_respects_exdate_until():
+    from wcsnews.ical import parse_ical
+
+    ics = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:w
+SUMMARY:Practice
+DTSTART;TZID=Europe/Berlin:20261218T200000
+RRULE:FREQ=WEEKLY;BYDAY=FR,SU;UNTIL=20270103T000000Z
+EXDATE;TZID=Europe/Berlin:20261225T200000
+END:VEVENT
+END:VCALENDAR
+"""
+    events = parse_ical(ics, source="S", region="R", event_url="https://s/", types=TYPES, today=date(2026, 12, 18))
+    assert [e.day for e in events] == ["2026-12-18", "2026-12-20", "2026-12-27", "2027-01-01", "2027-01-03"]
+    assert {e.time for e in events} == {"20:00"}
+
+
+def test_yearly_timezone_rule_is_not_an_event():
+    from wcsnews.ical import parse_ical
+
+    ics = "BEGIN:VCALENDAR\nBEGIN:VTIMEZONE\nBEGIN:DAYLIGHT\nDTSTART:19700329T020000\nRRULE:FREQ=YEARLY\nEND:DAYLIGHT\nEND:VTIMEZONE\nEND:VCALENDAR\n"
+    assert parse_ical(ics, source="S", region="R", event_url="x", types=TYPES, today=date(2026, 12, 18)) == []
+
+
+def test_classify_prefers_category_then_title():
+    classify = TYPES.classify
+    assert classify("Hamburg Christmas Swing", "Pro-Event") == "festival"
+    assert classify("Saturday Swing", "Party") == "party"
+    assert classify("Workshops & Party in TS Joydance", "") == "workshop"
+    assert classify("Open Level Workshop mit Jason", "") == "workshop"
+    assert classify("WCS Party mit Schnupperkurs", "") == "party"
+    assert classify("Kursstart West Coast Swing", "") == "unterricht"
+    assert classify("WCS Stammtisch", "") == "stammtisch"
+    assert classify("Tag der offenen Tür", "") == "sonstiges"
+    assert classify("Party", "Unbekannte Kategorie") == "party"
+
+
+def test_event_types_file_is_checked(tmp_path):
+    import pytest
+
+    from wcsnews.event_types import load_event_types
+
+    bad = tmp_path / "t.toml"
+    bad.write_text('[[type]]\nkey="party"\nlabel="P"\nemoji="x"\ncolor="#000000"\ndefinition="d"\n')
+    with pytest.raises(ValueError):
+        load_event_types(bad)  # "sonstiges" fehlt
+
+
+def test_city_of_strips_postcode_brackets_and_districts():
+    from wcsnews.geo import city_of
+
+    assert city_of("Tanzschule X, Bornstr. 1, 38100 Braunschweig") == "Braunschweig"
+    assert city_of("Saal, 21075 Hamburg-Harburg") == "Hamburg"
+    assert city_of("Studio, Münster (Details über wcs-muenster.de)") == "Münster"
+    assert city_of("Saal, 33014 Bad Driburg") == "Bad Driburg"
+    assert city_of("Tanzloft Stuttgart") == ""
+
+
+def test_geocoder_uses_cache_without_network(tmp_path):
+    from wcsnews.geo import Geocoder
+
+    cache = tmp_path / "geo.json"
+    cache.write_text('{"Bremen": [53.08, 8.81], "Nirgendwo": null}')
+    geocoder = Geocoder(cache, client=None)
+    assert geocoder.locate("Bremen") == (53.08, 8.81)
+    assert geocoder.locate("Nirgendwo") is None
+    assert geocoder.locate("Unbekannt") is None  # ohne Client keine Abfrage
+
+
+def test_events_page_has_filters_and_places(tmp_path):
+    from wcsnews.ical import Event
+
+    events = [
+        Event("Party", "2026-12-19", "20:15", "Ort, Stuttgart", "https://e/1", "S", "Stuttgart",
+              type="party", city="Stuttgart", lat=48.78, lon=9.18),
+        Event("Kurs", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
+              type="unterricht", city="Esslingen"),
+    ]  # fmt: skip
+    build_site([], [], {}, events, tmp_path / "out")
+    page = (tmp_path / "out" / "termine" / "index.html").read_text()
+    assert 'data-type="party"' in page and 'data-city="Esslingen"' in page
+    assert '<option value="Stuttgart">Stuttgart (1)</option>' in page
+    assert '"Stuttgart": [48.78, 9.18]' in page and "Esslingen\": [" not in page
+    assert 'data-type="workshop"' not in page  # nur Chips für vorhandene Arten
+    assert (tmp_path / "out" / "events.js").exists()
+    assert (tmp_path / "out" / "leaflet" / "leaflet.js").exists()
+
+
+def ev(title, day, city, source, lat=None, lon=None, end_day=""):
+    from wcsnews.ical import Event
+
+    return Event(title, day, "", "", "https://e/", source, "", city=city, lat=lat, lon=lon,
+                 end_day=end_day)  # fmt: skip
+
+
+def test_merge_keeps_local_and_fills_only_uncovered_regions():
+    from wcsnews.calendars import merge
+
+    local = [ev("WCS Party", "2027-01-08", "Stuttgart", "Stuttgart", 48.78, 9.18)]
+    fallback = [
+        ev("Party Esslingen", "2027-01-09", "Esslingen", "FOMO", 48.74, 9.31),  # 10 km
+        ev("Party Tübingen", "2027-01-09", "Tübingen", "FOMO", 48.52, 9.05),  # 31 km
+        ev("Party München", "2027-01-09", "München", "FOMO", 48.14, 11.58),
+        ev("Party Stuttgart", "2027-01-10", "Stuttgart", "FOMO"),  # ohne Koordinaten
+        ev("Ort unbekannt", "2027-01-10", "Irgendwo", "FOMO"),
+    ]
+    titles = [e.title for e in merge(local, fallback, {"Stuttgart": 25})]
+    assert titles == ["WCS Party", "Party Tübingen", "Party München", "Ort unbekannt"]
+    titles = [e.title for e in merge(local, fallback, {"Stuttgart": 40})]
+    assert "Party Tübingen" not in titles
+
+
+def test_merge_drops_duplicates_from_later_sources():
+    from wcsnews.calendars import merge
+
+    fallback = [
+        ev("Chaos Swing", "2027-01-22", "Dresden", "FOMO", 51.05, 13.74, "2027-01-24"),
+        ev("Chaos Swing 2027", "2027-01-22", "Dresden", "Weekenders", 51.05, 13.74, "2027-01-24"),
+        ev("Chaos Swing", "2027-02-22", "Dresden", "Weekenders", 51.05, 13.74),  # anderer Tag
+    ]
+    kept = merge([], fallback, {})
+    assert [(e.source, e.day) for e in kept] == [("FOMO", "2027-01-22"), ("Weekenders", "2027-02-22")]
+    # zwei lokale Kalender mit demselben Termin: der erste gewinnt
+    local = [ev("Saturday Swing", "2027-01-09", "Bielefeld", "Hannover", 52.0, 8.5),
+             ev("Saturday Swing Party", "2027-01-09", "Bielefeld", "NRW", 52.0, 8.5)]  # fmt: skip
+    assert [e.source for e in merge(local, [], {})] == ["Hannover"]
+
+
+def test_parse_fomo_filters_country_cancelled_and_overnight_parties():
+    from wcsnews.calendars import parse_fomo
+
+    def item(name, start, end, country="DE", **extra):
+        return {"event_name": name, "event_type": "Social Party", "start_date": start,
+                "end_date": end, "location_info": {"city": "Regensburg", "country": country,
+                "address": "Str. 1, 93047 Regensburg, DE"}, "external_links": {}, **extra}  # fmt: skip
+
+    feed = {"items": [
+        item("Party", "2027-01-16T20:00:00", "2027-01-17T01:00:00"),
+        item("Festival", "2027-02-09T00:00:00", "2027-02-14T00:00:00"),
+        item("Abgesagt", "2027-01-16T20:00:00", "2027-01-16T23:00:00", is_cancelled=True),
+        item("Wien", "2027-01-16T20:00:00", "2027-01-16T23:00:00", country="AT"),
+    ]}  # fmt: skip
+    events = parse_fomo(feed, "FOMO", TYPES, {"DE"})
+    assert [(e.title, e.time, e.end_day, e.type) for e in events] == [
+        ("Party", "20:00", "", "party"),
+        ("Festival", "", "2027-02-14", "party"),  # Typ aus "Social Party"
+    ]
+    assert events[0].url == "https://fomo.dance/"
+
+
+def test_parse_weekenders_spans_friday_to_sunday():
+    from wcsnews.calendars import parse_weekenders
+
+    data = {"events": [
+        {"name": "Cozy Swing", "sunday": "2026-12-20", "country_code": "de",
+         "location": {"address": "Viktoriastraße 3B, 86150 Augsburg, Deutschland"},
+         "links": [{"url": "http://alt"}, {"url": "https://cozyswing.com/"}]},
+        {"name": "Paris", "sunday": "2026-12-20", "country_code": "fr"},
+    ]}  # fmt: skip
+    [event] = parse_weekenders(data, "W", TYPES, {"DE"})
+    assert (event.day, event.end_day, event.type) == ("2026-12-18", "2026-12-20", "festival")
+    assert event.url == "https://cozyswing.com/"
+
+
+def test_city_names_are_normalized():
+    from wcsnews.geo import city_of, normalize_city
+
+    assert city_of("Studio, Liebigstraße 9, Aachen, NRW, 52070, Germany") == "Aachen"
+    assert city_of("Rust, Baden-Württemberg, Germany") == "Rust"
+    assert city_of("Cologne, Germany") == "Köln"
+    assert normalize_city("München-Ludwigsvorstadt-Isarvorstadt") == "München"
+    assert normalize_city("Freiburg im Breisgau") == "Freiburg"
+    assert normalize_city("Kirchheim bei München") == "Kirchheim bei München"
+
+
+def test_shipped_calendars_are_valid():
+    from wcsnews.calendars import load_calendars
+
+    calendars = load_calendars("data/calendars.toml")
+    assert {c["role"] for c in calendars} == {"local", "fallback"}
+
+
+def test_feed_skip_urls():
+    rss = RSS.replace(b"https://example.org/a", b"https://example.org/en/a")
+    assert parse_feed(rss, {"name": "X", "skip_urls": ["/en/"], "skip_categories": ["Board"]}) == []
+
+
+def test_advertising_is_filtered():
+    from wcsnews.feeds import ADVERTISING
+
+    for text in ["Get 10% off with code STEVEFITZ20", "Join my membership", "Unterstütze uns auf Patreon",
+                 "Rabatt auf Tanzschuhe", "Book private lessons", "Online course now open"]:  # fmt: skip
+        assert ADVERTISING.search(text), text
+    for text in ["Dress code: casual", "Allstar Jack & Jill Finals", "Neuer Kurs-Termin? Nein: Party"]:
+        assert not ADVERTISING.search(text), text
+
+
+def test_youtube_entry_with_advertising_is_dropped():
+    ad = ATOM.replace(b"<media:description>lang", b"<media:description>Use code SWING10")
+    assert parse_feed(ad, {"name": "Y", "youtube": "UCx"}) == []

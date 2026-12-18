@@ -1,0 +1,77 @@
+# Sammlung nicht-kommerzieller Community-Seiten rund um West Coast Swing in Deutschland.
+#
+# Aufnahmeregel: Die Seite gehört einer Gruppe, einem Verein oder einer Einzelperson und
+# verkauft nichts (keine Tanzschule, kein Kursanbieter). Festivals ohne Gewinnabsicht
+# gehen als kind = "event".
+#
+# kind:   community = Gruppe oder Stammtisch, Termine und Neuigkeiten für die Region
+#         event     = Festival oder Wettbewerb
+#         info      = Kalender oder Verzeichnis für mehrere Orte
+# region: Ort oder Region, danach wird auf der Seite gruppiert
+# Kalender für die Seite "Termine" stehen in calendars.toml.
+# feed:   optional. Hat die Seite einen Feed, erscheinen ihre Beiträge im Tagesfeed.
+
+[[site]]
+name = "West Coast Swing Stuttgart"
+url = "https://wcsstuttgart.dance/"
+region = "Stuttgart"
+kind = "community"
+description = "Wöchentlicher Terminüberblick, Neuigkeiten und Newsletter für die Stuttgarter Szene."
+feed = "https://wcsstuttgart.dance/feed.xml"
+
+[[site]]
+name = "Cologne Swing Connection"
+url = "https://cologneswingconnection.de/"
+region = "Köln"
+kind = "community"
+description = "Partys, Übungsabende und Workshops in Köln."
+feed = "https://cologneswingconnection.de/feed/"
+
+[[site]]
+name = "West Coast Swing Leipzig"
+url = "https://westcoastswingleipzig.de/"
+region = "Leipzig"
+kind = "community"
+description = "Die Leipziger West-Coast-Swing-Szene."
+
+[[site]]
+name = "WCS Hannover"
+url = "https://www.wcs-hannover.de/"
+region = "Hannover"
+kind = "info"
+description = "Live-Kalender für Partys, Kurse und Workshops in Hannover, Braunschweig, Hildesheim und Umgebung, dazu eine Übersicht der Szene."
+
+[[site]]
+name = "West Coast Swing Hamburg"
+url = "https://westcoastswing-hamburg.net/"
+region = "Hamburg"
+kind = "community"
+description = "Unabhängige Community-Seite mit Party- und Terminkalender, Kursübersicht und lokalen Gruppen für Hamburg und Norddeutschland."
+
+[[site]]
+name = "West-Coast-Swing.Net"
+url = "https://west-coast-swing.net/"
+region = "Überregional"
+kind = "info"
+description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
+
+[[site]]
+name = "FOMO.dance"
+url = "https://fomo.dance/"
+region = "Überregional"
+kind = "info"
+description = "Kalender für Partys, Kurse, Workshops und Festivals aus über 25 Regionen in Deutschland und Österreich, mit Karte und iCal-Abos je Region."
+
+[[site]]
+name = "Weekenders"
+url = "https://weekenders.dance/"
+region = "International"
+kind = "info"
+description = "Weltweite Übersicht der West-Coast-Swing-Festivals und Workshop-Wochenenden, automatisch zusammengetragen."
+
+[[site]]
+name = "Your Dance Buddy"
+url = "https://www.yourdancebuddy.com/events"
+region = "International"
+kind = "info"
+description = "Festivals und Weekender weltweit, mit Filtern nach Region und Größe und Erfahrungsberichten von Teilnehmenden."

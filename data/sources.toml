@@ -1,0 +1,108 @@
+# Quellen für den täglichen Feed. Neue Quelle = neuer Block, sonst ist nichts zu tun.
+#
+# kind:      news  = Artikel, Blog, Ankündigung
+#            video = YouTube-Kanal (Kurzvideos erkennt der Lauf selbst und sortiert sie
+#                    unter "Shorts & Reels")
+#            reel  = Quelle mit Reels, etwa ein selbst betriebener RSS-Bridge für Instagram
+# url:       Adresse des Feeds (RSS oder Atom)
+# youtube:   statt url: die Kanal-ID (beginnt mit UC…), der Feed-Link wird gebaut
+# keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
+#            Für Quellen, die nicht nur von West Coast Swing handeln.
+# skip_categories: optional. Beiträge dieser Kategorien fallen weg.
+# skip_urls: optional. Beiträge, deren Adresse eines dieser Stücke enthält, fallen weg.
+
+[[source]]
+name = "West Coast Swing Stuttgart"
+kind = "news"
+lang = "de"
+url = "https://wcsstuttgart.dance/feed.xml"
+
+[[source]]
+name = "Cologne Swing Connection"
+kind = "news"
+lang = "de"
+url = "https://cologneswingconnection.de/feed/"
+
+# --- YouTube ---
+# Nur Kanäle mit Bezug zu Deutschland. Geprüft am 18.12.2026: Uploads in den letzten 12
+# Monaten, fast nur West Coast Swing, keine Rabattcodes, Mitgliedschaften, Patreon,
+# Kurs- oder Privatstundenwerbung in Kanalbeschreibung und den letzten 15 Videos.
+# Einzelne Videos mit Werbung filtert der Lauf ohnehin heraus.
+
+# Festivals in Deutschland
+[[source]]
+name = "D-Town Swing (Düsseldorf)"
+kind = "video"
+lang = "en"
+youtube = "UCzZ6ngLiBpNV8RAaMztgC2A"
+
+[[source]]
+name = "WCS Festival (Düsseldorf)"
+kind = "video"
+lang = "en"
+youtube = "UCWApxWvuZt481aZrWI0-USw"
+
+[[source]]
+name = "Spring Time Swing (Freiburg)"
+kind = "video"
+lang = "en"
+youtube = "UC2lACkKlXsBE4ExLqObln1g"
+
+[[source]]
+name = "Hep Cat Club (Augsburg Westie Station)"
+kind = "video"
+lang = "en"
+youtube = "UCwJsacQBL2HsVMNvJ9gxl7w"
+keywords = ["west coast", "wcs", "westie"]  # Tanzstudio, zeigt auch andere Swing-Tänze
+
+# Tänzerinnen und Tänzer aus Deutschland
+[[source]]
+name = "Bianca & Carsten Schöttler"
+kind = "video"
+lang = "de"
+youtube = "UCFi-YHUztVviJxJ2QYcwrqw"
+
+[[source]]
+name = "Dominik Neugebauer"
+kind = "video"
+lang = "de"
+youtube = "UC5AHX_H4rBCx1m7hkAp43_w"
+
+[[source]]
+name = "Giulia Rusch"
+kind = "video"
+lang = "en"
+youtube = "UC_1EcXAkgR_mDE1dfDT2W3g"
+
+# Joshua Schubert steht für Deutschland in der WSDC-Rangliste (Annie Hirsch Award)
+[[source]]
+name = "Joshua & Maïna"
+kind = "video"
+lang = "en"
+youtube = "UCgn_v9H6f4Ygycakg1ZBhnw"
+
+# Dimitri Hector steht mit deutscher Flagge in der WSDC-Rangliste, tanzt aber viel im Ausland
+[[source]]
+name = "Dimitri Hector"
+kind = "video"
+lang = "en"
+youtube = "UCUZX6UsICzHLbQPaHccmZTw"
+
+# Communitys in Deutschland
+[[source]]
+name = "West Coast Swing Ruhrgebiet"
+kind = "video"
+lang = "de"
+youtube = "UCnfcfLSbQuwLPBqvLUR7-EA"
+
+[[source]]
+name = "West Coast Swing Regensburg"
+kind = "video"
+lang = "de"
+youtube = "UCRbnl2pr1eejAIW2C1GydYA"
+
+[[source]]
+name = "WestySession Hamburg"
+kind = "video"
+lang = "de"
+youtube = "UCVKXkHjN4FnRfLGsgzbrJ7g"

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ root }}style.css">
+{% block head %}{% endblock %}
+<link rel="alternate" type="application/atom+xml" title="{{ site_name }}" href="{{ root }}feed.xml">
+{% if plausible %}<script defer data-domain="auto" src="{{ plausible }}"></script>{% endif %}
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ root }}index.html">{{ site_name }}</a>
+  <nav>
+    <a href="{{ root }}index.html"{% if active == 'feed' %} aria-current="page"{% endif %}>Feed</a>
+    <a href="{{ root }}termine/index.html"{% if active == 'events' %} aria-current="page"{% endif %}>Termine</a>
+    <a href="{{ root }}archiv/index.html"{% if active == 'archive' %} aria-current="page"{% endif %}>Archiv</a>
+    <a href="{{ root }}community/index.html"{% if active == 'community' %} aria-current="page"{% endif %}>Community</a>
+    <a href="{{ root }}feed.xml">Abo (Atom)</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>Täglich automatisch zusammengestellt. Alle Rechte an den Inhalten liegen bei den verlinkten Quellen.</footer>
+</body>
+</html>

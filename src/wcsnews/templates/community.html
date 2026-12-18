@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Community · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Community in Deutschland</h1>
+<p>Nicht-kommerzielle Seiten von Gruppen, Vereinen und Einzelpersonen. Tanzschulen und Kursanbieter fehlen mit Absicht.</p>
+{% for kind, label in labels.items() %}
+{% if groups.get(kind) %}
+<section>
+  <h2>{{ label }}</h2>
+  <ul class="sites">
+  {% for site in groups[kind] %}
+    <li>
+      <a class="title" href="{{ site.url }}" rel="noopener">{{ site.name }}</a>
+      <span class="meta">{{ site.region }}</span>
+      {% if site.down_since %}<span class="warn">antwortet seit {{ site.down_since }} nicht</span>{% endif %}
+      <p>{{ site.description }}</p>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

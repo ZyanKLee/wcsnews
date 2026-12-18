@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site_name }}</title>
+  <id>{{ site_url or 'urn:wcsnews' }}/</id>
+  <link rel="self" href="{{ site_url }}/feed.xml"/>
+  <link href="{{ site_url }}/"/>
+  <updated>{{ updated }}</updated>
+{% for item in items %}
+  <entry>
+    <title>{{ item.title }}</title>
+    <id>{{ item.url }}</id>
+    <link href="{{ item.url }}"/>
+    <author><name>{{ item.source }}</name></author>
+    <published>{{ item.published }}</published>
+    <updated>{{ item.published }}</updated>
+    {% if item.summary %}<summary>{{ item.summary }}</summary>{% endif %}
+  </entry>
+{% endfor %}
+</feed>

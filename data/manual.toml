@@ -1,0 +1,10 @@
+# Von Hand ergänzte Beiträge, vor allem Instagram-Reels (Instagram lässt sich nicht
+# automatisch lesen). Ein Block je Beitrag, der nächste Lauf nimmt ihn in den Feed auf.
+#
+# [[item]]
+# url    = "https://www.instagram.com/reel/XXXXXXXX/"
+# title  = "Schöner Musicality-Moment"
+# source = "Instagram @name"      # optional
+# kind   = "short"                # short (Standard), video oder news
+# date   = 2026-12-18             # Datum des Beitrags
+# note   = "Warum sehenswert"     # optional
