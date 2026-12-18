@@ -18,6 +18,17 @@ NS = {
 }
 USER_AGENT = "wcsnews/0.1 (+https://github.com/ZyanKLee/wcsnews)"
 SUMMARY_LENGTH = 280
+# Werbung im Beitrag: Rabattcodes, Partnerlinks, bezahlte Mitgliedschaften und Kurse.
+# Solche Beiträge erscheinen nicht, egal aus welcher Quelle.
+ADVERTISING = re.compile(
+    r"rabatt|gutschein|discount|promo ?code|use code|\bcode:? ?(?-i:[A-Z0-9]{5,})\b|coupon"
+    r"|affiliate|amzn\.to|refersion|utm_medium=affiliate|\d+ ?% (off|rabatt)"
+    r"|sponsored|sponsor(ed)? by|werbung|anzeige"
+    r"|patreon|ko-fi|buymeacoffee|membership|mitgliedschaft"
+    r"|online[- ]?(course|kurs|class|program)|skool\.com|teachable|kajabi|thinkific"
+    r"|private lessons?|privatstunden?",
+    re.IGNORECASE,
+)
 
 
 class SourceUnavailable(Exception):
@@ -106,6 +117,8 @@ def parse_feed(xml: bytes, source: dict) -> list[Item]:
         if any(part in url for part in skipped_urls):
             continue
         if skipped & {c.lower() for c in categories}:
+            continue
+        if ADVERTISING.search(f"{title} {body}"):
             continue
         summary = plain_text(body)
         if keywords and not any(k in f"{title} {summary}".lower() for k in keywords):

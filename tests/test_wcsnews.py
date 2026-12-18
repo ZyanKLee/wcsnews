@@ -332,3 +332,18 @@ def test_shipped_calendars_are_valid():
 def test_feed_skip_urls():
     rss = RSS.replace(b"https://example.org/a", b"https://example.org/en/a")
     assert parse_feed(rss, {"name": "X", "skip_urls": ["/en/"], "skip_categories": ["Board"]}) == []
+
+
+def test_advertising_is_filtered():
+    from wcsnews.feeds import ADVERTISING
+
+    for text in ["Get 10% off with code STEVEFITZ20", "Join my membership", "Unterstütze uns auf Patreon",
+                 "Rabatt auf Tanzschuhe", "Book private lessons", "Online course now open"]:  # fmt: skip
+        assert ADVERTISING.search(text), text
+    for text in ["Dress code: casual", "Allstar Jack & Jill Finals", "Neuer Kurs-Termin? Nein: Party"]:
+        assert not ADVERTISING.search(text), text
+
+
+def test_youtube_entry_with_advertising_is_dropped():
+    ad = ATOM.replace(b"<media:description>lang", b"<media:description>Use code SWING10")
+    assert parse_feed(ad, {"name": "Y", "youtube": "UCx"}) == []

@@ -22,3 +22,107 @@ name = "Cologne Swing Connection"
 kind = "news"
 lang = "de"
 url = "https://cologneswingconnection.de/feed/"
+
+# --- YouTube ---
+# Geprüft am 18.12.2026: aktiv in den letzten 90 Tagen, fast nur West Coast Swing,
+# keine Rabattcodes, Mitgliedschaften, Patreon oder Kurswerbung in Kanalbeschreibung und
+# den letzten 15 Videos. Einzelne Videos mit Werbung filtert der Lauf ohnehin heraus.
+
+# Community
+[[source]]
+name = "West Coast Swing Ruhrgebiet"
+kind = "video"
+lang = "de"
+youtube = "UCnfcfLSbQuwLPBqvLUR7-EA"
+
+[[source]]
+name = "West Coast Swing Winterthur"
+kind = "video"
+lang = "de"
+youtube = "UCdqXEn5gChonRn0Yn4AgOYQ"
+
+[[source]]
+name = "West Coast Swing sLOVEnia"
+kind = "video"
+lang = "en"
+youtube = "UC5pvqfgq2ENuE36sUKKkehg"
+
+# Festivals und Wettbewerbe
+[[source]]
+name = "Jack & Jill O'Rama"
+kind = "video"
+lang = "en"
+youtube = "UCPMZvooqDTfdqD0_625fr7A"
+
+[[source]]
+name = "Global Grand Prix"
+kind = "video"
+lang = "en"
+youtube = "UCyqJLkvFCTEm0ll5Wp0AzKw"
+
+[[source]]
+name = "Meet Me in St. Louis"
+kind = "video"
+lang = "en"
+youtube = "UCEzbFiU-iNMgusIyOxcpeVQ"
+
+[[source]]
+name = "Swing Crush"
+kind = "video"
+lang = "en"
+youtube = "UCDn6vxOPJ8cCq_jQ4-FbCfA"
+
+[[source]]
+name = "Dance Jam Productions"
+kind = "video"
+lang = "en"
+youtube = "UCpaVqy1txXNoxFamEWlOBMg"
+
+[[source]]
+name = "West Coast Swing Malaysia"
+kind = "video"
+lang = "en"
+youtube = "UCdnuC3wzanc51On31Poa-iQ"
+
+# Tänzerinnen und Tänzer
+[[source]]
+name = "Bianca & Carsten Schöttler"
+kind = "video"
+lang = "de"
+youtube = "UCFi-YHUztVviJxJ2QYcwrqw"
+
+[[source]]
+name = "Giulia Rusch"
+kind = "video"
+lang = "en"
+youtube = "UC_1EcXAkgR_mDE1dfDT2W3g"
+
+[[source]]
+name = "Irina Puzanova"
+kind = "video"
+lang = "en"
+youtube = "UCsDWsAn4iOowFgapNz0NmYQ"
+
+[[source]]
+name = "Emeline Rochefeuille"
+kind = "video"
+lang = "en"
+youtube = "UCCr9ZpOiXUFLEsWV9YyRGyw"
+
+[[source]]
+name = "Ken & Bryn"
+kind = "video"
+lang = "en"
+youtube = "UCDPPfrCYMXon-KCSRfKymTQ"
+
+[[source]]
+name = "Chantelle & Joel"
+kind = "video"
+lang = "en"
+youtube = "UC9SnnI6L6XVjOmxxwakTa1g"
+
+[[source]]
+name = "Tim Wilson"
+kind = "video"
+lang = "en"
+youtube = "UCQ9pFXid6I-KepzkcmeBqqQ"

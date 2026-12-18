@@ -61,5 +61,11 @@ class EditionStore:
             )
         return editions
 
-    def seen_urls(self) -> set[str]:
-        return {item.url for edition in self.load_all() for item in edition.items}
+    def seen_urls(self, before: date | None = None) -> set[str]:
+        """Adressen aller Beiträge früherer Ausgaben (vor dem Tag before, falls angegeben)."""
+        return {
+            item.url
+            for edition in self.load_all()
+            if before is None or edition.day < before
+            for item in edition.items
+        }

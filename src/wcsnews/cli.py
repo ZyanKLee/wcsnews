@@ -45,7 +45,7 @@ def collect(args) -> int:
             except SourceUnavailable as error:
                 failures.append(str(error))
         candidates += load_manual(DATA / "manual.toml")
-        seen = store.seen_urls()
+        seen = store.seen_urls(before=today)
         items = select(candidates, seen, today)
         # Kurzvideos erst jetzt prüfen: Das kostet eine Anfrage je Video.
         items = [

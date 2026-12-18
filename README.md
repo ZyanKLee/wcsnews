@@ -17,6 +17,11 @@ statische Seite auf GitHub Pages mit Archiv und Atom-Feed.
 es in `data/manual.toml` ein. Betreibt jemand einen RSS-Bridge für Instagram, genügt ein
 Block in `sources.toml` mit dessen Adresse.
 
+**Keine Werbung:** Quellen, die mit Rabattcodes, Partnerlinks, bezahlten Mitgliedschaften
+oder Online-Kursen werben, nimmt das Projekt nicht auf. Zusätzlich fällt jeder einzelne
+Beitrag weg, dessen Titel oder Beschreibung so etwas enthält (`ADVERTISING` in
+`src/wcsnews/feeds.py`).
+
 Ein Beitrag erscheint genau einmal: in der ersten Ausgabe, in der er neu ist und höchstens
 sieben Tage alt. Je Quelle gibt es höchstens vier Beiträge am Tag.
 
