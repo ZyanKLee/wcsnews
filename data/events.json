@@ -534,6 +534,20 @@
    "end_day": ""
   },
   {
+   "title": "Swingvester",
+   "day": "2027-01-01",
+   "time": "",
+   "location": "Pollheimerstraße 7, 4600 Wels, Österreich",
+   "url": "https://www.instagram.com/swingvester_wcs.event/",
+   "source": "Weekenders",
+   "region": "",
+   "type": "festival",
+   "city": "Wels",
+   "lat": 48.1565,
+   "lon": 14.0244,
+   "end_day": "2027-01-03"
+  },
+  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-01-01",
    "time": "20:00",
@@ -1780,6 +1794,20 @@
    "end_day": "2027-01-31"
   },
   {
+   "title": "WCS Beginner Wochenendworkshop",
+   "day": "2027-01-30",
+   "time": "10:00",
+   "location": "Marktgraben 10, 6460 Innsbruck, AT",
+   "url": "https://www.vhs-tirol.at/gesundheit-und-bewegung/tanz",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Innsbruck",
+   "lat": 47.2654,
+   "lon": 11.3928,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Level 2 Kompaktkurs \"Whip It\"",
    "day": "2027-01-30",
    "time": "10:30",
@@ -1946,6 +1974,20 @@
    "lat": 52.0191,
    "lon": 8.531,
    "end_day": ""
+  },
+  {
+   "title": "Swingtzerland",
+   "day": "2027-02-05",
+   "time": "",
+   "location": "Pfingstweidstrasse 101, 8005 Zürich, Schweiz",
+   "url": "https://swingtzerland.com/",
+   "source": "Weekenders",
+   "region": "",
+   "type": "festival",
+   "city": "Zürich",
+   "lat": 47.3744,
+   "lon": 8.541,
+   "end_day": "2027-02-07"
   },
   {
    "title": "Ball des Hochschulsports Münster (inkl. WCS-Workshop & WCS-Floor)",
@@ -3780,6 +3822,20 @@
    "lat": 52.0191,
    "lon": 8.531,
    "end_day": ""
+  },
+  {
+   "title": "Joshua & Rachel Weekend Workshop in Zürich - SAVE THE DATE!",
+   "day": "2027-04-16",
+   "time": "",
+   "location": "Badenerstrasse 551, 8048 Zürich, Schweiz",
+   "url": "https://www.wcszh.ch/workshop/joshua-rachel-apr-2027",
+   "source": "Weekenders",
+   "region": "",
+   "type": "festival",
+   "city": "Zürich",
+   "lat": 47.3744,
+   "lon": 8.541,
+   "end_day": "2027-04-18"
   },
   {
    "title": "Friday Special: TBA",

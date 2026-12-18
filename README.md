@@ -41,6 +41,8 @@ Seite „Termine“ zeigt die nächsten 120 Tage. Kurse zeigt sie nicht (`exclud
 - **Sammelquellen** (FOMO.dance, Weekenders) füllen nur Lücken. Ihre Termine fallen weg,
   wenn sie im Umkreis von 25 km (einstellbar mit `covers_km`) um eine Stadt liegen, für die
   ein lokaler Kalender Termine führt.
+  Sie gelten für Deutschland, Österreich und die deutschsprachige Schweiz (`countries` und
+  `exclude_cities` in `data/calendars.toml`; französisch- und italienischsprachige Orte sind ausgenommen).
 - **Doppelte Termine** (gleiche Stadt, gleiche Tage, ein gemeinsames bezeichnendes Wort im
   Titel) erscheinen einmal. Es gewinnt der Kalender, der in `calendars.toml` weiter oben
   steht.
