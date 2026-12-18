@@ -91,9 +91,6 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
     page = (tmp_path / "out" / "blogs" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
     assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
-    assert "Dezember 2026" in (tmp_path / "out" / "blogs" / "archiv" / "2026-12" / "index.html").read_text()
-    archive = (tmp_path / "out" / "blogs" / "archiv" / "index.html").read_text()
-    assert "blogs/archiv/2026-11/index.html" in archive
     assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
     videos = (tmp_path / "out" / "index.html").read_text()
     assert "https://e/v" in videos and "https://e/s" in videos and "https://e/0" not in videos

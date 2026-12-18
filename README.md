@@ -3,7 +3,7 @@
 Ein fortlaufender Feed rund um West Coast Swing, eine Terminübersicht und eine Sammlung
 nicht-kommerzieller Community-Seiten in Deutschland. Ein täglicher Lauf in GitHub Actions
 hängt neue Beiträge an `data/items.json` an. Daraus entsteht eine statische Seite auf GitHub
-Pages mit Monatsarchiv und Atom-Feed.
+Pages mit Atom-Feed.
 
 ## Was der Feed zeigt
 
@@ -24,8 +24,7 @@ Beitrag weg, dessen Titel oder Beschreibung so etwas enthält (`ADVERTISING` in
 
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
 Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze
-Geschichte mitbringt. Die Startseite zeigt die 60 neuesten Beiträge, ältere stehen im
-Monatsarchiv, getrennt für Videos (Startseite) und Blogs & News (`blogs/`). Wird eine Quelle aus `sources.toml` entfernt, verschwinden auch ihre Beiträge
+Geschichte mitbringt. Die Seiten zeigen alle Beiträge des letzten Jahres, nach Monaten gegliedert: Videos auf der Startseite, Blogs & News unter `blogs/`. Wird eine Quelle aus `sources.toml` entfernt, verschwinden auch ihre Beiträge
 von der Seite.
 
 ## Community-Sammlung

@@ -13,7 +13,6 @@ from .model import KINDS, Item
 
 HERE = Path(__file__).parent
 SITE_NAME = "WCS Neuigkeiten"
-FRONT_PAGE_ITEMS = 60  # so viele Beiträge zeigt die Startseite, ältere stehen im Archiv
 FEED_ITEMS = 50
 # Die Seiten des Feeds. Videos liegen auf der Startseite, Blogs und News in einem Unterordner.
 SECTIONS = [
@@ -102,20 +101,7 @@ def build_site(
         kinds = [k for k in KINDS if k[0] in section["kinds"] and any(i.kind == k[0] for i in mine)]
         prefix = section["prefix"]
         common = {"section": section, "kinds": kinds, "active": section["key"]}
-        write(f"{prefix}index.html", "feed.html", months=by_month(mine[:FRONT_PAGE_ITEMS]),
-              more=len(mine) > FRONT_PAGE_ITEMS, **common)  # fmt: skip
-        keys = list(months)
-        for n, key in enumerate(keys):
-            write(
-                f"{prefix}archiv/{key}/index.html",
-                "feed.html",
-                months={key: months[key]},
-                month=key,
-                newer=keys[n - 1] if n > 0 else None,
-                older=keys[n + 1] if n + 1 < len(keys) else None,
-                **common,
-            )
-        write(f"{prefix}archiv/index.html", "archive.html", months=months, **common)
+        write(f"{prefix}index.html", "feed.html", months=months, **common)
 
     groups = {}
     for site in sites:

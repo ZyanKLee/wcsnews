@@ -1,12 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{% if month %}{{ month | german_month }} · {% endif %}{{ section.title }} · {{ site_name }}{% endblock %}
+{% block title %}{{ section.title }} · {{ site_name }}{% endblock %}
 {% block content %}
-{% if month %}
-<h1>{{ section.title }} · {{ month | german_month }}</h1>
-{% else %}
 <h1>{{ section.title }}</h1>
 <p>{{ section.intro }} Ohne Werbung: Beiträge mit Rabattcodes, Kurs- oder Mitgliedschaftswerbung fallen heraus.</p>
-{% endif %}
 
 {% if kinds | length > 1 %}
 <div class="chips" id="kind-filter" role="group" aria-label="Art des Beitrags" hidden>
@@ -19,7 +15,7 @@
 {% if not months %}<p>Noch keine Beiträge.</p>{% endif %}
 {% for key, items in months.items() %}
 <section class="month">
-  {% if not month %}<h2>{{ key | german_month }}</h2>{% endif %}
+  <h2>{{ key | german_month }}</h2>
   <ul class="items">
   {% for item in items %}
     <li class="item" data-kind="{{ item.kind }}">
@@ -34,14 +30,5 @@
   </ul>
 </section>
 {% endfor %}
-
-<p class="pager">
-  {% if month %}
-    {% if newer %}<a href="{{ root }}{{ section.prefix }}archiv/{{ newer }}/index.html">← {{ newer | german_month }}</a>{% else %}<span></span>{% endif %}
-    {% if older %}<a href="{{ root }}{{ section.prefix }}archiv/{{ older }}/index.html">{{ older | german_month }} →</a>{% endif %}
-  {% elif more %}
-    <a href="{{ root }}{{ section.prefix }}archiv/index.html">Ältere Beiträge im Archiv →</a>
-  {% endif %}
-</p>
 <script src="{{ root }}feed.js" defer></script>
 {% endblock %}
