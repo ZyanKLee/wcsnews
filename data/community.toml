@@ -42,10 +42,7 @@ name = "WCS Hannover"
 url = "https://www.wcs-hannover.de/"
 region = "Hannover"
 kind = "info"
-ical = [
-    "https://www.wcs-hannover.de/feeds/region-termine.ics",
-    "https://www.wcs-hannover.de/feeds/region-partys.ics",
-]
+ical = "https://www.wcs-hannover.de/feeds/region-termine.ics"
 description = "Live-Kalender für Partys, Kurse und Workshops in Hannover, Braunschweig, Hildesheim und Umgebung, dazu eine Übersicht der Szene."
 
 [[site]]
