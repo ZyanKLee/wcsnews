@@ -32,6 +32,18 @@ ein. `wcsnews collect-events` liest ihn täglich, die Seite „Termine“ zeigt 
 Tage. Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen. Bisher bietet
 WCS Stuttgart und WCS Hannover einen Kalender an.
 
+Die Seite filtert nach Zeitraum (Standard 30 Tage), Stadt mit Umkreis, Art und Freitext.
+Der Zustand steht in der Adresse, gefilterte Ansichten lassen sich also teilen
+(`termine/#stadt=Hamburg&km=25&typ=party`). Die Karte lädt Kacheln von OpenStreetMap erst,
+wenn man sie öffnet.
+
+- **Arten:** `data/event-types.toml` legt die einheitlichen Arten fest, mit Definition, den
+  Kategorien der Quellen und Stichwörtern im Titel. Kategorien aus dem Kalender zählen vor
+  dem Titel.
+- **Orte:** Die Stadt kommt aus dem letzten Teil der Ortsangabe. Ihre Koordinaten holt der
+  Lauf einmalig bei Nominatim (OpenStreetMap) und speichert sie in `data/geocache.json`.
+  Eine falsch platzierte Stadt korrigiert man dort von Hand.
+
 ## Quellen ergänzen
 
 - Blog oder Newsletter mit Feed: Block `[[source]]` mit `kind = "news"` und `url`.

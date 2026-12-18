@@ -1,0 +1,71 @@
+# Einheitliche Arten von Terminen. Jeder Kalender wird auf diese Liste abgebildet.
+#
+# Grundsatz: Ein Termin hat genau eine Art, und zwar die seines Hauptzwecks.
+# "Party mit Schnupperkurs" ist eine Party, "Workshop & Party Weekend" ein Wochenende.
+#
+# So wird die Art bestimmt:
+#   1. Hat der Termin im Kalender eine Kategorie (CATEGORIES), zählt sie. Die Kategorien
+#      jeder Quelle stehen unter "categories", Groß- und Kleinschreibung egal.
+#   2. Sonst entscheiden Wörter im Titel ("keywords"). Die Arten werden in der Reihenfolge
+#      von keyword_order geprüft, die erste passende gewinnt. Deshalb steht "workshop" vor
+#      "party": "Workshops & Party" ist ein Workshop.
+#   3. Passt nichts, ist es "sonstiges".
+# Auf der Seite erscheinen die Arten in der Reihenfolge dieser Datei.
+#
+# Die Kennung (key) steht in Adressen gefilterter Ansichten. Bitte nicht umbenennen.
+
+keyword_order = ["stammtisch", "festival", "workshop", "party", "unterricht"]
+
+[[type]]
+key = "party"
+label = "Party & Social"
+emoji = "💃"
+color = "#d6336c"
+definition = "Freies Tanzen: Partys, Socials, Practice- und Übungsabende, auch mit kurzem Schnupperkurs davor."
+categories = ["party", "social", "practice"]
+keywords = ["party", "social", "practice", "übungsabend", "tanzabend", "tanznacht", "night", "lounge", "outdoor"]
+
+[[type]]
+key = "festival"
+label = "Festival & Wochenende"
+emoji = "🎉"
+color = "#e8590c"
+definition = "Mehrtägig und mit Gastlehrern oder Wettbewerb: Festivals, WSDC-Events, Workshop-Wochenenden."
+categories = ["festival", "pro-event", "event", "weekend"]
+keywords = ["festival", "weekend", "wochenende", "championship", "wettbewerb", "competition", "convention"]
+
+[[type]]
+key = "workshop"
+label = "Workshop"
+emoji = "🎓"
+color = "#7048e8"
+definition = "Einzelne Lerneinheit an einem Tag: Workshop, Bootcamp, Intensive, Schnupperworkshop."
+categories = ["workshop", "bootcamp"]
+keywords = ["workshop", "bootcamp", "intensive", "beginners day"]
+
+[[type]]
+key = "unterricht"
+label = "Kurs"
+emoji = "📚"
+color = "#1c7ed6"
+definition = "Fortlaufender Unterricht über mehrere Wochen, auch Kursstart und Einstiegstermin."
+categories = ["kurs", "unterricht", "course", "class"]
+keywords = ["kurs", "unterricht", "level", "einstieg", "anfänger", "beginner", "class", "lesson"]
+
+[[type]]
+key = "stammtisch"
+label = "Stammtisch"
+emoji = "🍺"
+color = "#2b8a3e"
+definition = "Treffen ohne Tanzfläche: Stammtisch, Community-Treffen."
+categories = ["stammtisch", "meetup"]
+keywords = ["stammtisch", "community-treffen"]
+
+[[type]]
+key = "sonstiges"
+label = "Sonstiges"
+emoji = "📢"
+color = "#6b7280"
+definition = "Alles andere: Tag der offenen Tür, Ausbildungen, Ankündigungen."
+categories = ["sonstiges", "other"]
+keywords = []

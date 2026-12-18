@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site_name }}{% endblock %}</title>
 <link rel="stylesheet" href="{{ root }}style.css">
+{% block head %}{% endblock %}
 <link rel="alternate" type="application/atom+xml" title="{{ site_name }}" href="{{ root }}feed.xml">
 {% if plausible %}<script defer data-domain="auto" src="{{ plausible }}"></script>{% endif %}
 </head>

@@ -1,21 +1,74 @@
 {% extends "base.html" %}
 {% block title %}Termine · {{ site_name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ root }}leaflet/leaflet.css">{% endblock %}
 {% block content %}
 <h1>Kommende Termine</h1>
 <p>Aus den Kalendern der Community-Seiten, die einen anbieten. Angaben ohne Gewähr, im Zweifel zählt die verlinkte Seite.</p>
+
+<form class="filters" id="filters" hidden>
+  <label>Zeitraum
+    <select name="tage">
+      <option value="7">7 Tage</option>
+      <option value="30" selected>30 Tage</option>
+      <option value="90">90 Tage</option>
+      <option value="0">alle</option>
+    </select>
+  </label>
+  <label>Stadt
+    <select name="stadt">
+      <option value="">alle Städte</option>
+      {% for city, count in cities %}<option value="{{ city }}">{{ city }} ({{ count }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Umkreis
+    <select name="km" disabled>
+      <option value="0">nur diese Stadt</option>
+      <option value="25">+ 25 km</option>
+      <option value="50">+ 50 km</option>
+      <option value="100">+ 100 km</option>
+    </select>
+  </label>
+  <label>Suche
+    <input type="search" name="q" placeholder="Titel oder Ort">
+  </label>
+  <div class="chips" role="group" aria-label="Art des Termins">
+    {% for t in types %}
+    <button type="button" class="chip" data-type="{{ t.key }}" aria-pressed="true" title="{{ t.definition }}" style="--chip: {{ t.color }}">{{ t.emoji }} {{ t.label }}</button>
+    {% endfor %}
+  </div>
+  <p class="filter-status"><span id="count"></span> · <button type="button" id="reset" class="link">Filter zurücksetzen</button> · <button type="button" id="map-toggle" class="link" aria-expanded="false">Karte zeigen</button></p>
+</form>
+<details class="legend">
+  <summary>Was bedeuten die Arten?</summary>
+  <dl>
+  {% for t in type_of.values() %}<dt>{{ t.emoji }} {{ t.label }}</dt><dd>{{ t.definition }}</dd>{% endfor %}
+  </dl>
+</details>
+
+<div id="map-box" hidden>
+  <div id="map" role="region" aria-label="Karte der Termine"></div>
+  <p class="meta">Kartenkacheln von OpenStreetMap. Sie werden erst geladen, wenn du die Karte öffnest. Ein Kreis steht für eine Stadt, seine Größe für die Zahl der Termine.</p>
+</div>
+
 {% if not days %}<p>Keine Termine gefunden.</p>{% endif %}
+<p id="empty" hidden>Keine Termine für diese Filter.</p>
 {% for day, events in days.items() %}
-<section>
+<section class="day" data-day="{{ day }}">
   <h2>{{ german_day(day) }}</h2>
   <ul class="sites">
   {% for event in events %}
-    <li>
+    {% set t = type_of.get(event.type, type_of["sonstiges"]) %}
+    <li class="event" data-day="{{ event.day }}" data-type="{{ t.key }}" data-city="{{ event.city or event.region }}" style="--chip: {{ t.color }}">
       <span class="meta">{{ event.time or "ganztägig" }}</span>
+      <span class="badge" title="{{ t.definition }}">{{ t.emoji }} {{ t.label }}</span>
       <a class="title" href="{{ event.url }}" rel="noopener">{{ event.title }}</a>
-      <div class="meta">{{ event.source }}{% if event.location %} · {{ event.location }}{% endif %}</div>
+      <div class="meta">{{ event.city or event.region }}{% if event.location %} · {{ event.location }}{% endif %} · Quelle: {{ event.source }}</div>
     </li>
   {% endfor %}
   </ul>
 </section>
 {% endfor %}
+<script type="application/json" id="places">{{ places | tojson }}</script>
+<script src="{{ root }}leaflet/leaflet.js" defer></script>
+<script src="{{ root }}events.js" defer></script>
 {% endblock %}

@@ -7,6 +7,8 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .event_types import EventTypes
+
 LOCAL = ZoneInfo("Europe/Berlin")
 HORIZON_DAYS = 120  # so weit im Voraus zeigt die Seite Termine
 
@@ -20,6 +22,10 @@ class Event:
     url: str
     source: str
     region: str
+    type: str = "sonstiges"
+    city: str = ""
+    lat: float | None = None
+    lon: float | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -97,7 +103,13 @@ def _occurrences(start: datetime, rule: str, excluded: set[str], last: date) -> 
 
 
 def parse_ical(
-    text: str, *, source: str, region: str, event_url: str, today: date | None = None
+    text: str,
+    *,
+    source: str,
+    region: str,
+    event_url: str,
+    types: EventTypes,
+    today: date | None = None,
 ) -> list[Event]:
     """event_url darf {uid} enthalten, zum Beispiel https://…/calendar/#event={uid}."""
     last = (today or date.today()) + timedelta(days=HORIZON_DAYS)
@@ -114,16 +126,19 @@ def parse_ical(
                 if not url.startswith("https://"):
                     url = event_url.replace("{uid}", uid)
                 rule = current.get("RRULE", ("", ""))[1]
+                title = _unescape(current["SUMMARY"][1])
+                kind = types.classify(title, _unescape(current.get("CATEGORIES", ("", ""))[1]))
                 for moment in _occurrences(start, rule, excluded, last) if rule else [start]:
                     events.append(
                         Event(
-                            title=_unescape(current["SUMMARY"][1]),
+                            title=title,
                             day=moment.date().isoformat(),
                             time="" if all_day else moment.strftime("%H:%M"),
                             location=_unescape(current.get("LOCATION", ("", ""))[1]),
                             url=url,
                             source=source,
                             region=region,
+                            type=kind,
                         )
                     )
             current = None

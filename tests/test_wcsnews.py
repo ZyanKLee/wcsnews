@@ -4,7 +4,10 @@ from wcsnews.community import load_sites, update_status
 from wcsnews.edition import EditionStore, select
 from wcsnews.feeds import parse_feed, plain_text
 from wcsnews.model import Edition, Item
+from wcsnews.event_types import load_event_types
 from wcsnews.site import build_site
+
+TYPES = load_event_types()
 
 RSS = """<?xml version="1.0"?><rss version="2.0"><channel>
 <item><title>Neuer Termin</title><link>https://example.org/a</link>
@@ -122,7 +125,7 @@ END:VCALENDAR
 def test_ical_parsing_and_upcoming():
     from wcsnews.ical import parse_ical, upcoming
 
-    events = parse_ical(ICS, source="S", region="R", event_url="https://s/#event={uid}")
+    events = parse_ical(ICS, source="S", region="R", event_url="https://s/#event={uid}", types=TYPES)
     assert len(events) == 4
     party = events[0]
     assert (party.title, party.day, party.time) == ("WCS Party, Stuttgart", "2026-12-19", "20:15")
@@ -156,7 +159,7 @@ EXDATE;TZID=Europe/Berlin:20261225T200000
 END:VEVENT
 END:VCALENDAR
 """
-    events = parse_ical(ics, source="S", region="R", event_url="https://s/", today=date(2026, 12, 18))
+    events = parse_ical(ics, source="S", region="R", event_url="https://s/", types=TYPES, today=date(2026, 12, 18))
     assert [e.day for e in events] == ["2026-12-18", "2026-12-20", "2026-12-27", "2027-01-01", "2027-01-03"]
     assert {e.time for e in events} == {"20:00"}
 
@@ -165,4 +168,68 @@ def test_yearly_timezone_rule_is_not_an_event():
     from wcsnews.ical import parse_ical
 
     ics = "BEGIN:VCALENDAR\nBEGIN:VTIMEZONE\nBEGIN:DAYLIGHT\nDTSTART:19700329T020000\nRRULE:FREQ=YEARLY\nEND:DAYLIGHT\nEND:VTIMEZONE\nEND:VCALENDAR\n"
-    assert parse_ical(ics, source="S", region="R", event_url="x", today=date(2026, 12, 18)) == []
+    assert parse_ical(ics, source="S", region="R", event_url="x", types=TYPES, today=date(2026, 12, 18)) == []
+
+
+def test_classify_prefers_category_then_title():
+    classify = TYPES.classify
+    assert classify("Hamburg Christmas Swing", "Pro-Event") == "festival"
+    assert classify("Saturday Swing", "Party") == "party"
+    assert classify("Workshops & Party in TS Joydance", "") == "workshop"
+    assert classify("Open Level Workshop mit Jason", "") == "workshop"
+    assert classify("WCS Party mit Schnupperkurs", "") == "party"
+    assert classify("Kursstart West Coast Swing", "") == "unterricht"
+    assert classify("WCS Stammtisch", "") == "stammtisch"
+    assert classify("Tag der offenen Tür", "") == "sonstiges"
+    assert classify("Party", "Unbekannte Kategorie") == "party"
+
+
+def test_event_types_file_is_checked(tmp_path):
+    import pytest
+
+    from wcsnews.event_types import load_event_types
+
+    bad = tmp_path / "t.toml"
+    bad.write_text('[[type]]\nkey="party"\nlabel="P"\nemoji="x"\ncolor="#000000"\ndefinition="d"\n')
+    with pytest.raises(ValueError):
+        load_event_types(bad)  # "sonstiges" fehlt
+
+
+def test_city_of_strips_postcode_brackets_and_districts():
+    from wcsnews.geo import city_of
+
+    assert city_of("Tanzschule X, Bornstr. 1, 38100 Braunschweig") == "Braunschweig"
+    assert city_of("Saal, 21075 Hamburg-Harburg") == "Hamburg"
+    assert city_of("Studio, Münster (Details über wcs-muenster.de)") == "Münster"
+    assert city_of("Saal, 33014 Bad Driburg") == "Bad Driburg"
+    assert city_of("Tanzloft Stuttgart") == ""
+
+
+def test_geocoder_uses_cache_without_network(tmp_path):
+    from wcsnews.geo import Geocoder
+
+    cache = tmp_path / "geo.json"
+    cache.write_text('{"Bremen": [53.08, 8.81], "Nirgendwo": null}')
+    geocoder = Geocoder(cache, client=None)
+    assert geocoder.locate("Bremen") == (53.08, 8.81)
+    assert geocoder.locate("Nirgendwo") is None
+    assert geocoder.locate("Unbekannt") is None  # ohne Client keine Abfrage
+
+
+def test_events_page_has_filters_and_places(tmp_path):
+    from wcsnews.ical import Event
+
+    events = [
+        Event("Party", "2026-12-19", "20:15", "Ort, Stuttgart", "https://e/1", "S", "Stuttgart",
+              type="party", city="Stuttgart", lat=48.78, lon=9.18),
+        Event("Kurs", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
+              type="unterricht", city="Esslingen"),
+    ]  # fmt: skip
+    build_site([], [], {}, events, tmp_path / "out")
+    page = (tmp_path / "out" / "termine" / "index.html").read_text()
+    assert 'data-type="party"' in page and 'data-city="Esslingen"' in page
+    assert '<option value="Stuttgart">Stuttgart (1)</option>' in page
+    assert '"Stuttgart": [48.78, 9.18]' in page and "Esslingen\": [" not in page
+    assert 'data-type="workshop"' not in page  # nur Chips für vorhandene Arten
+    assert (tmp_path / "out" / "events.js").exists()
+    assert (tmp_path / "out" / "leaflet" / "leaflet.js").exists()

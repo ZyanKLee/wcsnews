@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "data/sources.toml", "data/community.toml", "data/manual.toml"]
+    paths: ["src/**", "data/sources.toml", "data/community.toml", "data/manual.toml", "data/event-types.toml"]
 
 permissions:
   contents: write
@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/editions data/community-status.json data/events.json
+          git add data/editions data/community-status.json data/events.json data/geocache.json
           if git diff --cached --quiet; then echo "Nichts Neues."; else
             git commit -m "Ausgabe vom $(date -u +%F)"
             git pull --rebase -X ours && git push

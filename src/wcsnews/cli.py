@@ -1,14 +1,17 @@
-"""Befehle:  wcsnews collect | check-community | site"""
+"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id"""
 
 import argparse
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from . import community
-from .ical import load_events, parse_ical, save_events, upcoming
 from .edition import EditionStore, select
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client
+from .event_types import load_event_types
+from .geo import Geocoder, city_of
+from .ical import load_events, parse_ical, save_events, upcoming
 from .manual import load_manual
 from .model import Edition
 from .site import build_site
@@ -74,12 +77,23 @@ def check_community(args) -> int:
     return 0
 
 
+def locate(event, geocoder):
+    """Stadt und Koordinaten eines Termins. Ist die Stadt unbekannt, gilt die Region der Seite."""
+    city = city_of(event.location)
+    where = geocoder.locate(city) if city else None
+    if where is None:
+        city, where = event.region, geocoder.locate(event.region)
+    lat, lon = where or (None, None)
+    return replace(event, city=city, lat=lat, lon=lon)
+
+
 def collect_events(args) -> int:
     """Kalender aller Seiten mit "ical" lesen. Ausfälle behalten die alten Termine der Seite."""
     sites = [s for s in community.load_sites(DATA / "community.toml") if s.get("ical")]
     path = DATA / "events.json"
     today = datetime.now(UTC).date()
     kept = load_events(path)
+    types = load_event_types(DATA / "event-types.toml")
     events, failed = [], set()
     with make_client() as client:
         for s in sites:
@@ -90,14 +104,19 @@ def collect_events(args) -> int:
                     response.raise_for_status()
                     events += parse_ical(
                         response.text, source=s["name"], region=s["region"],
-                        event_url=s.get("event_url", s["url"]), today=today,
+                        event_url=s.get("event_url", s["url"]), types=types, today=today,
                     )  # fmt: skip
             except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
                 failed.add(s["name"])
                 print(f"::warning::Kalender von {s['name']}: {error}")
     events += [e for e in kept if e.source in failed]
-    save_events(path, upcoming(events, today), today)
-    print(f"{len(upcoming(events, today))} kommende Termine aus {len(sites)} Kalendern.")
+    events = upcoming(events, today)
+    with make_client() as client:
+        geocoder = Geocoder(DATA / "geocache.json", client)
+        events = [locate(e, geocoder) for e in events]
+        geocoder.save()
+    save_events(path, events, today)
+    print(f"{len(events)} kommende Termine aus {len(sites)} Kalendern.")
     return 0 if len(failed) < len(sites) or not sites else 1
 
 
@@ -110,6 +129,7 @@ def site(args) -> int:
         Path(args.output),
         site_url=args.site_url or "",
         plausible=args.plausible,
+        types=load_event_types(DATA / "event-types.toml"),
     )
     print(f"Seite gebaut in {args.output}")
     return 0

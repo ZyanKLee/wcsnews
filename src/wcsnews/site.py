@@ -1,12 +1,14 @@
 """Baut die statische Website aus den gespeicherten Ausgaben."""
 
 import shutil
+from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .community import KIND_LABELS
+from .event_types import EventTypes, load_event_types
 from .model import SECTIONS, Edition
 
 HERE = Path(__file__).parent
@@ -35,15 +37,17 @@ def build_site(
     output: Path,
     site_url: str = "",
     plausible: str | None = None,
+    types: EventTypes | None = None,
 ) -> None:
     """editions: neueste zuerst. Ohne site_url bleiben alle Links relativ (lokal ansehbar)."""
+    types = types or load_event_types()
     if plausible is not None and not plausible.startswith("https://"):
         raise ValueError("Das Plausible-Skript muss eine https-Adresse sein")
     output = Path(output)
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
-    shutil.copy(HERE / "templates" / "style.css", output / "style.css")
+    shutil.copytree(HERE / "static", output, dirs_exist_ok=True)
 
     env = Environment(
         loader=FileSystemLoader(HERE / "templates"),
@@ -91,7 +95,21 @@ def build_site(
     days = {}
     for event in events:
         days.setdefault(event.day, []).append(event)
-    write("termine/index.html", "events.html", days=days, active="events", german_day=german_weekday)
+    cities = Counter(e.city or e.region for e in events)
+    places = {
+        e.city: [e.lat, e.lon] for e in events if e.city and e.lat is not None
+    }  # Koordinaten je Stadt für Karte und Umkreis
+    write(
+        "termine/index.html",
+        "events.html",
+        days=days,
+        active="events",
+        german_day=german_weekday,
+        types=[t for t in types.types if any(e.type == t.key for e in events)],
+        type_of={t.key: t for t in types.types},
+        cities=sorted(cities.items()),
+        places=places,
+    )
 
     updated = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     (output / "feed.xml").write_text(
