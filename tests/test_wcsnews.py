@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
@@ -85,16 +87,18 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
                 published="2026-12-17T10:00:00+00:00")  # fmt: skip
     older = item("https://e/0", published="2026-11-03T10:00:00+00:00")
     sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
-    build_site([older, evil], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
-    page = (tmp_path / "out" / "index.html").read_text()
+    video = item("https://e/v", kind="video")
+    short = item("https://e/s", kind="short")
+    build_site([older, evil, video, short], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
+    page = (tmp_path / "out" / "blogs" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
     assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
-    assert "Dezember 2026" in (tmp_path / "out" / "archiv" / "2026-12" / "index.html").read_text()
-    archive = (tmp_path / "out" / "archiv" / "index.html").read_text()
-    assert "archiv/2026-11/index.html" in archive
     assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
+    videos = (tmp_path / "out" / "index.html").read_text()
+    assert "https://e/v" in videos and "https://e/s" in videos and "https://e/0" not in videos
+    assert "https://e/v" not in page
     feed = (tmp_path / "out" / "feed.xml").read_text()
-    assert feed.count("<entry>") == 2 and "&lt;script&gt;" in feed
+    assert feed.count("<entry>") == 4 and "&lt;script&gt;" in feed
 
 
 def test_shipped_community_list_is_valid():
@@ -230,8 +234,8 @@ def test_events_page_has_filters_and_places(tmp_path):
     events = [
         Event("Party", "2026-12-19", "20:15", "Ort, Stuttgart", "https://e/1", "S", "Stuttgart",
               type="party", city="Stuttgart", lat=48.78, lon=9.18),
-        Event("Kurs", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
-              type="unterricht", city="Esslingen"),
+        Event("Stammtisch", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
+              type="stammtisch", city="Esslingen"),
     ]  # fmt: skip
     build_site([], [], {}, events, tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
@@ -355,3 +359,8 @@ def test_advertising_is_filtered():
 def test_youtube_entry_with_advertising_is_dropped():
     ad = ATOM.replace(b"<media:description>lang", b"<media:description>Use code SWING10")
     assert parse_feed(ad, {"name": "Y", "youtube": "UCx"}) == []
+
+
+def test_courses_are_excluded_from_types():
+    types = load_event_types(Path("data/event-types.toml"))
+    assert types.excluded() == {"unterricht"}

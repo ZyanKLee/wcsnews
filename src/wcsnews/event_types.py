@@ -18,6 +18,7 @@ class EventType:
     definition: str
     categories: tuple[str, ...]
     keywords: tuple[str, ...]
+    exclude: bool = False  # Termine dieser Art erscheinen nicht auf der Seite
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,9 @@ class EventTypes:
 
     def __getitem__(self, key: str) -> EventType:
         return next(t for t in self.types if t.key == key)
+
+    def excluded(self) -> set[str]:
+        return {t.key for t in self.types if t.exclude}
 
     def classify(self, title: str, categories: str) -> str:
         """Kategorie aus dem Kalender vor Wörtern im Titel, sonst "sonstiges"."""
@@ -52,6 +56,7 @@ def load_event_types(path: Path = DEFAULT_PATH) -> EventTypes:
             definition=t["definition"],
             categories=tuple(c.lower() for c in t.get("categories", [])),
             keywords=tuple(k.lower() for k in t.get("keywords", [])),
+            exclude=bool(t.get("exclude", False)),
         )
         for t in data["type"]
     )

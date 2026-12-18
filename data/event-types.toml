@@ -10,6 +10,7 @@
 #      von keyword_order geprüft, die erste passende gewinnt. Deshalb steht "workshop" vor
 #      "party": "Workshops & Party" ist ein Workshop.
 #   3. Passt nichts, ist es "sonstiges".
+# Arten mit exclude = true werden erkannt, aber nicht gezeigt (Kurse sind kein Event).
 # Auf der Seite erscheinen die Arten in der Reihenfolge dieser Datei.
 #
 # Die Kennung (key) steht in Adressen gefilterter Ansichten. Bitte nicht umbenennen.
@@ -49,6 +50,7 @@ label = "Kurs"
 emoji = "📚"
 color = "#1c7ed6"
 definition = "Fortlaufender Unterricht über mehrere Wochen, auch Kursstart und Einstiegstermin."
+exclude = true
 categories = ["kurs", "unterricht", "course", "class"]
 keywords = ["kurs", "unterricht", "level", "einstieg", "anfänger", "beginner", "class", "lesson"]
 
