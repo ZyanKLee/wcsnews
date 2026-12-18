@@ -11,6 +11,10 @@ on:
     branches: [main]
     paths: ["src/**", "data/sources.toml", "data/community.toml", "data/manual.toml", "data/event-types.toml", "data/calendars.toml"]
 
+env:
+  # Besucherzählung auf dem eigenen Plausible-Server, ohne Cookies
+  PLAUSIBLE_SCRIPT: https://c.wcsstuttgart.dance/js/pa-sSCYM-Wuq4ijpkTqszwcF.js
+
 permissions:
   contents: write
   pages: write
@@ -47,7 +51,10 @@ jobs:
 
       - uses: actions/configure-pages@v5
         id: pages
-      - run: uv run wcsnews site --output _site --site-url "${{ steps.pages.outputs.base_url }}"
+      - run: >-
+          uv run wcsnews site --output _site
+          --site-url "${{ steps.pages.outputs.base_url }}"
+          --plausible "$PLAUSIBLE_SCRIPT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

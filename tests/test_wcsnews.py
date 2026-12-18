@@ -364,3 +364,19 @@ def test_youtube_entry_with_advertising_is_dropped():
 def test_courses_are_excluded_from_types():
     types = load_event_types(Path("data/event-types.toml"))
     assert types.excluded() == {"unterricht"}
+
+
+def test_legal_pages_and_plausible(tmp_path):
+    thumb = Item(url="https://e/v", title="V", source="S", kind="video",
+                 published="2026-12-17T10:00:00+00:00", thumbnail="https://i.ytimg.com/x.jpg")  # fmt: skip
+    script = "https://c.example/js/pa-abc.js"
+    build_site([thumb], [], {}, [], tmp_path / "a", plausible=script)
+    build_site([thumb], [], {}, [], tmp_path / "b")
+    page = (tmp_path / "a" / "index.html").read_text()
+    assert f'<script async src="{script}"></script>' in page and "plausible.init()" in page
+    assert "impressum/index.html" in page and "datenschutz/index.html" in page
+    assert "i.ytimg.com" not in page  # keine Bilder von fremden Servern
+    assert "Phillip Stockmann" in (tmp_path / "a" / "impressum" / "index.html").read_text()
+    assert "Plausible Analytics" in (tmp_path / "a" / "datenschutz" / "index.html").read_text()
+    without = (tmp_path / "b" / "datenschutz" / "index.html").read_text()
+    assert "Plausible" not in without and "plausible" not in (tmp_path / "b" / "index.html").read_text()

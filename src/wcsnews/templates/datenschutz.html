@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Datenschutz · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Datenschutzerklärung</h1>
+<p>Diese Erklärung beschreibt, welche personenbezogenen Daten anfallen, wenn du diese Website besuchst, und was mit ihnen passiert.</p>
+<p><strong>Kurz gesagt:</strong> Die Seite setzt keine Cookies. Sie hat kein Formular, keinen Newsletter und kein Benutzerkonto. Bilder, Schriften und Skripte kommen von demselben Server wie die Seite. Nur beim Aufruf der Seite erfährt GitHub von deinem Besuch (Abschnitt 2), und {% if plausible %}meine eigene Besucherzählung zählt mit (Abschnitt 3). {% endif %}An OpenStreetMap gehen Daten erst, wenn du die Karte öffnest.</p>
+
+<h2>1. Verantwortlicher</h2>
+<p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
+<p>Phillip Stockmann<br>Schwabstraße 36B<br>70197 Stuttgart<br>E-Mail: <a href="mailto:phillip@wcsstuttgart.dance">phillip@wcsstuttgart.dance</a></p>
+
+<h2>2. Hosting bei GitHub Pages</h2>
+<p>Die Website liegt bei GitHub Pages. Anbieter ist die GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, ein Unternehmen von Microsoft. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, vor allem deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse und deinen Browser. Ich habe darauf keinen Zugriff und bekomme keine Logdateien.</p>
+<p>Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren und schnellen Auslieferung der Seite (Art. 6 Abs. 1 lit. f DSGVO). GitHub kann Daten in den USA verarbeiten. Die Übermittlung stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+
+{% if plausible %}
+<h2>3. Besucherzählung mit Plausible</h2>
+<p>Um zu sehen, welche Seiten gelesen werden, nutze ich Plausible Analytics. Plausible läuft auf meinem eigenen Server unter c.wcsstuttgart.dance bei der netcup GmbH in Karlsruhe, mit der ich einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO habe. Die Daten gehen an keinen externen Analysedienst.</p>
+<p>Bei jedem Seitenaufruf übermittelt dein Browser an Plausible die Adresse der Seite und die Seite, von der du kommst. Wie bei jeder Anfrage im Netz kommen deine IP-Adresse und der User-Agent mit. Daraus leitet Plausible Browser, Betriebssystem, Gerätetyp und das Land ab. Außerdem zählt Plausible Klicks auf Links zu anderen Websites, ohne Inhalte zu erfassen.</p>
+<p>IP-Adresse und User-Agent speichert Plausible nicht. Um Besucher zu zählen, bildet es daraus zusammen mit einem täglich wechselnden Zufallswert eine Kennung. Diesen Wert löscht es nach 24 Stunden. Danach lässt sich kein Aufruf mehr einer Person zuordnen. Cookies setzt Plausible nicht, und auf deinem Gerät speichert es nichts.</p>
+<p>Rechtsgrundlage ist mein berechtigtes Interesse, die Nutzung der Website zu verstehen und sie zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Die Statistik enthält keine personenbezogenen Daten. Ich bewahre sie unbefristet auf.</p>
+{% endif %}
+
+<h2>{% if plausible %}4{% else %}3{% endif %}. Karte der Termine</h2>
+<p>Auf der Seite „Termine“ kannst du eine Karte öffnen. Bis du das tust, lädt die Seite nichts von fremden Servern. Nach dem Klick lädt dein Browser die Kartenkacheln vom Server tile.openstreetmap.org. Betreiber ist die OpenStreetMap Foundation, St John’s Innovation Centre, Cowley Road, Cambridge CB4 0WS, Vereinigtes Königreich. Sie erhält dabei deine IP-Adresse, deinen User-Agent und die Adresse der Seite. Für das Vereinigte Königreich gilt ein Angemessenheitsbeschluss der EU-Kommission.</p>
+<p>Rechtsgrundlage ist deine Einwilligung, die du mit dem Klick auf „Karte zeigen“ erteilst (Art. 6 Abs. 1 lit. a DSGVO). Sie gilt nur für diesen Seitenaufruf. Mehr steht in der <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">Datenschutzerklärung der OpenStreetMap Foundation</a>.</p>
+
+<h2>{% if plausible %}5{% else %}4{% endif %}. Links zu anderen Websites</h2>
+<p>Die Seite verlinkt auf Videos bei YouTube, auf Blogs, Vereine und Veranstalter. Das sind einfache Links. Erst wenn du einen anklickst, erfährt der jeweilige Anbieter von deinem Besuch, und ab dann gilt dessen Datenschutzerklärung. Videos bettet die Seite nicht ein, und Vorschaubilder von fremden Servern lädt sie nicht.</p>
+
+<h2>{% if plausible %}6{% else %}5{% endif %}. Kontakt per E-Mail</h2>
+<p>Wenn du mir schreibst, verarbeite ich deine E-Mail-Adresse, deinen Namen, falls er in der E-Mail steht, und deine Nachricht, um dir zu antworten. Rechtsgrundlage ist mein berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ich bewahre die E-Mail so lange auf, wie es für deine Anfrage nötig ist.</p>
+
+<h2>{% if plausible %}7{% else %}6{% endif %}. Deine Rechte</h2>
+<p>Du hast das Recht auf</p>
+<ul>
+  <li>Auskunft über die zu dir gespeicherten Daten (Art. 15 DSGVO),</li>
+  <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+  <li>Löschung (Art. 17 DSGVO),</li>
+  <li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+  <li>Datenübertragbarkeit (Art. 20 DSGVO) und</li>
+  <li>Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
+</ul>
+<p>Eine formlose E-Mail an <a href="mailto:phillip@wcsstuttgart.dance">phillip@wcsstuttgart.dance</a> genügt. Bei Daten, die GitHub verarbeitet, wende dich bitte an GitHub.</p>
+<p><strong>Widerspruchsrecht:</strong> Verarbeite ich Daten auf Grundlage meines berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO), kannst du dem aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Ich verarbeite die Daten dann nicht mehr, es sei denn, es gibt zwingende schutzwürdige Gründe, die deine Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.</p>
+
+<h2>{% if plausible %}8{% else %}7{% endif %}. Beschwerderecht</h2>
+<p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in dem EU-Land, in dem du lebst oder arbeitest. Für mich zuständig ist:</p>
+<p>Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg<br>Heilbronner Straße 35, 70191 Stuttgart<br>Postanschrift: Postfach 10 29 32, 70025 Stuttgart<br>Telefon: 0711 615541-0<br>E-Mail: poststelle@lfdi.bwl.de<br>Web: <a href="https://www.baden-wuerttemberg.datenschutz.de/" rel="noopener">www.baden-wuerttemberg.datenschutz.de</a></p>
+
+<h2>{% if plausible %}9{% else %}8{% endif %}. Stand</h2>
+<p>Stand: Dezember 2026. Ändert sich an der Website etwas, das den Datenschutz betrifft, passe ich diese Erklärung an.</p>
+{% endblock %}
