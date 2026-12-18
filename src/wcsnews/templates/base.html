@@ -17,9 +17,10 @@
 {% endif %}
 </head>
 <body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header>
-  <a class="brand" href="{{ root }}index.html">{{ site_name }}</a>
-  <nav>
+  <a class="brand" href="{{ root }}index.html"><span class="logo" aria-hidden="true">WCS</span>{{ site_name }}</a>
+  <nav aria-label="Hauptmenü">
     <a href="{{ root }}index.html"{% if active == 'videos' %} aria-current="page"{% endif %}>Videos</a>
     <a href="{{ root }}blogs/index.html"{% if active == 'blogs' %} aria-current="page"{% endif %}>Blogs &amp; News</a>
     <a href="{{ root }}termine/index.html"{% if active == 'events' %} aria-current="page"{% endif %}>Termine</a>
@@ -27,7 +28,7 @@
     <a href="{{ root }}feed.xml">RSS/Atom Feed</a>
   </nav>
 </header>
-<main>
+<main id="inhalt" tabindex="-1">
 {% block content %}{% endblock %}
 </main>
 <footer>

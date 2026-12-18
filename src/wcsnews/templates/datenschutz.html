@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Datenschutz · {{ site_name }}{% endblock %}
 {% block content %}
-<h1>Datenschutzerklärung</h1>
+<h1 class="page-title">Datenschutzerklärung</h1>
 <p>Diese Erklärung beschreibt, welche personenbezogenen Daten anfallen, wenn du diese Website besuchst, und was mit ihnen passiert.</p>
 <p><strong>Kurz gesagt:</strong> Die Seite setzt keine Cookies. Sie hat kein Formular, keinen Newsletter und kein Benutzerkonto. Bilder, Schriften und Skripte kommen von demselben Server wie die Seite. Nur beim Aufruf der Seite erfährt GitHub von deinem Besuch (Abschnitt 2), und {% if plausible %}meine eigene Besucherzählung zählt mit (Abschnitt 3). {% endif %}An OpenStreetMap gehen Daten erst, wenn du die Karte öffnest.</p>
 
@@ -11,7 +11,7 @@
 
 <h2>2. Hosting bei GitHub Pages</h2>
 <p>Die Website liegt bei GitHub Pages. Anbieter ist die GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, ein Unternehmen von Microsoft. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, vor allem deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse und deinen Browser. Ich habe darauf keinen Zugriff und bekomme keine Logdateien.</p>
-<p>Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren und schnellen Auslieferung der Seite (Art. 6 Abs. 1 lit. f DSGVO). GitHub kann Daten in den USA verarbeiten. Die Übermittlung stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<p>Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren und schnellen Auslieferung der Seite (Art. 6 Abs. 1 lit. f DSGVO). GitHub kann Daten in den USA verarbeiten. Die Übermittlung stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von GitHub<span class="sr-only"> (öffnet in neuem Tab)</span></a>.</p>
 
 {% if plausible %}
 <h2>3. Besucherzählung mit Plausible</h2>
@@ -23,7 +23,7 @@
 
 <h2>{% if plausible %}4{% else %}3{% endif %}. Karte der Termine</h2>
 <p>Auf der Seite „Termine“ kannst du eine Karte öffnen. Bis du das tust, lädt die Seite nichts von fremden Servern. Nach dem Klick lädt dein Browser die Kartenkacheln vom Server tile.openstreetmap.org. Betreiber ist die OpenStreetMap Foundation, St John’s Innovation Centre, Cowley Road, Cambridge CB4 0WS, Vereinigtes Königreich. Sie erhält dabei deine IP-Adresse, deinen User-Agent und die Adresse der Seite. Für das Vereinigte Königreich gilt ein Angemessenheitsbeschluss der EU-Kommission.</p>
-<p>Rechtsgrundlage ist deine Einwilligung, die du mit dem Klick auf „Karte zeigen“ erteilst (Art. 6 Abs. 1 lit. a DSGVO). Sie gilt nur für diesen Seitenaufruf. Mehr steht in der <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">Datenschutzerklärung der OpenStreetMap Foundation</a>.</p>
+<p>Rechtsgrundlage ist deine Einwilligung, die du mit dem Klick auf „Karte zeigen“ erteilst (Art. 6 Abs. 1 lit. a DSGVO). Sie gilt nur für diesen Seitenaufruf. Mehr steht in der <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung der OpenStreetMap Foundation<span class="sr-only"> (öffnet in neuem Tab)</span></a>.</p>
 
 <h2>{% if plausible %}5{% else %}4{% endif %}. Links zu anderen Websites</h2>
 <p>Die Seite verlinkt auf Videos bei YouTube, auf Blogs, Vereine und Veranstalter. Das sind einfache Links. Erst wenn du einen anklickst, erfährt der jeweilige Anbieter von deinem Besuch, und ab dann gilt dessen Datenschutzerklärung. Videos bettet die Seite nicht ein, und Vorschaubilder von fremden Servern lädt sie nicht.</p>
@@ -46,7 +46,7 @@
 
 <h2>{% if plausible %}8{% else %}7{% endif %}. Beschwerderecht</h2>
 <p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in dem EU-Land, in dem du lebst oder arbeitest. Für mich zuständig ist:</p>
-<p>Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg<br>Heilbronner Straße 35, 70191 Stuttgart<br>Postanschrift: Postfach 10 29 32, 70025 Stuttgart<br>Telefon: 0711 615541-0<br>E-Mail: poststelle@lfdi.bwl.de<br>Web: <a href="https://www.baden-wuerttemberg.datenschutz.de/" rel="noopener">www.baden-wuerttemberg.datenschutz.de</a></p>
+<p>Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg<br>Heilbronner Straße 35, 70191 Stuttgart<br>Postanschrift: Postfach 10 29 32, 70025 Stuttgart<br>Telefon: 0711 615541-0<br>E-Mail: poststelle@lfdi.bwl.de<br>Web: <a href="https://www.baden-wuerttemberg.datenschutz.de/" target="_blank" rel="noopener noreferrer">www.baden-wuerttemberg.datenschutz.de<span class="sr-only"> (öffnet in neuem Tab)</span></a></p>
 
 <h2>{% if plausible %}9{% else %}8{% endif %}. Stand</h2>
 <p>Stand: Dezember 2026. Ändert sich an der Website etwas, das den Datenschutz betrifft, passe ich diese Erklärung an.</p>

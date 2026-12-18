@@ -1,17 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ section.title }} · {{ site_name }}{% endblock %}
 {% block content %}
-<h1>{{ section.title }}</h1>
-<p>{{ section.intro }} Ohne Werbung: Beiträge mit Rabattcodes, Kurs- oder Mitgliedschaftswerbung fallen heraus.</p>
+<section class="hero" aria-labelledby="titel">
+  <div class="beats" aria-hidden="true"><i></i><i></i><i class="s"></i><i class="s"></i><i></i><i></i><i class="s"></i><i class="s"></i></div>
+  <h1 id="titel">{{ section.headline }}</h1>
+  <p>{{ section.intro }} Nichts Gekauftes: Wer mit Rabattcodes, Kursen oder Mitgliedschaften wirbt, fliegt raus.</p>
+</section>
 
 {% if kinds | length > 1 %}
 <div class="chips" id="kind-filter" role="group" aria-label="Art des Beitrags" hidden>
   {% for key, label, emoji in kinds %}
-  <button type="button" class="chip" data-kind="{{ key }}" aria-pressed="true" style="--chip: var(--accent)">{{ emoji }} {{ label }}</button>
+  <button type="button" class="chip" data-kind="{{ key }}" aria-pressed="true">{{ label }}</button>
   {% endfor %}
 </div>
 {% endif %}
 
+{% set tags = {"video": "Video", "short": "Short", "news": "Artikel"} %}
 {% if not months %}<p>Noch keine Beiträge.</p>{% endif %}
 {% for key, items in months.items() %}
 <section class="month">
@@ -19,11 +23,16 @@
   <ul class="items">
   {% for item in items %}
     <li class="item" data-kind="{{ item.kind }}">
-      <div>
-        <a class="title" href="{{ item.url }}" rel="noopener">{{ item.title }}</a>
-        <div class="meta">{% for k, label, emoji in kinds if k == item.kind %}{{ emoji }} {% endfor %}{{ item.source }}{% if item.lang %} · {{ item.lang | upper }}{% endif %} · {{ item.published | german_day }}</div>
+      <div class="tile t{{ loop.index0 % 4 }}" aria-hidden="true">
+        {% if item.kind == "news" %}<svg width="30" height="30" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#ffc857"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#1a1438" stroke-width="2" stroke-linecap="round"/></svg>
+        {% else %}<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1a1438"/><path d="M10 8l6 4-6 4z" fill="#ffc857"/></svg>{% endif %}
+      </div>
+      <div class="body">
+        <a class="title" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
+        <div class="meta">{{ item.source }}{% if item.lang %} · {{ item.lang | upper }}{% endif %} · <time datetime="{{ item.published[:10] }}">{{ item.published | german_day }}</time></div>
         {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
       </div>
+      <span class="tag">{{ tags.get(item.kind, "Beitrag") }}</span>
     </li>
   {% endfor %}
   </ul>
