@@ -35,7 +35,7 @@ vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
 ## Termine
 
 `data/calendars.toml` listet die Kalender. `wcsnews collect-events` liest sie täglich, die
-Seite „Termine“ zeigt die nächsten 120 Tage.
+Seite „Termine“ zeigt die nächsten 120 Tage. Kurse zeigt sie nicht (`exclude = true` in `data/event-types.toml`).
 
 - **Lokale Kalender** (WCS Stuttgart, WCS Hannover) gelten immer.
 - **Sammelquellen** (FOMO.dance, Weekenders) füllen nur Lücken. Ihre Termine fallen weg,

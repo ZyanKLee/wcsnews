@@ -99,6 +99,7 @@ def collect_events(args) -> int:
             except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
                 print(f"::warning::Kalender {name}: {error}")
                 events = [e for e in kept if e.source == name]
+            events = [e for e in events if e.type not in types.excluded()]
             found[name] = [locate(e, geocoder) for e in upcoming(events, today)]
         geocoder.save()
     local = [e for c in calendars if c["role"] == "local" for e in found[c["name"]]]

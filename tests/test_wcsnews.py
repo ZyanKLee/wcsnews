@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
@@ -232,8 +234,8 @@ def test_events_page_has_filters_and_places(tmp_path):
     events = [
         Event("Party", "2026-12-19", "20:15", "Ort, Stuttgart", "https://e/1", "S", "Stuttgart",
               type="party", city="Stuttgart", lat=48.78, lon=9.18),
-        Event("Kurs", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
-              type="unterricht", city="Esslingen"),
+        Event("Stammtisch", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
+              type="stammtisch", city="Esslingen"),
     ]  # fmt: skip
     build_site([], [], {}, events, tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
@@ -357,3 +359,8 @@ def test_advertising_is_filtered():
 def test_youtube_entry_with_advertising_is_dropped():
     ad = ATOM.replace(b"<media:description>lang", b"<media:description>Use code SWING10")
     assert parse_feed(ad, {"name": "Y", "youtube": "UCx"}) == []
+
+
+def test_courses_are_excluded_from_types():
+    types = load_event_types(Path("data/event-types.toml"))
+    assert types.excluded() == {"unterricht"}
