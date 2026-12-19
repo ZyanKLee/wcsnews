@@ -48,7 +48,8 @@ dl dt { font-weight:600; margin-top:0.6rem; } dl dd { margin:0 0 0 1rem; color:v
 .hero p { margin:0; font-size:1.1rem; color:var(--soft); }
 .beats { display:flex; align-items:center; gap:0.5rem; }
 .beats i { width:1.1rem; height:1.1rem; border-radius:50%; background:var(--violet); }
-.beats i:nth-child(1), .beats i:nth-child(5) { background:var(--gold); }
+.beats i:nth-child(5) { margin-right:0.5rem; }
+.beats i:nth-child(1), .beats i:nth-child(6) { background:var(--gold); }  /* walk, walk, triple-step: 2 + 3 Punkte, zweimal */
 .beats i.s { width:0.85rem; height:0.85rem; background:var(--pink); }
 
 /* Filter-Knöpfe */
