@@ -22,6 +22,9 @@ SECTIONS = [
     {"key": "blogs", "prefix": "blogs/", "title": "Blogs & News", "kinds": ("news",),
      "headline": "Was schreibt die Szene?",
      "intro": "Artikel, Blogs und Ankündigungen aus der Community, neueste zuerst."},
+    {"key": "podcasts", "prefix": "podcasts/", "title": "Podcasts", "kinds": ("podcast",),
+     "headline": "Was hört die Szene?",
+     "intro": "Deutschsprachige Podcasts rund um West Coast Swing, neueste Folge zuerst."},
 ]  # fmt: skip
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember"]  # fmt: skip

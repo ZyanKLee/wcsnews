@@ -8,6 +8,7 @@ KINDS = [
     ("video", "Videos", "🎬"),
     ("short", "Shorts & Reels", "📱"),
     ("news", "News & Blogs", "📰"),
+    ("podcast", "Podcasts", "🎙"),
 ]
 
 
