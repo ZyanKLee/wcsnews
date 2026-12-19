@@ -62,6 +62,12 @@ kind = "video"
 lang = "en"
 youtube = "UCLCQ5COgo_0W1vUXTUfb2pw"
 
+[[source]]
+name = "West Coast Swing Karlsruhe e.V."
+kind = "video"
+lang = "de"
+youtube = "UC9B7ZP820NlVx8b0xjv2Rtg"
+
 # Tänzerinnen und Tänzer aus Deutschland
 [[source]]
 name = "Bianca & Carsten Schöttler"
