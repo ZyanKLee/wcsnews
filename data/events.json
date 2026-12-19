@@ -44,76 +44,6 @@
    "end_day": ""
   },
   {
-   "title": "WCS Social Workshop - E3SS",
-   "day": "2026-12-19",
-   "time": "18:30",
-   "location": "Am Eiswurmlager 1, 01189 Dresden, DE",
-   "url": "https://westcoastswing-dresden.de/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "workshop",
-   "city": "Dresden",
-   "lat": 51.0493,
-   "lon": 13.7381,
-   "end_day": ""
-  },
-  {
-   "title": "WCS Social Party - E3SS",
-   "day": "2026-12-19",
-   "time": "19:30",
-   "location": "Am Eiswurmlager 1, 01189 Dresden, DE",
-   "url": "https://westcoastswing-dresden.de/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "party",
-   "city": "Dresden",
-   "lat": 51.0493,
-   "lon": 13.7381,
-   "end_day": ""
-  },
-  {
-   "title": "Pre-Party Workshop",
-   "day": "2026-12-19",
-   "time": "20:00",
-   "location": "Windmühlenstraße 24, 04107 Leipzig, DE",
-   "url": "https://wcs-leipzig.de/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "workshop",
-   "city": "Leipzig",
-   "lat": 51.3406,
-   "lon": 12.3747,
-   "end_day": ""
-  },
-  {
-   "title": "WCS Party Emotions",
-   "day": "2026-12-19",
-   "time": "20:00",
-   "location": "Biberger Str. 91, 82008 Unterhaching, DE",
-   "url": "https://fomo.dance/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "party",
-   "city": "Unterhaching",
-   "lat": 48.0662,
-   "lon": 11.6102,
-   "end_day": ""
-  },
-  {
-   "title": "X-MAS Party",
-   "day": "2026-12-19",
-   "time": "20:00",
-   "location": "Durmersheimer Straße 159, 76189 Karlsruhe, DE",
-   "url": "https://www.karlsruhe.tanz-loft.de/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "party",
-   "city": "Karlsruhe",
-   "lat": 49.0069,
-   "lon": 8.4034,
-   "end_day": ""
-  },
-  {
    "title": "WCS Party",
    "day": "2026-12-19",
    "time": "20:15",
@@ -153,20 +83,6 @@
    "city": "Stuttgart",
    "lat": 48.7784,
    "lon": 9.18,
-   "end_day": ""
-  },
-  {
-   "title": "WCS Party",
-   "day": "2026-12-19",
-   "time": "21:00",
-   "location": "Windmühlenstraße 24, 04107 Leipzig, DE",
-   "url": "https://fomo.dance/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "party",
-   "city": "Leipzig",
-   "lat": 51.3406,
-   "lon": 12.3747,
    "end_day": ""
   },
   {
@@ -279,6 +195,20 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "Social Middelrode",
+   "day": "2026-12-22",
+   "time": "20:00",
+   "location": "Dorpshuis De Moerkoal, Driezeeg 20, 5258 LE Middelrode",
+   "url": "https://www.wcs-hannover.de/events/2026-12-22-social-middelrode-middelrode-nl-1m6jca/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
    "end_day": ""
   },
   {
@@ -422,6 +352,20 @@
    "end_day": ""
   },
   {
+   "title": "Social Middelrode",
+   "day": "2026-12-29",
+   "time": "20:00",
+   "location": "Dorpshuis De Moerkoal, Driezeeg 20, 5258 LE Middelrode",
+   "url": "https://www.wcs-hannover.de/events/2026-12-22-social-middelrode-middelrode-nl-1m6jca/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2026-12-30",
    "time": "18:30",
@@ -531,6 +475,20 @@
    "city": "Bremen",
    "lat": 53.0758,
    "lon": 8.8072,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-01-02",
+   "time": "20:00",
+   "location": "Neumarkter Str. 71, 81673 München, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
    "end_day": ""
   },
   {
@@ -1066,6 +1024,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Beginner Workshop - Let's move",
+   "day": "2027-01-16",
+   "time": "18:00",
+   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
+   "url": "https://www.tanzstudio-letsmove.de/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Denzlingen",
+   "lat": 48.0669,
+   "lon": 7.8863,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Party",
    "day": "2027-01-16",
    "time": "19:00",
@@ -1091,6 +1063,34 @@
    "city": "Leipzig",
    "lat": 51.3406,
    "lon": 12.3747,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party - Let's move",
+   "day": "2027-01-16",
+   "time": "20:00",
+   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Denzlingen",
+   "lat": 48.0669,
+   "lon": 7.8863,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party Emotions",
+   "day": "2027-01-16",
+   "time": "20:00",
+   "location": "Biberger Str. 91, 82008 Unterhaching, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unterhaching",
+   "lat": 48.0662,
+   "lon": 11.6102,
    "end_day": ""
   },
   {
@@ -2060,6 +2060,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-02-06",
+   "time": "20:00",
+   "location": "Neumarkter Str. 71, 81673 München, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
+   "end_day": ""
+  },
+  {
    "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
    "day": "2027-02-07",
    "time": "20:00",
@@ -2211,6 +2225,20 @@
    "city": "Reinbek",
    "lat": 53.5099,
    "lon": 10.2511,
+   "end_day": ""
+  },
+  {
+   "title": "Dance2Delight – Valentines Edition",
+   "day": "2027-02-13",
+   "time": "20:00",
+   "location": "Party- en Zalencentrum 't Haske, Vegelinsweg 20, 8501 BA Joure",
+   "url": "https://www.wcs-hannover.de/events/2027-02-13-dance2delight-valentines-edition-joure-nl-gifv6q/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
    "end_day": ""
   },
   {
@@ -2463,6 +2491,20 @@
    "city": "Hameln",
    "lat": 52.1041,
    "lon": 9.3564,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party Emotions",
+   "day": "2027-02-20",
+   "time": "20:00",
+   "location": "Biberger Str. 91, 82008 Unterhaching, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unterhaching",
+   "lat": 48.0662,
+   "lon": 11.6102,
    "end_day": ""
   },
   {
@@ -2914,6 +2956,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-03-06",
+   "time": "20:00",
+   "location": "Neumarkter Str. 71, 81673 München, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing – mit Vorkenntnissen (Bad Driburg)",
    "day": "2027-03-07",
    "time": "14:30",
@@ -3278,6 +3334,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party Emotions",
+   "day": "2027-03-20",
+   "time": "20:00",
+   "location": "Biberger Str. 91, 82008 Unterhaching, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unterhaching",
+   "lat": 48.0662,
+   "lon": 11.6102,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Level 2 Kompaktkurs \"Connection\"",
    "day": "2027-03-21",
    "time": "10:30",
@@ -3572,6 +3642,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-04-03",
+   "time": "20:00",
+   "location": "Neumarkter Str. 71, 81673 München, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
+   "end_day": ""
+  },
+  {
    "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
    "day": "2027-04-04",
    "time": "20:00",
@@ -3838,6 +3922,20 @@
    "end_day": ""
   },
   {
+   "title": "\"CIRCULO Swing\" Weekend",
+   "day": "2027-04-17",
+   "time": "",
+   "location": "Neumarkter Str. 71, 81673 München, DE",
+   "url": "https://www.west-coast-swing-munich.com/de/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "festival",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
+   "end_day": "2027-04-18"
+  },
+  {
    "title": "West Coast Swing Rookie Trainingslager",
    "day": "2027-04-17",
    "time": "10:30",
@@ -3866,6 +3964,20 @@
    "end_day": ""
   },
   {
+   "title": "\"CIRCULO Swing\" Festival-Party",
+   "day": "2027-04-17",
+   "time": "19:00",
+   "location": "Neumarkter Str. 71, 81673 München, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Party",
    "day": "2027-04-17",
    "time": "19:00",
@@ -3891,6 +4003,20 @@
    "city": "Worms",
    "lat": 49.6303,
    "lon": 8.3621,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party Emotions",
+   "day": "2027-04-17",
+   "time": "20:00",
+   "location": "Biberger Str. 91, 82008 Unterhaching, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unterhaching",
+   "lat": 48.0662,
+   "lon": 11.6102,
    "end_day": ""
   },
   {
