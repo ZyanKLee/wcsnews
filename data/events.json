@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "events": [
   {
    "title": "Cozy Swing",
@@ -14,34 +14,6 @@
    "lat": 48.369,
    "lon": 10.898,
    "end_day": "2026-12-20"
-  },
-  {
-   "title": "Mein Tanzstudio West Coast Swing Party",
-   "day": "2026-12-18",
-   "time": "20:00",
-   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74, 22041 Hamburg",
-   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hamburg",
-   "lat": 53.5502,
-   "lon": 10.0013,
-   "end_day": ""
-  },
-  {
-   "title": "West Coast Swing Social",
-   "day": "2026-12-18",
-   "time": "21:00",
-   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
-   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Bremen",
-   "lat": 53.0758,
-   "lon": 8.8072,
-   "end_day": ""
   },
   {
    "title": "Merry Switchmas",
@@ -3961,6 +3933,20 @@
    "city": "Münster",
    "lat": 51.9625,
    "lon": 7.6252,
+   "end_day": ""
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-04-18",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hildesheim",
+   "lat": 52.1527,
+   "lon": 9.9518,
    "end_day": ""
   }
  ]
