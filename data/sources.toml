@@ -9,6 +9,8 @@
 # youtube:   statt url: die Kanal-ID (beginnt mit UC…), der Feed-Link wird gebaut
 # episode_url: optional, für Podcasts, deren Folgen keinen Link haben. Adresse der Sendung;
 #            {guid} wird durch die Kennung der Folge ersetzt, damit jede Folge eine eigene Adresse hat.
+# episode_page: optional, für Podcasts, deren Folgen keinen Link haben. Archivseite eines Verzeichnisses
+#            (z. B. podcast.de); jede Folge verlinkt auf ihre Seite dort, zugeordnet über den Titel.
 # keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
 #            Für Quellen, die nicht nur von West Coast Swing handeln.
 # skip_categories: optional. Beiträge dieser Kategorien fallen weg.
@@ -136,4 +138,5 @@ name = "Broam – Der Podcast der WCS Community"
 kind = "podcast"
 lang = "de"
 url = "https://api.riverside.com/hosting/DTwE7KVy.rss"
-episode_url = "https://open.spotify.com/show/033GNAerMiP8qyiN6Kd0Gz#{guid}"
+episode_page = "https://www.podcast.de/podcast/3737884/archiv"
+episode_url = "https://www.podcast.de/podcast/3737884/broam-der-podcast-der-wcs-community#{guid}"

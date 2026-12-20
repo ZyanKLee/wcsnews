@@ -76,8 +76,23 @@ def _text(node, path: str) -> str:
     return (found.text or "").strip() if found is not None and found.text else ""
 
 
-def parse_feed(xml: bytes, source: dict) -> list[Item]:
-    """Übersetzt ein Feed in Beiträge. Beiträge ohne Adresse, Titel oder Datum fallen weg."""
+def slugify(title: str) -> str:
+    """Adress-Kürzel eines Titels, wie Podcast-Verzeichnisse es bilden: "4. Episode - Was?" -> "4-episode-was"."""
+    umlauts = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+    return re.sub(r"[^a-z0-9]+", "-", title.lower().translate(umlauts)).strip("-")
+
+
+def episode_links(page: str) -> dict[str, str]:
+    """Liest von einer Archivseite die Folgenadressen (…/episode/ID/kuerzel) und ordnet sie dem Kürzel zu."""
+    links = {}
+    for url in re.findall(r'href="(https://[^"]+/episode/\d+/([a-z0-9-]+))"', page):
+        links[url[1]] = url[0]
+    return links
+
+
+def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) -> list[Item]:
+    """Übersetzt ein Feed in Beiträge. Beiträge ohne Adresse, Titel oder Datum fallen weg.
+    links: Folgenadressen nach Titel-Kürzel, für Podcasts, deren Feed keine Folgenlinks hat."""
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as error:
@@ -105,10 +120,12 @@ def parse_feed(xml: bytes, source: dict) -> list[Item]:
         else:
             url = (entry.findtext("link") or "").strip()
             guid = (entry.findtext("guid") or "").strip()
+            title = (entry.findtext("title") or "").strip()
+            if not url and links:
+                url = links.get(slugify(title), "")
             if not url and guid and source.get("episode_url"):
                 # Podcasts ohne Folgenlink: die Folge verweist auf die Sendungsseite, die Kennung macht die Adresse eindeutig
                 url = source["episode_url"].replace("{guid}", guid)
-            title = (entry.findtext("title") or "").strip()
             published = parse_date(entry.findtext("pubDate"))
             body = entry.findtext("description") or ""
             thumb_node = entry.find("media:thumbnail", NS)
@@ -148,7 +165,15 @@ def fetch_source(client: httpx.Client, source: dict) -> list[Item]:
         response.raise_for_status()
     except httpx.HTTPError as error:
         raise SourceUnavailable(f"{source['name']}: {error}") from error
-    return parse_feed(response.content, source)
+    links = None
+    if source.get("episode_page"):
+        try:
+            page = client.get(source["episode_page"])
+            page.raise_for_status()
+            links = episode_links(page.text)
+        except httpx.HTTPError:
+            links = None  # ohne Archivseite greift die Vorlage episode_url
+    return parse_feed(response.content, source, links)
 
 
 def video_id(url: str) -> str | None:
