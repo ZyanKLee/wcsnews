@@ -32,12 +32,12 @@ von der Seite.
 
 ## Community-Sammlung
 
-`data/community.toml` listet die Seiten. Der Lauf prüft täglich, ob sie antworten, und
+`data/community.toml` listet die Seiten. Der Lauf prüft bei jedem Durchgang, ob sie antworten, und
 vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
 
 ## Termine
 
-`data/calendars.toml` listet die Kalender. `wcsnews collect-events` liest sie täglich, die
+`data/calendars.toml` listet die Kalender. `wcsnews collect-events` liest sie bei jedem Durchgang, die
 Seite „Termine“ zeigt die nächsten 120 Tage. Kurse zeigt sie nicht (`exclude = true` in `data/event-types.toml`).
 
 - **Lokale Kalender** (WCS Stuttgart, WCS Hannover) gelten immer.
@@ -83,4 +83,5 @@ uv run pytest
 ## Veröffentlichen
 
 Einmalig im Repo: *Settings → Pages → Source: GitHub Actions*. Danach läuft
-`.github/workflows/daily.yml` täglich um 04:17 UTC und bei Änderungen an den Quellen.
+`.github/workflows/daily.yml` viermal täglich (01:17, 07:17, 13:17 und 19:17 UTC, im Winter 2, 8, 14
+und 20 Uhr deutscher Zeit) und bei Änderungen an den Quellen.
