@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.feeds import episode_links, parse_feed, plain_text, slugify
+from wcsnews.feeds import episode_links, parse_articles, parse_feed, plain_text, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
@@ -436,3 +436,13 @@ def test_ad_filter_checks_title_only():
     source = {"name": "P", "kind": "podcast"}
     assert len(parse_feed(rss("Folge", "Tickets mit 10 Euro Rabatt, Werbung"), source)) == 1
     assert parse_feed(rss("Jetzt 20% Rabatt auf Tickets", "Hallo"), source) == []
+
+
+def test_parse_articles_from_page_without_feed():
+    page = """<main><article><div><span>Mai 2026</span><span>·</span><span><svg><path d="M5 12h14"></path></svg> 6 Min</span></div>
+    <h2 class="x">Mein erster WCS-Workshop – ein Erfahrungsbericht</h2><p class="y">Was passiert eigentlich?</p></article>
+    <article><span>Märzz 2026</span><h2>Kaputt</h2></article></main>"""
+    source = {"name": "Blog", "url": "https://example.org/blog", "kind": "news", "lang": "de"}
+    [item] = parse_articles(page, source)
+    assert item.url == "https://example.org/blog#mein-erster-wcs-workshop-ein-erfahrungsbericht"
+    assert item.published.startswith("2026-05-01") and item.summary == "Was passiert eigentlich?"

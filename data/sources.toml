@@ -11,6 +11,8 @@
 #            {guid} wird durch die Kennung der Folge ersetzt, damit jede Folge eine eigene Adresse hat.
 # episode_page: optional, für Podcasts, deren Folgen keinen Link haben. Archivseite eines Verzeichnisses
 #            (z. B. podcast.de); jede Folge verlinkt auf ihre Seite dort, zugeordnet über den Titel.
+# scrape:    optional. "articles" = die Seite hat keinen Feed; der Lauf liest die Beiträge direkt
+#            aus den <article>-Blöcken der Adresse unter url (Monat und Jahr, <h2>, erster <p>).
 # keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
 #            Für Quellen, die nicht nur von West Coast Swing handeln.
 # skip_categories: optional. Beiträge dieser Kategorien fallen weg.
@@ -27,6 +29,13 @@ name = "Cologne Swing Connection"
 kind = "news"
 lang = "de"
 url = "https://cologneswingconnection.de/feed/"
+
+[[source]]
+name = "WCS Ortenau"
+kind = "news"
+lang = "de"
+url = "https://wcs-ortenau.de/blog"
+scrape = "articles"
 
 # --- YouTube ---
 # Nur Kanäle mit Bezug zu Deutschland. Geprüft am 18.12.2026: Uploads in den letzten 12

@@ -137,3 +137,9 @@ region = "Schweiz"
 kind = "info"
 description = "Unabhängiges Portal mit Veranstaltungskalender und Regionen von Zürich über Bern bis Basel."
 
+[[site]]
+name = "WCS Ortenau"
+url = "https://wcs-ortenau.de/"
+region = "Ortenau"
+kind = "community"
+description = "West-Coast-Swing-Initiative in der Ortenau (seit 2023) mit Terminen, Workshops und einem Blog."
