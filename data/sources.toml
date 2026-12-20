@@ -13,6 +13,8 @@
 #            (z. B. podcast.de); jede Folge verlinkt auf ihre Seite dort, zugeordnet über den Titel.
 # keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
 #            Für Quellen, die nicht nur von West Coast Swing handeln.
+# ignore_ad_words: optional. Wörter, die der Werbefilter bei dieser Quelle übergeht, wenn sie dort
+#            keine Werbung anzeigen (etwa "Werbung" als Thema einer Folge). Rabattcodes bleiben draußen.
 # skip_categories: optional. Beiträge dieser Kategorien fallen weg.
 # skip_urls: optional. Beiträge, deren Adresse eines dieser Stücke enthält, fallen weg.
 
@@ -138,5 +140,6 @@ name = "Broam – Der Podcast der WCS Community"
 kind = "podcast"
 lang = "de"
 url = "https://api.riverside.com/hosting/DTwE7KVy.rss"
+ignore_ad_words = ["werbung"]
 episode_page = "https://www.podcast.de/podcast/3737884/archiv"
 episode_url = "https://www.podcast.de/podcast/3737884/broam-der-podcast-der-wcs-community#{guid}"
