@@ -104,6 +104,10 @@ def parse_feed(xml: bytes, source: dict) -> list[Item]:
             categories = [c.get("term", "") for c in entry.findall("atom:category", NS)]
         else:
             url = (entry.findtext("link") or "").strip()
+            guid = (entry.findtext("guid") or "").strip()
+            if not url and guid and source.get("episode_url"):
+                # Podcasts ohne Folgenlink: die Folge verweist auf die Sendungsseite, die Kennung macht die Adresse eindeutig
+                url = source["episode_url"].replace("{guid}", guid)
             title = (entry.findtext("title") or "").strip()
             published = parse_date(entry.findtext("pubDate"))
             body = entry.findtext("description") or ""

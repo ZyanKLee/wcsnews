@@ -374,7 +374,7 @@ def test_legal_pages_and_plausible(tmp_path):
     build_site([thumb], [], {}, [], tmp_path / "b")
     page = (tmp_path / "a" / "index.html").read_text()
     assert f'<script async src="{script}"></script>' in page and "plausible.init()" in page
-    assert "impressum/index.html" in page and "datenschutz/index.html" in page
+    assert 'href="impressum/"' in page and 'href="datenschutz/"' in page
     assert "i.ytimg.com" not in page  # keine Bilder von fremden Servern
     assert "Phillip Stockmann" in (tmp_path / "a" / "impressum" / "index.html").read_text()
     assert "Plausible Analytics" in (tmp_path / "a" / "datenschutz" / "index.html").read_text()
@@ -401,3 +401,13 @@ def test_austria_and_german_speaking_switzerland():
     events = parse_fomo(feed, "F", load_event_types(Path("data/event-types.toml")), {"DE", "AT", "CH"})
     kept = without_cities(events, ["Genf", "Genève", "Sion"])
     assert [e.title for e in kept] == ["Wien", "Zürich", "Passion"]  # "Passion" enthält "sion"
+
+
+def test_podcast_episode_without_link_uses_show_page():
+    rss = b"""<?xml version="1.0"?><rss><channel><item><title>Folge 1</title>
+    <guid>abc-123</guid><pubDate>Tue, 10 Nov 2026 18:06:34 +0000</pubDate>
+    <description>Hallo</description></item></channel></rss>"""
+    source = {"name": "P", "kind": "podcast", "episode_url": "https://example.org/show#{guid}"}
+    [episode] = parse_feed(rss, source)
+    assert episode.url == "https://example.org/show#abc-123" and episode.kind == "podcast"
+    assert parse_feed(rss, {"name": "P", "kind": "podcast"}) == []  # ohne Vorlage keine Adresse

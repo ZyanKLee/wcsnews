@@ -9,6 +9,8 @@
 #         info      = Kalender oder Verzeichnis für mehrere Orte
 # region: Ort oder Region, danach wird auf der Seite gruppiert
 # Kalender für die Seite "Termine" stehen in calendars.toml.
+# check:  optional. false = nicht prüfen, ob die Seite antwortet (nötig für Instagram, das
+#         Programme auf die Anmeldeseite umleitet).
 # feed:   optional. Hat die Seite einen Feed, erscheinen ihre Beiträge im Tagesfeed.
 
 [[site]]
@@ -96,3 +98,40 @@ url = "https://westcoastswing-rosenheim.de/"
 region = "Rosenheim"
 kind = "community"
 description = "Kleine Gruppe mit Veranstaltungen, Workshops und Partys in Rosenheim und Umgebung."
+
+[[site]]
+name = "Mejrem Halidovic (Instagram)"
+url = "https://www.instagram.com/mejremhalidovic/"
+region = "Überregional"
+kind = "community"
+description = "West-Coast-Swing-Tänzer und Preisrichter. Videos und Neuigkeiten gibt es auf Instagram."
+check = false
+
+[[site]]
+name = "West Coast Swing Connection e.V."
+url = "https://wcs-connection.de/de"
+region = "Berlin"
+kind = "community"
+description = "Gemeinnütziger Tanzverein in Berlin mit Practice Sessions, Socials und Workshops."
+
+[[site]]
+name = "West Coast Swing Karlsruhe e.V."
+url = "https://www.wcs-ka.de/"
+region = "Karlsruhe"
+kind = "community"
+description = "Gemeinnütziger Verein, der der Karlsruher Szene ein tanzschulübergreifendes Zuhause gibt."
+
+[[site]]
+name = "Schwarz-Silber e.V. – West Coast Swing"
+url = "https://schwarz-silber.de/westcoast-swing/"
+region = "Frankfurt"
+kind = "community"
+description = "Trainingsgruppen und Veranstaltungen der West-Coast-Swing-Abteilung eines Frankfurter Tanzsportvereins."
+
+[[site]]
+name = "West Coast Swing Schweiz"
+url = "https://wcsdance.ch/"
+region = "Schweiz"
+kind = "info"
+description = "Unabhängiges Portal mit Veranstaltungskalender und Regionen von Zürich über Bern bis Basel."
+

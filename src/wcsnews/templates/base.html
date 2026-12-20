@@ -19,12 +19,13 @@
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header>
-  <a class="brand" href="{{ root }}index.html"><span class="logo" aria-hidden="true">WCS</span>{{ site_name }}</a>
+  <a class="brand" href="{{ root or "./" }}"><span class="logo" aria-hidden="true">WCS</span>{{ site_name }}</a>
   <nav aria-label="Hauptmenü">
-    <a href="{{ root }}index.html"{% if active == 'videos' %} aria-current="page"{% endif %}>Videos</a>
-    <a href="{{ root }}blogs/index.html"{% if active == 'blogs' %} aria-current="page"{% endif %}>Blogs &amp; News</a>
-    <a href="{{ root }}termine/index.html"{% if active == 'events' %} aria-current="page"{% endif %}>Termine</a>
-    <a href="{{ root }}community/index.html"{% if active == 'community' %} aria-current="page"{% endif %}>Community</a>
+    <a href="{{ root or "./" }}"{% if active == 'videos' %} aria-current="page"{% endif %}>Videos</a>
+    <a href="{{ root }}blogs/"{% if active == 'blogs' %} aria-current="page"{% endif %}>Blogs &amp; News</a>
+    <a href="{{ root }}podcasts/"{% if active == 'podcasts' %} aria-current="page"{% endif %}>Podcasts</a>
+    <a href="{{ root }}termine/"{% if active == 'events' %} aria-current="page"{% endif %}>Termine</a>
+    <a href="{{ root }}community/"{% if active == 'community' %} aria-current="page"{% endif %}>Community</a>
     <a href="{{ root }}feed.xml">RSS/Atom Feed</a>
   </nav>
 </header>
@@ -33,7 +34,7 @@
 </main>
 <footer>
   <p>Täglich automatisch zusammengestellt. Alle Rechte an den Inhalten liegen bei den verlinkten Quellen. {% if plausible %}Besuche zählt Plausible, ohne Cookies und ohne Angaben zur Person.{% else %}Ohne Besucherzählung.{% endif %}</p>
-  <p><a href="{{ root }}impressum/index.html">Impressum</a> · <a href="{{ root }}datenschutz/index.html">Datenschutz</a></p>
+  <p><a href="{{ root }}impressum/">Impressum</a> · <a href="{{ root }}datenschutz/">Datenschutz</a></p>
 </footer>
 </body>
 </html>

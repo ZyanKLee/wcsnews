@@ -4,8 +4,11 @@
 #            video = YouTube-Kanal (Kurzvideos erkennt der Lauf selbst und sortiert sie
 #                    unter "Shorts & Reels")
 #            reel  = Quelle mit Reels, etwa ein selbst betriebener RSS-Bridge für Instagram
+#            podcast = Podcast-Feed (RSS)
 # url:       Adresse des Feeds (RSS oder Atom)
 # youtube:   statt url: die Kanal-ID (beginnt mit UC…), der Feed-Link wird gebaut
+# episode_url: optional, für Podcasts, deren Folgen keinen Link haben. Adresse der Sendung;
+#            {guid} wird durch die Kennung der Folge ersetzt, damit jede Folge eine eigene Adresse hat.
 # keywords:  optional. Nur Beiträge, die eines dieser Wörter in Titel oder Text haben.
 #            Für Quellen, die nicht nur von West Coast Swing handeln.
 # skip_categories: optional. Beiträge dieser Kategorien fallen weg.
@@ -61,6 +64,12 @@ name = "Swingtzerland (Zürich)"
 kind = "video"
 lang = "en"
 youtube = "UCLCQ5COgo_0W1vUXTUfb2pw"
+
+[[source]]
+name = "West Coast Swing Karlsruhe e.V."
+kind = "video"
+lang = "de"
+youtube = "UC9B7ZP820NlVx8b0xjv2Rtg"
 
 # Tänzerinnen und Tänzer aus Deutschland
 [[source]]
@@ -119,3 +128,12 @@ name = "WestySession Hamburg"
 kind = "video"
 lang = "de"
 youtube = "UCVKXkHjN4FnRfLGsgzbrJ7g"
+
+# --- Podcasts (deutschsprachig) ---
+# Folgen mit Rabattcodes oder Werbung filtert der Lauf heraus.
+[[source]]
+name = "Broam – Der Podcast der WCS Community"
+kind = "podcast"
+lang = "de"
+url = "https://api.riverside.com/hosting/DTwE7KVy.rss"
+episode_url = "https://open.spotify.com/show/033GNAerMiP8qyiN6Kd0Gz#{guid}"

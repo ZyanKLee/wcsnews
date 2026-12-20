@@ -61,7 +61,7 @@ def check_community(args) -> int:
     sites = community.load_sites(DATA / "community.toml")
     path = DATA / "community-status.json"
     with make_client() as client:
-        reachable = {s["url"]: is_reachable(client, s["url"]) for s in sites}
+        reachable = {s["url"]: is_reachable(client, s["url"]) for s in sites if s.get("check", True)}
     status = community.update_status(community.load_status(path), reachable, datetime.now(UTC).date())
     community.save_status(path, status)
     for url, ok in reachable.items():
