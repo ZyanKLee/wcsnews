@@ -18,7 +18,7 @@ NS = {
 }
 USER_AGENT = "wcsnews/0.1 (+https://github.com/ZyanKLee/wcsnews)"
 SUMMARY_LENGTH = 280
-# Werbung im Beitrag: Rabattcodes, Partnerlinks, bezahlte Mitgliedschaften und Kurse.
+# Werbung im Titel eines Beitrags: Rabattcodes, Partnerlinks, bezahlte Mitgliedschaften und Kurse.
 # Solche Beiträge erscheinen nicht, egal aus welcher Quelle.
 ADVERTISING = re.compile(
     r"rabatt|gutschein|discount|promo ?code|use code|\bcode:? ?(?-i:[A-Z0-9]{5,})\b|coupon"

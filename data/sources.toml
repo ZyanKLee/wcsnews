@@ -30,9 +30,10 @@ url = "https://cologneswingconnection.de/feed/"
 
 # --- YouTube ---
 # Nur Kanäle mit Bezug zu Deutschland. Geprüft am 18.12.2026: Uploads in den letzten 12
-# Monaten, fast nur West Coast Swing, keine Rabattcodes, Mitgliedschaften, Patreon,
-# Kurs- oder Privatstundenwerbung in Kanalbeschreibung und den letzten 15 Videos.
-# Einzelne Videos mit Werbung im Titel filtert der Lauf ohnehin heraus.
+# Monaten, fast nur West Coast Swing, kein Werbeschwerpunkt (Rabattcodes, Mitgliedschaften,
+# Patreon, Kurs- oder Privatstundenwerbung) in Kanalbeschreibung und den letzten 15 Videos.
+# Ein Hinweis auf eigene Angebote nebenbei ist in Ordnung.
+# Einzelne Videos mit Werbung im Titel filtert der Lauf heraus.
 
 # Festivals in Deutschland
 [[source]]

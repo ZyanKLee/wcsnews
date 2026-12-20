@@ -1,8 +1,9 @@
-# Sammlung nicht-kommerzieller Community-Seiten rund um West Coast Swing in Deutschland, Österreich und der deutschsprachigen Schweiz.
+# Sammlung von Community-Seiten rund um West Coast Swing in Deutschland, Österreich und der deutschsprachigen Schweiz.
 #
-# Aufnahmeregel: Die Seite gehört einer Gruppe, einem Verein oder einer Einzelperson und
-# verkauft nichts (keine Tanzschule, kein Kursanbietende). Festivals ohne Gewinnabsicht
-# gehen als kind = "event".
+# Aufnahmeregel: Die Seite zeigt keine Werbebanner und bietet vor allem Inhalte: Termine,
+# Neuigkeiten, Wissen. Wer nebenbei auf eigene Angebote hinweist (auch eine Tanzschule mit
+# eigenen Kursen), ist willkommen. Eine Seite, die vor allem Kurse, Rabattcodes oder
+# Mitgliedschaften verkauft, kommt nicht hinein. Festivals gehen als kind = "event".
 #
 # kind:   community = Gruppe oder Stammtisch, Termine und Neuigkeiten für die Region
 #         dancer    = Tanzende mit eigener Seite oder eigenem Profil
