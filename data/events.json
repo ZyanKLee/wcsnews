@@ -338,6 +338,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Social (Test)",
+   "day": "2026-12-31",
+   "time": "20:20",
+   "location": "Test",
+   "url": "https://www.wcs-hannover.de/events/2026-12-31-wcs-social-test-hannover-1rce7u/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
+   "end_day": ""
+  },
+  {
    "title": "Silvesterparty „White & Gold Night“ mit West Coast Swing",
    "day": "2026-12-31",
    "time": "20:30",
