@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.feeds import RetryClient, episode_links, parse_articles, parse_feed, plain_text, slugify
+from wcsnews.feeds import RetryClient, TemporaryFailure, episode_links, parse_articles, parse_feed, plain_text, run_queue, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
@@ -488,4 +488,59 @@ def test_retry_after_connection_error_and_no_retry_for_404():
     client = _retry_client([httpx.ConnectError("a"), httpx.ConnectError("b"), httpx.ConnectError("c")], waits)
     with pytest.raises(httpx.ConnectError):
         client.get("https://example.org/")
+    assert waits == [5, 15]
+
+
+def test_defer_client_raises_instead_of_waiting():
+    def handler(request):
+        return httpx.Response(429, headers={"Retry-After": "7"})
+
+    client = RetryClient(transport=httpx.MockTransport(handler), defer=True)
+    client.sleep = lambda s: pytest.fail("darf nicht warten")
+    with pytest.raises(TemporaryFailure) as caught:
+        client.get("https://example.org/")
+    assert caught.value.retry_after == 7
+
+
+def _fake_time():
+    now = [0.0]
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        now[0] += seconds
+
+    return (lambda: now[0]), sleep, waits
+
+
+def test_queue_puts_failed_item_at_the_end_and_works_on_others_first():
+    clock, sleep, waits = _fake_time()
+    order, failed_once = [], []
+
+    def work(item):
+        order.append(item)
+        if item == "a" and not failed_once:
+            failed_once.append(1)
+            raise TemporaryFailure("HTTP 429")
+        return item.upper()
+
+    outcomes = run_queue(["a", "b", "c"], work, sleep=sleep, clock=clock)
+    assert order == ["a", "b", "c", "a"]  # a kommt erst nach b und c noch einmal dran
+    assert outcomes == [("A", None), ("B", None), ("C", None)]
+    assert waits == [5]  # nur gewartet, weil sonst nichts mehr anstand
+
+
+def test_queue_gives_up_after_three_tries_and_keeps_other_errors():
+    clock, sleep, waits = _fake_time()
+
+    def work(item):
+        if item == "weg":
+            raise TemporaryFailure("HTTP 503")
+        if item == "kaputt":
+            raise ValueError("kaputt")
+        return item
+
+    outcomes = run_queue(["weg", "kaputt", "gut"], work, sleep=sleep, clock=clock)
+    assert outcomes[2] == ("gut", None)
+    assert isinstance(outcomes[0][1], TemporaryFailure) and isinstance(outcomes[1][1], ValueError)
     assert waits == [5, 15]
