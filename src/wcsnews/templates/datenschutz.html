@@ -3,7 +3,7 @@
 {% block content %}
 <h1 class="page-title">Datenschutzerklärung</h1>
 <p>Diese Erklärung beschreibt, welche personenbezogenen Daten anfallen, wenn du diese Website besuchst, und was mit ihnen passiert.</p>
-<p><strong>Kurz gesagt:</strong> Die Seite setzt keine Cookies. Sie hat kein Formular, keinen Newsletter und kein Benutzerkonto. Bilder, Schriften und Skripte kommen von demselben Server wie die Seite. Nur beim Aufruf der Seite erfährt GitHub von deinem Besuch (Abschnitt 2), und {% if plausible %}meine eigene Besucherzählung zählt mit (Abschnitt 3). {% endif %}An OpenStreetMap gehen Daten erst, wenn du die Karte öffnest.</p>
+<p><strong>Kurz gesagt:</strong> Die Seite setzt keine Cookies. Sie hat kein Formular, keinen Newsletter und kein Benutzerkonto. Bilder, Schriften und Skripte kommen von demselben Server wie die Seite. Nur beim Aufruf der Seite erfährt GitHub von deinem Besuch (Abschnitt 2), und {% if plausible %}meine eigene Besuchszählung zählt mit (Abschnitt 3). {% endif %}An OpenStreetMap gehen Daten erst, wenn du die Karte öffnest.</p>
 
 <h2>1. Verantwortlicher</h2>
 <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
@@ -14,10 +14,10 @@
 <p>Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren und schnellen Auslieferung der Seite (Art. 6 Abs. 1 lit. f DSGVO). GitHub kann Daten in den USA verarbeiten. Die Übermittlung stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von GitHub<span class="sr-only"> (öffnet in neuem Tab)</span></a>.</p>
 
 {% if plausible %}
-<h2>3. Besucherzählung mit Plausible</h2>
+<h2>3. Besuchszählung mit Plausible</h2>
 <p>Um zu sehen, welche Seiten gelesen werden, nutze ich Plausible Analytics. Plausible läuft auf meinem eigenen Server unter c.wcsstuttgart.dance bei der netcup GmbH in Karlsruhe, mit der ich einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO habe. Die Daten gehen an keinen externen Analysedienst.</p>
 <p>Bei jedem Seitenaufruf übermittelt dein Browser an Plausible die Adresse der Seite und die Seite, von der du kommst. Wie bei jeder Anfrage im Netz kommen deine IP-Adresse und der User-Agent mit. Daraus leitet Plausible Browser, Betriebssystem, Gerätetyp und das Land ab. Außerdem zählt Plausible Klicks auf Links zu anderen Websites, ohne Inhalte zu erfassen.</p>
-<p>IP-Adresse und User-Agent speichert Plausible nicht. Um Besucher zu zählen, bildet es daraus zusammen mit einem täglich wechselnden Zufallswert eine Kennung. Diesen Wert löscht es nach 24 Stunden. Danach lässt sich kein Aufruf mehr einer Person zuordnen. Cookies setzt Plausible nicht, und auf deinem Gerät speichert es nichts.</p>
+<p>IP-Adresse und User-Agent speichert Plausible nicht. Um Besuche zu zählen, bildet es daraus zusammen mit einem täglich wechselnden Zufallswert eine Kennung. Diesen Wert löscht es nach 24 Stunden. Danach lässt sich kein Aufruf mehr einer Person zuordnen. Cookies setzt Plausible nicht, und auf deinem Gerät speichert es nichts.</p>
 <p>Rechtsgrundlage ist mein berechtigtes Interesse, die Nutzung der Website zu verstehen und sie zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Die Statistik enthält keine personenbezogenen Daten. Ich bewahre sie unbefristet auf.</p>
 {% endif %}
 
@@ -26,7 +26,7 @@
 <p>Rechtsgrundlage ist deine Einwilligung, die du mit dem Klick auf „Karte zeigen“ erteilst (Art. 6 Abs. 1 lit. a DSGVO). Sie gilt nur für diesen Seitenaufruf. Mehr steht in der <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung der OpenStreetMap Foundation<span class="sr-only"> (öffnet in neuem Tab)</span></a>.</p>
 
 <h2>{% if plausible %}5{% else %}4{% endif %}. Links zu anderen Websites</h2>
-<p>Die Seite verlinkt auf Videos bei YouTube, auf Blogs, Vereine und Veranstalter. Das sind einfache Links. Erst wenn du einen anklickst, erfährt der jeweilige Anbieter von deinem Besuch, und ab dann gilt dessen Datenschutzerklärung. Videos bettet die Seite nicht ein, und Vorschaubilder von fremden Servern lädt sie nicht.</p>
+<p>Die Seite verlinkt auf Videos bei YouTube, auf Blogs, Vereine und Veranstaltende. Das sind einfache Links. Erst wenn du einen anklickst, erfahren die Betreibenden der Zielseite von deinem Besuch, und ab dann gilt dessen Datenschutzerklärung. Videos bettet die Seite nicht ein, und Vorschaubilder von fremden Servern lädt sie nicht.</p>
 
 <h2>{% if plausible %}6{% else %}5{% endif %}. Kontakt per E-Mail</h2>
 <p>Wenn du mir schreibst, verarbeite ich deine E-Mail-Adresse, deinen Namen, falls er in der E-Mail steht, und deine Nachricht, um dir zu antworten. Rechtsgrundlage ist mein berechtigtes Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ich bewahre die E-Mail so lange auf, wie es für deine Anfrage nötig ist.</p>

@@ -1,10 +1,11 @@
 # Sammlung nicht-kommerzieller Community-Seiten rund um West Coast Swing in Deutschland, Österreich und der deutschsprachigen Schweiz.
 #
 # Aufnahmeregel: Die Seite gehört einer Gruppe, einem Verein oder einer Einzelperson und
-# verkauft nichts (keine Tanzschule, kein Kursanbieter). Festivals ohne Gewinnabsicht
+# verkauft nichts (keine Tanzschule, kein Kursanbietende). Festivals ohne Gewinnabsicht
 # gehen als kind = "event".
 #
 # kind:   community = Gruppe oder Stammtisch, Termine und Neuigkeiten für die Region
+#         dancer    = Tanzende mit eigener Seite oder eigenem Profil
 #         event     = Festival oder Wettbewerb
 #         info      = Kalender oder Verzeichnis für mehrere Orte
 # region: Ort oder Region, danach wird auf der Seite gruppiert
@@ -40,7 +41,7 @@ description = "Die Leipziger West-Coast-Swing-Szene."
 name = "WCS Hannover"
 url = "https://www.wcs-hannover.de/"
 region = "Hannover"
-kind = "info"
+kind = "community"
 description = "Live-Kalender für Partys, Kurse und Workshops in Hannover, Braunschweig, Hildesheim und Umgebung, dazu eine Übersicht der Szene."
 
 [[site]]
@@ -103,8 +104,8 @@ description = "Kleine Gruppe mit Veranstaltungen, Workshops und Partys in Rosenh
 name = "Mejrem Halidovic (Instagram)"
 url = "https://www.instagram.com/mejremhalidovic/"
 region = "Überregional"
-kind = "community"
-description = "West-Coast-Swing-Tänzer und Preisrichter. Videos und Neuigkeiten gibt es auf Instagram."
+kind = "dancer"
+description = "Tanzt West Coast Swing und ist als Judge im Einsatz. Videos und Neuigkeiten gibt es auf Instagram."
 check = false
 
 [[site]]
