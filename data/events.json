@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "events": [
   {
    "title": "Cozy Swing",
@@ -14,76 +14,6 @@
    "lat": 48.369,
    "lon": 10.898,
    "end_day": "2026-12-20"
-  },
-  {
-   "title": "Hamburg Christmas Swing 2026 (19.–22.12.2026)",
-   "day": "2026-12-19",
-   "time": "11:00",
-   "location": "Tanzschule Heiko Stender, Tibarg 40, Hamburg",
-   "url": "https://www.wcs-hannover.de/events/2026-12-19-hamburg-christmas-swing-2026-19-22-12-2026-yaf19y/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "festival",
-   "city": "Hamburg",
-   "lat": 53.5502,
-   "lon": 10.0013,
-   "end_day": ""
-  },
-  {
-   "title": "Open Level Workshop mit Jason und Wiltrud",
-   "day": "2026-12-19",
-   "time": "18:00",
-   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
-   "url": "https://wcsstuttgart.dance/calendar/#event=announce-749-2026-12-19",
-   "source": "West Coast Swing Stuttgart",
-   "region": "Stuttgart",
-   "type": "workshop",
-   "city": "Waiblingen",
-   "lat": 48.8326,
-   "lon": 9.3164,
-   "end_day": ""
-  },
-  {
-   "title": "WCS Party",
-   "day": "2026-12-19",
-   "time": "20:15",
-   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
-   "url": "https://wcsstuttgart.dance/calendar/#event=announce-750-2026-12-19",
-   "source": "West Coast Swing Stuttgart",
-   "region": "Stuttgart",
-   "type": "party",
-   "city": "Waiblingen",
-   "lat": 48.8326,
-   "lon": 9.3164,
-   "end_day": ""
-  },
-  {
-   "title": "West Coast Swing Schnupperworkshop",
-   "day": "2026-12-19",
-   "time": "20:15",
-   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
-   "url": "https://wcsstuttgart.dance/calendar/#event=announce-751-2026-12-19",
-   "source": "West Coast Swing Stuttgart",
-   "region": "Stuttgart",
-   "type": "workshop",
-   "city": "Waiblingen",
-   "lat": 48.8326,
-   "lon": 9.3164,
-   "end_day": ""
-  },
-  {
-   "title": "WCS 3 Raum Party",
-   "day": "2026-12-19",
-   "time": "20:30",
-   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
-   "url": "https://wcsstuttgart.dance/calendar/#event=announce-782-2026-12-19",
-   "source": "West Coast Swing Stuttgart",
-   "region": "Stuttgart",
-   "type": "party",
-   "city": "Stuttgart",
-   "lat": 48.7784,
-   "lon": 9.18,
-   "end_day": ""
   },
   {
    "title": "Tanztee",
@@ -4059,6 +3989,20 @@
    "city": "Hildesheim",
    "lat": 52.1527,
    "lon": 9.9518,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-04-19",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Braunschweig",
+   "lat": 52.2647,
+   "lon": 10.5236,
    "end_day": ""
   }
  ]
