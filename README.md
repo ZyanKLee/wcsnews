@@ -19,8 +19,8 @@ Block in `sources.toml` mit dessen Adresse.
 
 **Keine Werbung:** Quellen, die mit Rabattcodes, Partnerlinks, bezahlten Mitgliedschaften
 oder Online-Kursen werben, nimmt das Projekt nicht auf. Zusätzlich fällt jeder einzelne
-Beitrag weg, dessen Titel oder Beschreibung so etwas enthält (`ADVERTISING` in
-`src/wcsnews/feeds.py`).
+Beitrag weg, dessen Titel so etwas enthält (`ADVERTISING` in `src/wcsnews/feeds.py`). Die
+Beschreibung prüft der Lauf nicht: Wer eine Quelle aufnimmt, hat sie vorher geprüft.
 
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
 Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze

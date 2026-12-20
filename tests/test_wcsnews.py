@@ -356,8 +356,8 @@ def test_advertising_is_filtered():
         assert not ADVERTISING.search(text), text
 
 
-def test_youtube_entry_with_advertising_is_dropped():
-    ad = ATOM.replace(b"<media:description>lang", b"<media:description>Use code SWING10")
+def test_youtube_entry_with_advertising_in_title_is_dropped():
+    ad = ATOM.replace(b"<title>Lektion</title>", b"<title>Lektion mit Rabatt</title>")
     assert parse_feed(ad, {"name": "Y", "youtube": "UCx"}) == []
 
 
@@ -428,13 +428,11 @@ def test_podcast_episode_links_from_archive_page():
     assert slugify("Stärke, Köln & Co.!") == "staerke-koeln-co"
 
 
-def test_ignore_ad_words_keeps_topic_but_not_discount_codes():
-    def rss(text):
-        return f"""<?xml version="1.0"?><rss><channel><item><title>Folge</title><link>https://example.org/f</link>
+def test_ad_filter_checks_title_only():
+    def rss(title, text):
+        return f"""<?xml version="1.0"?><rss><channel><item><title>{title}</title><link>https://example.org/f</link>
         <pubDate>Tue, 10 Nov 2026 18:06:34 +0000</pubDate><description>{text}</description></item></channel></rss>""".encode()
 
-    plain = {"name": "P", "kind": "podcast"}
-    tolerant = {**plain, "ignore_ad_words": ["werbung"]}
-    topic = rss("Bilder sind bearbeitet oder Werbung")
-    assert parse_feed(topic, plain) == [] and len(parse_feed(topic, tolerant)) == 1
-    assert parse_feed(rss("Werbung und 10 Euro Rabatt"), tolerant) == []
+    source = {"name": "P", "kind": "podcast"}
+    assert len(parse_feed(rss("Folge", "Tickets mit 10 Euro Rabatt, Werbung"), source)) == 1
+    assert parse_feed(rss("Jetzt 20% Rabatt auf Tickets", "Hallo"), source) == []
