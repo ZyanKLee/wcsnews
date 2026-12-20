@@ -33,7 +33,7 @@ von der Seite.
 ## Community-Sammlung
 
 `data/community.toml` listet die Seiten. Der Lauf prüft bei jedem Durchgang, ob sie antworten, und
-vermerkt auf der Seite, seit wann eine nicht mehr erreichbar ist.
+schreibt das Ergebnis in `data/community-status.json` und meldet Seiten, die nicht antworten, als Warnung im Lauf. Auf der Website erscheint davon nichts.
 
 ## Termine
 

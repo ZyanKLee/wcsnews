@@ -2,6 +2,8 @@
 
 import html
 import re
+import time
+from collections import deque
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
@@ -35,9 +37,92 @@ class SourceUnavailable(Exception):
     """Eine Quelle antwortet nicht oder liefert kein lesbares Feed."""
 
 
-def make_client() -> httpx.Client:
-    return httpx.Client(
-        timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT}
+RETRY_STATUS = {429, 502, 503, 504}
+RETRY_DELAYS = (5, 15)  # Sekunden Wartezeit vor dem zweiten und dritten Versuch
+MAX_RETRY_AFTER = 30
+
+
+class TemporaryFailure(httpx.HTTPError):
+    """Die Seite antwortet gerade nicht (429, 502 bis 504, keine Verbindung). Ein späterer Versuch kann klappen."""
+
+    def __init__(self, message: str, retry_after: float | None = None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def _retry_after(response: httpx.Response) -> int | None:
+    value = response.headers.get("Retry-After", "")
+    return min(int(value), MAX_RETRY_AFTER) if value.isdigit() else None
+
+
+class RetryClient(httpx.Client):
+    """Wiederholt eine Anfrage, wenn die Seite mit 429 (zu viele Anfragen) oder einem vorübergehenden
+    Serverfehler antwortet oder nicht erreichbar ist.
+
+    Standard: kurz warten und es noch einmal versuchen, bis zu dreimal. Nennt die Seite im Kopf
+    Retry-After eine Wartezeit, gilt sie (höchstens 30 Sekunden).
+    Mit defer=True wartet der Client nicht. Er wirft TemporaryFailure, und run_queue stellt die
+    Anfrage ans Ende der Warteschlange, während die anderen Quellen drankommen."""
+
+    sleep = staticmethod(time.sleep)
+
+    def __init__(self, *args, defer: bool = False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.defer = defer
+
+    def send(self, request, **kwargs):
+        for delay in (*RETRY_DELAYS, None):
+            try:
+                response = super().send(request, **kwargs)
+            except httpx.TransportError as error:
+                if self.defer:
+                    raise TemporaryFailure(str(error) or type(error).__name__) from error
+                if delay is None:
+                    raise
+            else:
+                if response.status_code not in RETRY_STATUS:
+                    return response
+                if self.defer:
+                    response.close()
+                    raise TemporaryFailure(f"HTTP {response.status_code}", _retry_after(response))
+                if delay is None:
+                    return response
+                delay = _retry_after(response) or delay
+                response.close()
+            self.sleep(delay)
+
+
+def run_queue(items, work, delays=RETRY_DELAYS, sleep=time.sleep, clock=time.monotonic):
+    """Führt work(item) für alle Einträge aus. Wirft work eine TemporaryFailure, kommt der Eintrag
+    mit Wartezeit ans Ende der Warteschlange, die anderen sind inzwischen dran. Gewartet wird nur,
+    wenn nichts anderes mehr ansteht. Ergebnis je Eintrag, in der Reihenfolge von items:
+    (Ergebnis, None) oder (None, Fehler)."""
+    outcomes = [None] * len(items)
+    queue = deque((index, 0, 0.0) for index in range(len(items)))
+    while queue:
+        now = clock()
+        ready = next((entry for entry in queue if entry[2] <= now), None)
+        if ready is None:
+            sleep(min(entry[2] for entry in queue) - now)
+            continue
+        queue.remove(ready)
+        index, tries, _ = ready
+        try:
+            outcomes[index] = (work(items[index]), None)
+        except TemporaryFailure as failure:
+            if tries < len(delays):
+                wait = failure.retry_after if failure.retry_after is not None else delays[tries]
+                queue.append((index, tries + 1, clock() + wait))
+            else:
+                outcomes[index] = (None, failure)
+        except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
+            outcomes[index] = (None, error)
+    return outcomes
+
+
+def make_client(defer: bool = False) -> httpx.Client:
+    return RetryClient(
+        timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT}, defer=defer
     )
 
 
@@ -193,6 +278,8 @@ def fetch_source(client: httpx.Client, source: dict) -> list[Item]:
     try:
         response = client.get(feed_url(source))
         response.raise_for_status()
+    except TemporaryFailure:
+        raise
     except httpx.HTTPError as error:
         raise SourceUnavailable(f"{source['name']}: {error}") from error
     if source.get("scrape") == "articles":
@@ -231,6 +318,8 @@ def is_youtube_short(client: httpx.Client, url: str) -> bool:
 def is_reachable(client: httpx.Client, url: str) -> bool:
     try:
         response = client.get(url)
+    except TemporaryFailure:
+        raise
     except httpx.HTTPError:
         return False
     return response.status_code < 400

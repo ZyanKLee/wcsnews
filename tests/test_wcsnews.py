@@ -1,9 +1,11 @@
+import httpx
+import pytest
 from pathlib import Path
 
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.feeds import episode_links, parse_articles, parse_feed, plain_text, slugify
+from wcsnews.feeds import RetryClient, TemporaryFailure, episode_links, parse_articles, parse_feed, plain_text, run_queue, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
@@ -89,11 +91,11 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
     sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
     video = item("https://e/v", kind="video")
     short = item("https://e/s", kind="short")
-    build_site([older, evil, video, short], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
+    build_site([older, evil, video, short], sites, [], tmp_path / "out")
     page = (tmp_path / "out" / "blogs" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
     assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
-    assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
+    assert "antwortet" not in (tmp_path / "out" / "community" / "index.html").read_text()
     videos = (tmp_path / "out" / "index.html").read_text()
     assert "https://e/v" in videos and "https://e/s" in videos and "https://e/0" not in videos
     assert "https://e/v" not in page
@@ -153,7 +155,7 @@ def test_events_page_lists_events(tmp_path):
     from wcsnews.ical import Event
 
     event = Event("Party", "2026-12-19", "20:15", "Ort", "https://e/1", "S", "Stuttgart")
-    build_site([], [], {}, [event], tmp_path / "out")
+    build_site([], [], [event], tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
     assert "Samstag, 19. Dezember 2026" in page and "20:15" in page
 
@@ -237,7 +239,7 @@ def test_events_page_has_filters_and_places(tmp_path):
         Event("Stammtisch", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
               type="stammtisch", city="Esslingen"),
     ]  # fmt: skip
-    build_site([], [], {}, events, tmp_path / "out")
+    build_site([], [], events, tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
     assert 'data-type="party"' in page and 'data-city="Esslingen"' in page
     assert '<option value="Stuttgart">Stuttgart (1)</option>' in page
@@ -370,8 +372,8 @@ def test_legal_pages_and_plausible(tmp_path):
     thumb = Item(url="https://e/v", title="V", source="S", kind="video",
                  published="2026-12-17T10:00:00+00:00", thumbnail="https://i.ytimg.com/x.jpg")  # fmt: skip
     script = "https://c.example/js/pa-abc.js"
-    build_site([thumb], [], {}, [], tmp_path / "a", plausible=script)
-    build_site([thumb], [], {}, [], tmp_path / "b")
+    build_site([thumb], [], [], tmp_path / "a", plausible=script)
+    build_site([thumb], [], [], tmp_path / "b")
     page = (tmp_path / "a" / "index.html").read_text()
     assert f'<script async src="{script}"></script>' in page and "plausible.init()" in page
     assert 'href="impressum/"' in page and 'href="datenschutz/"' in page
@@ -446,3 +448,99 @@ def test_parse_articles_from_page_without_feed():
     [item] = parse_articles(page, source)
     assert item.url == "https://example.org/blog#mein-erster-wcs-workshop-ein-erfahrungsbericht"
     assert item.published.startswith("2026-05-01") and item.summary == "Was passiert eigentlich?"
+
+
+def _retry_client(answers, waits):
+    calls = iter(answers)
+
+    def handler(request):
+        answer = next(calls)
+        if isinstance(answer, Exception):
+            raise answer
+        return httpx.Response(answer[0], headers=answer[1] if len(answer) > 1 else {}, text="x")
+
+    client = RetryClient(transport=httpx.MockTransport(handler))
+    client.sleep = waits.append
+    return client
+
+
+def test_retry_after_429_waits_and_tries_again():
+    waits = []
+    client = _retry_client([(429,), (200,)], waits)
+    assert client.get("https://example.org/").status_code == 200
+    assert waits == [5]
+
+
+def test_retry_respects_retry_after_and_gives_up_after_three_tries():
+    waits = []
+    client = _retry_client([(429, {"Retry-After": "7"}), (429, {"Retry-After": "999"}), (429,)], waits)
+    assert client.get("https://example.org/").status_code == 429
+    assert waits == [7, 30]  # Retry-After gilt, höchstens 30 Sekunden
+
+
+def test_retry_after_connection_error_and_no_retry_for_404():
+    waits = []
+    client = _retry_client([httpx.ConnectError("weg"), (200,)], waits)
+    assert client.get("https://example.org/").status_code == 200 and waits == [5]
+    waits = []
+    assert _retry_client([(404,)], waits).get("https://example.org/").status_code == 404 and waits == []
+    waits = []
+    client = _retry_client([httpx.ConnectError("a"), httpx.ConnectError("b"), httpx.ConnectError("c")], waits)
+    with pytest.raises(httpx.ConnectError):
+        client.get("https://example.org/")
+    assert waits == [5, 15]
+
+
+def test_defer_client_raises_instead_of_waiting():
+    def handler(request):
+        return httpx.Response(429, headers={"Retry-After": "7"})
+
+    client = RetryClient(transport=httpx.MockTransport(handler), defer=True)
+    client.sleep = lambda s: pytest.fail("darf nicht warten")
+    with pytest.raises(TemporaryFailure) as caught:
+        client.get("https://example.org/")
+    assert caught.value.retry_after == 7
+
+
+def _fake_time():
+    now = [0.0]
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        now[0] += seconds
+
+    return (lambda: now[0]), sleep, waits
+
+
+def test_queue_puts_failed_item_at_the_end_and_works_on_others_first():
+    clock, sleep, waits = _fake_time()
+    order, failed_once = [], []
+
+    def work(item):
+        order.append(item)
+        if item == "a" and not failed_once:
+            failed_once.append(1)
+            raise TemporaryFailure("HTTP 429")
+        return item.upper()
+
+    outcomes = run_queue(["a", "b", "c"], work, sleep=sleep, clock=clock)
+    assert order == ["a", "b", "c", "a"]  # a kommt erst nach b und c noch einmal dran
+    assert outcomes == [("A", None), ("B", None), ("C", None)]
+    assert waits == [5]  # nur gewartet, weil sonst nichts mehr anstand
+
+
+def test_queue_gives_up_after_three_tries_and_keeps_other_errors():
+    clock, sleep, waits = _fake_time()
+
+    def work(item):
+        if item == "weg":
+            raise TemporaryFailure("HTTP 503")
+        if item == "kaputt":
+            raise ValueError("kaputt")
+        return item
+
+    outcomes = run_queue(["weg", "kaputt", "gut"], work, sleep=sleep, clock=clock)
+    assert outcomes[2] == ("gut", None)
+    assert isinstance(outcomes[0][1], TemporaryFailure) and isinstance(outcomes[1][1], ValueError)
+    assert waits == [5, 15]

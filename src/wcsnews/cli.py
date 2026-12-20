@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import community
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
-from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client
+from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
 from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
 from .ical import load_events, save_events, upcoming
@@ -37,17 +37,19 @@ def collect(args) -> int:
     known = store.load()
     today = datetime.now(UTC).date()
     candidates, failures = [], []
-    with make_client() as client:
-        for source in load_sources():
-            try:
-                candidates += fetch_source(client, source)
-            except SourceUnavailable as error:
-                failures.append(str(error))
+    sources = load_sources()
+    with make_client(defer=True) as client, make_client() as patient:
+        # Antwortet eine Quelle nicht, kommt sie ans Ende der Warteschlange; die anderen sind inzwischen dran.
+        for source, (items, error) in zip(sources, run_queue(sources, lambda s: fetch_source(client, s))):
+            if error is None:
+                candidates += items
+            else:
+                failures.append(str(error) if isinstance(error, SourceUnavailable) else f"{source['name']}: {error}")
         candidates += load_manual(DATA / "manual.toml")
         fresh = new_items(candidates, known, today)
         # Kurzvideos nur bei neuen Beiträgen prüfen: Das kostet eine Anfrage je Video.
         fresh = [
-            replace(i, kind="short") if i.kind == "video" and is_youtube_short(client, i.url) else i
+            replace(i, kind="short") if i.kind == "video" and is_youtube_short(patient, i.url) else i
             for i in fresh
         ]
     for failure in failures:
@@ -60,8 +62,10 @@ def collect(args) -> int:
 def check_community(args) -> int:
     sites = community.load_sites(DATA / "community.toml")
     path = DATA / "community-status.json"
-    with make_client() as client:
-        reachable = {s["url"]: is_reachable(client, s["url"]) for s in sites if s.get("check", True)}
+    checked = [s for s in sites if s.get("check", True)]
+    with make_client(defer=True) as client:
+        outcomes = run_queue(checked, lambda s: is_reachable(client, s["url"]))
+    reachable = {s["url"]: error is None and ok for s, (ok, error) in zip(checked, outcomes)}
     status = community.update_status(community.load_status(path), reachable, datetime.now(UTC).date())
     community.save_status(path, status)
     for url, ok in reachable.items():
@@ -88,15 +92,18 @@ def collect_events(args) -> int:
     kept = load_events(path)
     types = load_event_types(DATA / "event-types.toml")
     found: dict[str, list] = {}
-    with make_client() as client:
-        geocoder = Geocoder(DATA / "geocache.json", client)
-        for calendar in calendars:
+
+    def read(calendar):
+        response = client.get(calendar["url"])
+        response.raise_for_status()
+        return parse(calendar, response.text, types, today)
+
+    with make_client(defer=True) as client, make_client() as patient:
+        geocoder = Geocoder(DATA / "geocache.json", patient)
+        outcomes = run_queue(calendars, read)
+        for calendar, (events, error) in zip(calendars, outcomes):
             name = calendar["name"]
-            try:
-                response = client.get(calendar["url"])
-                response.raise_for_status()
-                events = parse(calendar, response.text, types, today)
-            except Exception as error:  # eine kaputte Quelle darf die anderen nicht stoppen
+            if error is not None:
                 print(f"::warning::Kalender {name}: {error}")
                 events = [e for e in kept if e.source == name]
             events = without_cities(events, calendar.get("exclude_cities", []))
@@ -120,7 +127,6 @@ def site(args) -> int:
     build_site(
         [i for i in ItemStore(DATA / "items.json").load() if i.source in shown],
         community.load_sites(DATA / "community.toml"),
-        community.load_status(DATA / "community-status.json"),
         load_events(DATA / "events.json"),
         Path(args.output),
         site_url=args.site_url or "",
