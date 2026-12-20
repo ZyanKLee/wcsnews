@@ -12,7 +12,6 @@
     <li>
       <a class="title" href="{{ site.url }}" target="_blank" rel="noopener noreferrer">{{ site.name }}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
       <span class="meta">{{ site.region }}</span>
-      {% if site.down_since %}<span class="warn">antwortet seit {{ site.down_since }} nicht</span>{% endif %}
       <p>{{ site.description }}</p>
     </li>
   {% endfor %}

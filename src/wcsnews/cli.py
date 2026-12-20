@@ -120,7 +120,6 @@ def site(args) -> int:
     build_site(
         [i for i in ItemStore(DATA / "items.json").load() if i.source in shown],
         community.load_sites(DATA / "community.toml"),
-        community.load_status(DATA / "community-status.json"),
         load_events(DATA / "events.json"),
         Path(args.output),
         site_url=args.site_url or "",

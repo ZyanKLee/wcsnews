@@ -91,11 +91,11 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
     sites = [{"name": "A", "url": "https://a/", "region": "R", "kind": "community", "description": "d"}]
     video = item("https://e/v", kind="video")
     short = item("https://e/s", kind="short")
-    build_site([older, evil, video, short], sites, {"https://a/": {"down_since": "2026-12-10"}}, [], tmp_path / "out")
+    build_site([older, evil, video, short], sites, [], tmp_path / "out")
     page = (tmp_path / "out" / "blogs" / "index.html").read_text()
     assert "<script>x" not in page and "&lt;script&gt;" in page
     assert page.index("Dezember 2026") < page.index("November 2026")  # neueste zuerst
-    assert "seit 2026-12-10" in (tmp_path / "out" / "community" / "index.html").read_text()
+    assert "antwortet" not in (tmp_path / "out" / "community" / "index.html").read_text()
     videos = (tmp_path / "out" / "index.html").read_text()
     assert "https://e/v" in videos and "https://e/s" in videos and "https://e/0" not in videos
     assert "https://e/v" not in page
@@ -155,7 +155,7 @@ def test_events_page_lists_events(tmp_path):
     from wcsnews.ical import Event
 
     event = Event("Party", "2026-12-19", "20:15", "Ort", "https://e/1", "S", "Stuttgart")
-    build_site([], [], {}, [event], tmp_path / "out")
+    build_site([], [], [event], tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
     assert "Samstag, 19. Dezember 2026" in page and "20:15" in page
 
@@ -239,7 +239,7 @@ def test_events_page_has_filters_and_places(tmp_path):
         Event("Stammtisch", "2026-12-20", "19:00", "Ort", "https://e/2", "S", "Stuttgart",
               type="stammtisch", city="Esslingen"),
     ]  # fmt: skip
-    build_site([], [], {}, events, tmp_path / "out")
+    build_site([], [], events, tmp_path / "out")
     page = (tmp_path / "out" / "termine" / "index.html").read_text()
     assert 'data-type="party"' in page and 'data-city="Esslingen"' in page
     assert '<option value="Stuttgart">Stuttgart (1)</option>' in page
@@ -372,8 +372,8 @@ def test_legal_pages_and_plausible(tmp_path):
     thumb = Item(url="https://e/v", title="V", source="S", kind="video",
                  published="2026-12-17T10:00:00+00:00", thumbnail="https://i.ytimg.com/x.jpg")  # fmt: skip
     script = "https://c.example/js/pa-abc.js"
-    build_site([thumb], [], {}, [], tmp_path / "a", plausible=script)
-    build_site([thumb], [], {}, [], tmp_path / "b")
+    build_site([thumb], [], [], tmp_path / "a", plausible=script)
+    build_site([thumb], [], [], tmp_path / "b")
     page = (tmp_path / "a" / "index.html").read_text()
     assert f'<script async src="{script}"></script>' in page and "plausible.init()" in page
     assert 'href="impressum/"' in page and 'href="datenschutz/"' in page

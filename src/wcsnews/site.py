@@ -58,7 +58,6 @@ def by_month(items: list[Item]) -> dict[str, list[Item]]:
 def build_site(
     items: list[Item],
     sites: list[dict],
-    status: dict,
     events: list,
     output: Path,
     site_url: str = "",
@@ -110,8 +109,7 @@ def build_site(
 
     groups = {}
     for site in sites:
-        info = status.get(site["url"], {})
-        groups.setdefault(site["kind"], []).append({**site, "down_since": info.get("down_since")})
+        groups.setdefault(site["kind"], []).append(site)
     write("impressum/index.html", "impressum.html", active="impressum")
     write("datenschutz/index.html", "datenschutz.html", active="privacy")
     write("community/index.html", "community.html", groups=groups, labels=KIND_LABELS, active="community")
