@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.feeds import parse_feed, plain_text
+from wcsnews.feeds import episode_links, parse_feed, plain_text, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
@@ -411,3 +411,18 @@ def test_podcast_episode_without_link_uses_show_page():
     [episode] = parse_feed(rss, source)
     assert episode.url == "https://example.org/show#abc-123" and episode.kind == "podcast"
     assert parse_feed(rss, {"name": "P", "kind": "podcast"}) == []  # ohne Vorlage keine Adresse
+
+
+def test_podcast_episode_links_from_archive_page():
+    page = '<a href="https://www.podcast.de/episode/709010515/4-episode-wsdc-event-vs-workshop-weekend">x</a>'
+    links = episode_links(page)
+    rss = b"""<?xml version="1.0"?><rss><channel><item><title>4. Episode - WSDC Event vs Workshop Weekend</title>
+    <guid>g1</guid><pubDate>Tue, 10 Nov 2026 18:06:34 +0000</pubDate><description>Hallo</description></item>
+    <item><title>Unbekannt</title><guid>g2</guid><pubDate>Tue, 10 Nov 2026 18:06:34 +0000</pubDate></item></channel></rss>"""
+    source = {"name": "P", "kind": "podcast", "episode_url": "https://example.org/show#{guid}"}
+    urls = [i.url for i in parse_feed(rss, source, links)]
+    assert urls == [
+        "https://www.podcast.de/episode/709010515/4-episode-wsdc-event-vs-workshop-weekend",
+        "https://example.org/show#g2",
+    ]
+    assert slugify("Stärke, Köln & Co.!") == "staerke-koeln-co"
