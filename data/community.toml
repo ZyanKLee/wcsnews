@@ -143,3 +143,26 @@ url = "https://wcs-ortenau.de/"
 region = "Ortenau"
 kind = "community"
 description = "West-Coast-Swing-Initiative in der Ortenau (seit 2023) mit Terminen, Workshops und einem Blog."
+
+[[site]]
+name = "Giulia Rusch"
+url = "https://www.giuls.de/"
+region = "Düsseldorf"
+kind = "dancer"
+description = "Tanzt, unterrichtet, judget und legt auf, national und international. Mit Werdegang, Turnierergebnissen und Kontakt."
+
+[[site]]
+name = "Philipp & Ekaterina Wolff (Instagram)"
+url = "https://www.instagram.com/thewolffsdance/"
+region = "Freiburg"
+kind = "dancer"
+description = "Gemeinsamer Account des Tanzpaars: Pro-Shows, Staff bei den German Open und Video-Critiques. Videos und Neuigkeiten gibt es auf Instagram."
+check = false
+
+[[site]]
+name = "Ekaterina Wolff (Instagram)"
+url = "https://www.instagram.com/ekaterina.wolff/"
+region = "Freiburg"
+kind = "dancer"
+description = "Tanzt West Coast Swing, ist Staff und DJ bei den German Open. Videos und Neuigkeiten gibt es auf Instagram."
+check = false
