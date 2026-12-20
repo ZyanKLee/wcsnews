@@ -374,7 +374,7 @@ def test_legal_pages_and_plausible(tmp_path):
     build_site([thumb], [], {}, [], tmp_path / "b")
     page = (tmp_path / "a" / "index.html").read_text()
     assert f'<script async src="{script}"></script>' in page and "plausible.init()" in page
-    assert "impressum/index.html" in page and "datenschutz/index.html" in page
+    assert 'href="impressum/"' in page and 'href="datenschutz/"' in page
     assert "i.ytimg.com" not in page  # keine Bilder von fremden Servern
     assert "Phillip Stockmann" in (tmp_path / "a" / "impressum" / "index.html").read_text()
     assert "Plausible Analytics" in (tmp_path / "a" / "datenschutz" / "index.html").read_text()
