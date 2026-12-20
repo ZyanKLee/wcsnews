@@ -18,13 +18,13 @@ FEED_ITEMS = 50
 SECTIONS = [
     {"key": "videos", "prefix": "", "title": "Videos", "kinds": ("video", "short"),
      "headline": "Was tanzt die Szene gerade?",
-     "intro": "Videos und Shorts aus der Community, neueste zuerst."},
+     "intro": "Videos und Shorts aus der Community."},
     {"key": "blogs", "prefix": "blogs/", "title": "Blogs & News", "kinds": ("news",),
      "headline": "Was schreibt die Szene?",
-     "intro": "Artikel, Blogs und Ankündigungen aus der Community, neueste zuerst."},
+     "intro": "Artikel, Blogs und Ankündigungen aus der Community."},
     {"key": "podcasts", "prefix": "podcasts/", "title": "Podcasts", "kinds": ("podcast",),
      "headline": "Was hört die Szene?",
-     "intro": "Deutschsprachige Podcasts rund um West Coast Swing, neueste Folge zuerst."},
+     "intro": "Deutschsprachige Podcasts rund um West Coast Swing."},
 ]  # fmt: skip
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember"]  # fmt: skip
