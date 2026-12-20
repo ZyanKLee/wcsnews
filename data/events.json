@@ -16,20 +16,6 @@
    "end_day": "2026-12-20"
   },
   {
-   "title": "Tanztee",
-   "day": "2026-12-20",
-   "time": "14:30",
-   "location": "Neunlindenstraße 30A, 79106 Freiburg im Breisgau, DE",
-   "url": "https://time-to-swing.de/parties/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "stammtisch",
-   "city": "Freiburg",
-   "lat": 47.9961,
-   "lon": 7.8494,
-   "end_day": ""
-  },
-  {
    "title": "Weihnachts-Social/Tea Dance",
    "day": "2026-12-20",
    "time": "15:00",
@@ -335,20 +321,6 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
-   "end_day": ""
-  },
-  {
-   "title": "WCS Social (Test)",
-   "day": "2026-12-31",
-   "time": "20:20",
-   "location": "Test",
-   "url": "https://www.wcs-hannover.de/events/2026-12-31-wcs-social-test-hannover-1rce7u/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
    "end_day": ""
   },
   {
@@ -1962,6 +1934,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-02-05",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-802-2027-02-05",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Social",
    "day": "2027-02-05",
    "time": "21:00",
@@ -2102,6 +2088,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-02-10",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-02-10",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-02-11",
    "time": "20:15",
@@ -2141,6 +2141,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-02-12",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-802-2027-02-12",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   },
   {
@@ -2326,6 +2340,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-02-17",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-02-17",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Basics- / Auffrischungsbootcamp | Dance With Us",
    "day": "2027-02-18",
    "time": "19:00",
@@ -2407,6 +2435,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-02-19",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-802-2027-02-19",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   },
   {
@@ -2564,6 +2606,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-02-24",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-02-24",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-02-25",
    "time": "20:15",
@@ -2634,6 +2690,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-02-26",
+   "time": "21:00",
+   "location": "TANZ ES, Blumenstraße 15, Esslingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-812-2027-02-26",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Esslingen",
+   "lat": 48.7428,
+   "lon": 9.3072,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Social",
    "day": "2027-02-26",
    "time": "21:00",
@@ -2676,6 +2746,20 @@
    "end_day": "2027-02-28"
   },
   {
+   "title": "Open Level Workshop mit Jason und Wiltrud",
+   "day": "2027-02-27",
+   "time": "18:00",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-814-2027-02-27",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Party",
    "day": "2027-02-27",
    "time": "19:00",
@@ -2701,6 +2785,34 @@
    "city": "Worms",
    "lat": 49.6303,
    "lon": 8.3621,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-02-27",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-816-2027-02-27",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Schnupperworkshop",
+   "day": "2027-02-27",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-815-2027-02-27",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
    "end_day": ""
   },
   {
@@ -2774,6 +2886,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-03-03",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-03-03",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-04",
    "time": "20:15",
@@ -2785,6 +2911,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekender Workshops und 3 Partys",
+   "day": "2027-03-05",
+   "time": "18:00",
+   "location": "TANZ ES, Blumenstraße 15, Esslingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-818-2027-03-05",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "festival",
+   "city": "Esslingen",
+   "lat": 48.7428,
+   "lon": 9.3072,
    "end_day": ""
   },
   {
@@ -2813,6 +2953,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-03-05",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-819-2027-03-05",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   },
   {
@@ -3026,6 +3180,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-03-10",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-03-10",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-11",
    "time": "20:15",
@@ -3051,6 +3219,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-03-12",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-819-2027-03-12",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   },
   {
@@ -3152,6 +3334,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-03-17",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-03-17",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-18",
    "time": "20:15",
@@ -3205,6 +3401,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-03-19",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-819-2027-03-19",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   },
   {
@@ -3278,6 +3488,20 @@
    "end_day": "2027-03-21"
   },
   {
+   "title": "Open Level Workshop mit Jason und Wiltrud",
+   "day": "2027-03-20",
+   "time": "18:00",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-820-2027-03-20",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
    "title": "Open Ballroom Special – West Coast Swing Party inkl. Taster (BTSC)",
    "day": "2027-03-20",
    "time": "19:00",
@@ -3303,6 +3527,34 @@
    "city": "Unterhaching",
    "lat": 48.0662,
    "lon": 11.6102,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-03-20",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-822-2027-03-20",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Schnupperworkshop",
+   "day": "2027-03-20",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-821-2027-03-20",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
    "end_day": ""
   },
   {
@@ -3404,6 +3656,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-03-24",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-03-24",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-25",
    "time": "20:15",
@@ -3457,6 +3723,48 @@
    "city": "Bremen",
    "lat": 53.0758,
    "lon": 8.8072,
+   "end_day": ""
+  },
+  {
+   "title": "Open Level Workshop mit Jason und Wiltrud",
+   "day": "2027-03-27",
+   "time": "18:00",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-820-2027-03-27",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-03-27",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-822-2027-03-27",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Schnupperworkshop",
+   "day": "2027-03-27",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-821-2027-03-27",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
    "end_day": ""
   },
   {
@@ -3530,6 +3838,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-03-31",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-03-31",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-04-01",
    "time": "20:15",
@@ -3541,6 +3863,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Workshop Weekend",
+   "day": "2027-04-02",
+   "time": "18:00",
+   "location": "Tanzsport + Rock'n'Roll Zentrum Tübingen, Lilli-Zapf-Str. 14-16, Tübingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-823-2027-04-02",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "festival",
+   "city": "Tübingen",
+   "lat": 48.5203,
+   "lon": 9.0536,
    "end_day": ""
   },
   {
@@ -3572,6 +3908,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-04-02",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-824-2027-04-02",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Social",
    "day": "2027-04-02",
    "time": "21:00",
@@ -3600,6 +3950,20 @@
    "end_day": ""
   },
   {
+   "title": "Open Level Workshop mit Jason und Wiltrud",
+   "day": "2027-04-03",
+   "time": "18:00",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-820-2027-04-03",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
    "title": "WCS Party",
    "day": "2027-04-03",
    "time": "20:00",
@@ -3611,6 +3975,34 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-04-03",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-822-2027-04-03",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Schnupperworkshop",
+   "day": "2027-04-03",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-821-2027-04-03",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
    "end_day": ""
   },
   {
@@ -3670,6 +4062,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-04-07",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-04-07",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Franconian Swing Project",
    "day": "2027-04-08",
    "time": "",
@@ -3712,6 +4118,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-04-09",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-824-2027-04-09",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Social",
    "day": "2027-04-09",
    "time": "21:00",
@@ -3723,6 +4143,34 @@
    "city": "Bremen",
    "lat": 53.0758,
    "lon": 8.8072,
+   "end_day": ""
+  },
+  {
+   "title": "Open Level Workshop mit Jason und Wiltrud",
+   "day": "2027-04-10",
+   "time": "18:00",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-820-2027-04-10",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-04-10",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-822-2027-04-10",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
    "end_day": ""
   },
   {
@@ -3810,6 +4258,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Practice Night",
+   "day": "2027-04-14",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-04-14",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-04-15",
    "time": "20:15",
@@ -3863,6 +4325,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS 3 Raum Party",
+   "day": "2027-04-16",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-824-2027-04-16",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   },
   {
@@ -3922,6 +4398,20 @@
    "end_day": ""
   },
   {
+   "title": "Open Level Workshop mit Jason und Wiltrud",
+   "day": "2027-04-17",
+   "time": "18:00",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-820-2027-04-17",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
    "title": "\"CIRCULO Swing\" Festival-Party",
    "day": "2027-04-17",
    "time": "19:00",
@@ -3975,6 +4465,34 @@
    "city": "Unterhaching",
    "lat": 48.0662,
    "lon": 11.6102,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-04-17",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-822-2027-04-17",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Schnupperworkshop",
+   "day": "2027-04-17",
+   "time": "20:15",
+   "location": "fun & dance, Max-Eyth-Str. 12, Waiblingen",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-825-2027-04-17",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "workshop",
+   "city": "Waiblingen",
+   "lat": 48.8326,
+   "lon": 9.3164,
    "end_day": ""
   },
   {
