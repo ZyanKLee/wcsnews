@@ -139,7 +139,10 @@ def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) ->
             continue
         if skipped & {c.lower() for c in categories}:
             continue
-        if ADVERTISING.search(f"{title} {body}"):
+        checked = f"{title} {body}"
+        for word in source.get("ignore_ad_words", []):
+            checked = re.sub(re.escape(word), " ", checked, flags=re.IGNORECASE)
+        if ADVERTISING.search(checked):
             continue
         summary = plain_text(body)
         if keywords and not any(k in f"{title} {summary}".lower() for k in keywords):

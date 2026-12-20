@@ -426,3 +426,15 @@ def test_podcast_episode_links_from_archive_page():
         "https://example.org/show#g2",
     ]
     assert slugify("Stärke, Köln & Co.!") == "staerke-koeln-co"
+
+
+def test_ignore_ad_words_keeps_topic_but_not_discount_codes():
+    def rss(text):
+        return f"""<?xml version="1.0"?><rss><channel><item><title>Folge</title><link>https://example.org/f</link>
+        <pubDate>Tue, 10 Nov 2026 18:06:34 +0000</pubDate><description>{text}</description></item></channel></rss>""".encode()
+
+    plain = {"name": "P", "kind": "podcast"}
+    tolerant = {**plain, "ignore_ad_words": ["werbung"]}
+    topic = rss("Bilder sind bearbeitet oder Werbung")
+    assert parse_feed(topic, plain) == [] and len(parse_feed(topic, tolerant)) == 1
+    assert parse_feed(rss("Werbung und 10 Euro Rabatt"), tolerant) == []
