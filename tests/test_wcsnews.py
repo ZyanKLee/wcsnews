@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.feeds import episode_links, parse_feed, plain_text, slugify
+from wcsnews.feeds import episode_links, parse_articles, parse_feed, plain_text, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
@@ -356,8 +356,8 @@ def test_advertising_is_filtered():
         assert not ADVERTISING.search(text), text
 
 
-def test_youtube_entry_with_advertising_is_dropped():
-    ad = ATOM.replace(b"<media:description>lang", b"<media:description>Use code SWING10")
+def test_youtube_entry_with_advertising_in_title_is_dropped():
+    ad = ATOM.replace(b"<title>Lektion</title>", b"<title>Lektion mit Rabatt</title>")
     assert parse_feed(ad, {"name": "Y", "youtube": "UCx"}) == []
 
 
@@ -428,13 +428,21 @@ def test_podcast_episode_links_from_archive_page():
     assert slugify("Stärke, Köln & Co.!") == "staerke-koeln-co"
 
 
-def test_ignore_ad_words_keeps_topic_but_not_discount_codes():
-    def rss(text):
-        return f"""<?xml version="1.0"?><rss><channel><item><title>Folge</title><link>https://example.org/f</link>
+def test_ad_filter_checks_title_only():
+    def rss(title, text):
+        return f"""<?xml version="1.0"?><rss><channel><item><title>{title}</title><link>https://example.org/f</link>
         <pubDate>Tue, 10 Nov 2026 18:06:34 +0000</pubDate><description>{text}</description></item></channel></rss>""".encode()
 
-    plain = {"name": "P", "kind": "podcast"}
-    tolerant = {**plain, "ignore_ad_words": ["werbung"]}
-    topic = rss("Bilder sind bearbeitet oder Werbung")
-    assert parse_feed(topic, plain) == [] and len(parse_feed(topic, tolerant)) == 1
-    assert parse_feed(rss("Werbung und 10 Euro Rabatt"), tolerant) == []
+    source = {"name": "P", "kind": "podcast"}
+    assert len(parse_feed(rss("Folge", "Tickets mit 10 Euro Rabatt, Werbung"), source)) == 1
+    assert parse_feed(rss("Jetzt 20% Rabatt auf Tickets", "Hallo"), source) == []
+
+
+def test_parse_articles_from_page_without_feed():
+    page = """<main><article><div><span>Mai 2026</span><span>·</span><span><svg><path d="M5 12h14"></path></svg> 6 Min</span></div>
+    <h2 class="x">Mein erster WCS-Workshop – ein Erfahrungsbericht</h2><p class="y">Was passiert eigentlich?</p></article>
+    <article><span>Märzz 2026</span><h2>Kaputt</h2></article></main>"""
+    source = {"name": "Blog", "url": "https://example.org/blog", "kind": "news", "lang": "de"}
+    [item] = parse_articles(page, source)
+    assert item.url == "https://example.org/blog#mein-erster-wcs-workshop-ein-erfahrungsbericht"
+    assert item.published.startswith("2026-05-01") and item.summary == "Was passiert eigentlich?"

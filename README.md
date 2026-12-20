@@ -1,7 +1,7 @@
 # wcsnews
 
 Ein fortlaufender Feed rund um West Coast Swing, eine Terminübersicht und eine Sammlung
-nicht-kommerzieller Community-Seiten in Deutschland. Ein täglicher Lauf in GitHub Actions
+Community-Seiten aus Deutschland, Österreich und der deutschsprachigen Schweiz. Ein täglicher Lauf in GitHub Actions
 hängt neue Beiträge an `data/items.json` an. Daraus entsteht eine statische Seite auf GitHub
 Pages mit Atom-Feed.
 
@@ -17,10 +17,13 @@ Pages mit Atom-Feed.
 es in `data/manual.toml` ein. Betreibt jemand einen RSS-Bridge für Instagram, genügt ein
 Block in `sources.toml` mit dessen Adresse.
 
-**Keine Werbung:** Quellen, die mit Rabattcodes, Partnerlinks, bezahlten Mitgliedschaften
-oder Online-Kursen werben, nimmt das Projekt nicht auf. Zusätzlich fällt jeder einzelne
-Beitrag weg, dessen Titel oder Beschreibung so etwas enthält (`ADVERTISING` in
-`src/wcsnews/feeds.py`).
+**Keine Werbebanner:** Seiten und Kanäle, die Werbebanner zeigen oder vor allem Rabattcodes,
+Partnerlinks, Mitgliedschaften und Kurse bewerben, nimmt das Projekt nicht auf. Wer nebenbei
+auf eigene Angebote hinweist, aber vor allem inhaltlich etwas bietet, ist willkommen. Das gilt
+auch für Tanzschulen: Es ist ein Geben und Nehmen zwischen Tanzschulen und Tanzenden. Die
+Prüfung findet bei der Aufnahme einer Quelle statt. Danach fällt nur noch ein Beitrag weg,
+dessen Titel selbst Werbung ist, etwa „20 % Rabatt“ (`ADVERTISING` in `src/wcsnews/feeds.py`).
+Die Beschreibung prüft der Lauf nicht.
 
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
 Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze

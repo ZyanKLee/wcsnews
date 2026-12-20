@@ -18,7 +18,7 @@ NS = {
 }
 USER_AGENT = "wcsnews/0.1 (+https://github.com/ZyanKLee/wcsnews)"
 SUMMARY_LENGTH = 280
-# Werbung im Beitrag: Rabattcodes, Partnerlinks, bezahlte Mitgliedschaften und Kurse.
+# Werbung im Titel eines Beitrags: Rabattcodes, Partnerlinks, bezahlte Mitgliedschaften und Kurse.
 # Solche Beiträge erscheinen nicht, egal aus welcher Quelle.
 ADVERTISING = re.compile(
     r"rabatt|gutschein|discount|promo ?code|use code|\bcode:? ?(?-i:[A-Z0-9]{5,})\b|coupon"
@@ -90,6 +90,36 @@ def episode_links(page: str) -> dict[str, str]:
     return links
 
 
+MONTHS = {m: i for i, m in enumerate(
+    ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"], 1)}
+
+
+def parse_articles(page: str, source: dict) -> list[Item]:
+    """Liest Beiträge direkt aus einer Blog-Seite ohne Feed: je <article> ein Beitrag mit
+    Monat und Jahr ("Mai 2026") im ersten <span>, Titel in <h2> und Anreißer im ersten <p>.
+    Die Seite hat keine Einzelseiten, darum bekommt jeder Beitrag einen Anker (#kuerzel) auf der Blog-Seite."""
+    items = []
+    for block in re.findall(r"<article\b.*?</article>", page, re.S):
+        span = re.search(r"<span[^>]*>\s*([A-Za-zäÄ]+)\s+(\d{4})\s*</span>", block)
+        title = re.search(r"<h2[^>]*>(.*?)</h2>", block, re.S)
+        teaser = re.search(r"<p(?:\s[^>]*)?>(.*?)</p>", block, re.S)
+        if not (span and title and span.group(1).lower() in MONTHS):
+            continue
+        name = plain_text(title.group(1))
+        items.append(
+            Item(
+                url=f"{source['url']}#{slugify(name)}",
+                title=name,
+                source=source["name"],
+                kind=source.get("kind", "news"),
+                published=datetime(int(span.group(2)), MONTHS[span.group(1).lower()], 1, tzinfo=UTC).isoformat(),
+                lang=source.get("lang", ""),
+                summary=plain_text(teaser.group(1)) if teaser else "",
+            )
+        )
+    return items
+
+
 def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) -> list[Item]:
     """Übersetzt ein Feed in Beiträge. Beiträge ohne Adresse, Titel oder Datum fallen weg.
     links: Folgenadressen nach Titel-Kürzel, für Podcasts, deren Feed keine Folgenlinks hat."""
@@ -139,10 +169,7 @@ def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) ->
             continue
         if skipped & {c.lower() for c in categories}:
             continue
-        checked = f"{title} {body}"
-        for word in source.get("ignore_ad_words", []):
-            checked = re.sub(re.escape(word), " ", checked, flags=re.IGNORECASE)
-        if ADVERTISING.search(checked):
+        if ADVERTISING.search(title):  # nur der Titel: aufgenommene Quellen gelten als geprüft
             continue
         summary = plain_text(body)
         if keywords and not any(k in f"{title} {summary}".lower() for k in keywords):
@@ -168,6 +195,8 @@ def fetch_source(client: httpx.Client, source: dict) -> list[Item]:
         response.raise_for_status()
     except httpx.HTTPError as error:
         raise SourceUnavailable(f"{source['name']}: {error}") from error
+    if source.get("scrape") == "articles":
+        return parse_articles(response.text, source)
     links = None
     if source.get("episode_page"):
         try:
