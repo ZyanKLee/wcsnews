@@ -143,3 +143,10 @@ url = "https://wcs-ortenau.de/"
 region = "Ortenau"
 kind = "community"
 description = "West-Coast-Swing-Initiative in der Ortenau (seit 2023) mit Terminen, Workshops und einem Blog."
+
+[[site]]
+name = "Giulia Rusch"
+url = "https://www.giuls.de/"
+region = "Düsseldorf"
+kind = "dancer"
+description = "Tanzt, unterrichtet, judget und legt auf, national und international. Mit Werdegang, Turnierergebnissen und Kontakt."
