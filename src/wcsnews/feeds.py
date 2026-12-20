@@ -2,6 +2,7 @@
 
 import html
 import re
+import time
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
@@ -35,8 +36,37 @@ class SourceUnavailable(Exception):
     """Eine Quelle antwortet nicht oder liefert kein lesbares Feed."""
 
 
+RETRY_STATUS = {429, 502, 503, 504}
+RETRY_DELAYS = (5, 15)  # Sekunden Wartezeit vor dem zweiten und dritten Versuch
+MAX_RETRY_AFTER = 30
+
+
+class RetryClient(httpx.Client):
+    """Wiederholt eine Anfrage nach kurzer Wartezeit, wenn die Seite mit 429 (zu viele Anfragen)
+    oder einem vorübergehenden Serverfehler antwortet oder nicht erreichbar ist. Nennt die Seite
+    im Kopf Retry-After eine Wartezeit, gilt sie (höchstens 30 Sekunden)."""
+
+    sleep = staticmethod(time.sleep)
+
+    def send(self, request, **kwargs):
+        for attempt, delay in enumerate((*RETRY_DELAYS, None)):
+            try:
+                response = super().send(request, **kwargs)
+            except httpx.TransportError:
+                if delay is None:
+                    raise
+            else:
+                if response.status_code not in RETRY_STATUS or delay is None:
+                    return response
+                retry_after = response.headers.get("Retry-After", "")
+                if retry_after.isdigit():
+                    delay = min(int(retry_after), MAX_RETRY_AFTER)
+                response.close()
+            self.sleep(delay)
+
+
 def make_client() -> httpx.Client:
-    return httpx.Client(
+    return RetryClient(
         timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT}
     )
 

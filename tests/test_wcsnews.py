@@ -1,9 +1,11 @@
+import httpx
+import pytest
 from pathlib import Path
 
 from datetime import date, datetime, timezone
 
 from wcsnews.community import load_sites, update_status
-from wcsnews.feeds import episode_links, parse_articles, parse_feed, plain_text, slugify
+from wcsnews.feeds import RetryClient, episode_links, parse_articles, parse_feed, plain_text, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
 from wcsnews.event_types import load_event_types
@@ -446,3 +448,44 @@ def test_parse_articles_from_page_without_feed():
     [item] = parse_articles(page, source)
     assert item.url == "https://example.org/blog#mein-erster-wcs-workshop-ein-erfahrungsbericht"
     assert item.published.startswith("2026-05-01") and item.summary == "Was passiert eigentlich?"
+
+
+def _retry_client(answers, waits):
+    calls = iter(answers)
+
+    def handler(request):
+        answer = next(calls)
+        if isinstance(answer, Exception):
+            raise answer
+        return httpx.Response(answer[0], headers=answer[1] if len(answer) > 1 else {}, text="x")
+
+    client = RetryClient(transport=httpx.MockTransport(handler))
+    client.sleep = waits.append
+    return client
+
+
+def test_retry_after_429_waits_and_tries_again():
+    waits = []
+    client = _retry_client([(429,), (200,)], waits)
+    assert client.get("https://example.org/").status_code == 200
+    assert waits == [5]
+
+
+def test_retry_respects_retry_after_and_gives_up_after_three_tries():
+    waits = []
+    client = _retry_client([(429, {"Retry-After": "7"}), (429, {"Retry-After": "999"}), (429,)], waits)
+    assert client.get("https://example.org/").status_code == 429
+    assert waits == [7, 30]  # Retry-After gilt, höchstens 30 Sekunden
+
+
+def test_retry_after_connection_error_and_no_retry_for_404():
+    waits = []
+    client = _retry_client([httpx.ConnectError("weg"), (200,)], waits)
+    assert client.get("https://example.org/").status_code == 200 and waits == [5]
+    waits = []
+    assert _retry_client([(404,)], waits).get("https://example.org/").status_code == 404 and waits == []
+    waits = []
+    client = _retry_client([httpx.ConnectError("a"), httpx.ConnectError("b"), httpx.ConnectError("c")], waits)
+    with pytest.raises(httpx.ConnectError):
+        client.get("https://example.org/")
+    assert waits == [5, 15]
