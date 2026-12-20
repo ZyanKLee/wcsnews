@@ -31,7 +31,7 @@ key = "festival"
 label = "Festival & Wochenende"
 emoji = "🎉"
 color = "#ffa94d"
-definition = "Mehrtägig und mit Gastlehrern oder Wettbewerb: Festivals, WSDC-Events, Workshop-Wochenenden."
+definition = "Mehrtägig und mit Gastlehrkräften oder Wettbewerb: Festivals, WSDC-Events, Workshop-Wochenenden."
 categories = ["festival", "pro-event", "event", "weekend"]
 keywords = ["festival", "weekend", "wochenende", "championship", "wettbewerb", "competition", "convention"]
 
