@@ -23,11 +23,11 @@
   <ul class="items">
   {% for item in items %}
     <li class="item" data-kind="{{ item.kind }}">
-      <div class="tile t{{ loop.index0 % 4 }}" aria-hidden="true">
+      <a class="tile t{{ loop.index0 % 4 }}" href="{{ item.url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
         {% if item.kind == "news" %}<svg width="30" height="30" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#ffc857"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#1a1438" stroke-width="2" stroke-linecap="round"/></svg>
         {% elif item.kind == "podcast" %}<svg width="30" height="30" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="#ffc857"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#1a1438" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
         {% else %}<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1a1438"/><path d="M10 8l6 4-6 4z" fill="#ffc857"/></svg>{% endif %}
-      </div>
+      </a>
       <div class="body">
         <a class="title" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
         <div class="meta">{{ item.source }}{% if item.lang %} · {{ item.lang | upper }}{% endif %} · <time datetime="{{ item.published[:10] }}">{{ item.published | german_day }}</time></div>
