@@ -30,17 +30,17 @@
    "end_day": ""
   },
   {
-   "title": "Social Middelrode",
+   "title": "WCS Übungsabend - Let’s Move",
    "day": "2026-12-22",
    "time": "20:00",
-   "location": "Dorpshuis De Moerkoal, Driezeeg 20, 5258 LE Middelrode",
-   "url": "https://www.wcs-hannover.de/events/2026-12-22-social-middelrode-middelrode-nl-1m6jca/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
+   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
    "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
+   "city": "Denzlingen",
+   "lat": 48.0669,
+   "lon": 7.8863,
    "end_day": ""
   },
   {
@@ -184,20 +184,6 @@
    "end_day": ""
   },
   {
-   "title": "Social Middelrode",
-   "day": "2026-12-29",
-   "time": "20:00",
-   "location": "Dorpshuis De Moerkoal, Driezeeg 20, 5258 LE Middelrode",
-   "url": "https://www.wcs-hannover.de/events/2026-12-22-social-middelrode-middelrode-nl-1m6jca/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
-   "end_day": ""
-  },
-  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2026-12-30",
    "time": "18:30",
@@ -265,6 +251,20 @@
    "city": "Trier",
    "lat": 49.7596,
    "lon": 6.6442,
+   "end_day": ""
+  },
+  {
+   "title": "Silvester Party mit WCS Floor",
+   "day": "2026-12-31",
+   "time": "21:00",
+   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Denzlingen",
+   "lat": 48.0669,
+   "lon": 7.8863,
    "end_day": ""
   },
   {
@@ -2113,20 +2113,6 @@
    "city": "Reinbek",
    "lat": 53.5099,
    "lon": 10.2511,
-   "end_day": ""
-  },
-  {
-   "title": "Dance2Delight – Valentines Edition",
-   "day": "2027-02-13",
-   "time": "20:00",
-   "location": "Party- en Zalencentrum 't Haske, Vegelinsweg 20, 8501 BA Joure",
-   "url": "https://www.wcs-hannover.de/events/2027-02-13-dance2delight-valentines-edition-joure-nl-gifv6q/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
    "end_day": ""
   },
   {
