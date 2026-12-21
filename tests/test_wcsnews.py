@@ -1,3 +1,4 @@
+import re
 import httpx
 import pytest
 from pathlib import Path
@@ -98,6 +99,9 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
     assert "antwortet" not in (tmp_path / "out" / "community" / "index.html").read_text()
     videos = (tmp_path / "out" / "index.html").read_text()
     assert "https://e/v" in videos and "https://e/s" in videos and "https://e/0" not in videos
+    # Kachel und Titel führen zum selben Ziel, beide in neuem Tab; die Kachel bleibt für Hilfstechnik verborgen
+    assert re.search(r'<a class="tile [^"]*" href="https://e/v" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">', videos)
+    assert videos.count('href="https://e/v"') == 2
     assert "https://e/v" not in page
     feed = (tmp_path / "out" / "feed.xml").read_text()
     assert feed.count("<entry>") == 4 and "&lt;script&gt;" in feed

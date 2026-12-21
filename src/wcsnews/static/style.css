@@ -61,7 +61,7 @@ button.link { font:inherit; background:none; border:none; padding:0.7rem 0.2rem;
 .items { display:grid; gap:0.75rem; }
 .item { display:flex; gap:1.1rem; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:0.9rem 1.1rem; }
 .item:hover { background:var(--card-hover); }
-.tile { flex:none; width:7.5rem; height:4.75rem; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+.tile { text-decoration:none; flex:none; width:7.5rem; height:4.75rem; border-radius:12px; display:flex; align-items:center; justify-content:center; }
 .t0 { background:linear-gradient(135deg,#ff6f91,#7c6fd8); }
 .t1 { background:linear-gradient(135deg,#ffc857,#ff6f91); }
 .t2 { background:linear-gradient(135deg,#7c6fd8,#3fa7d6); }
