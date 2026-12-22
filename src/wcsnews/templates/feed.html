@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ section.title }} · {{ site_name }}{% endblock %}
+{% block description %}{{ section.intro }} Laufend aktualisiert.{% endblock %}
 {% block content %}
 <section class="hero" aria-labelledby="titel">
   <div class="beats" aria-hidden="true"><i></i><i></i><i class="s"></i><i class="s"></i><i class="s"></i><i></i><i></i><i class="s"></i><i class="s"></i><i class="s"></i></div>
@@ -8,7 +9,7 @@
 </section>
 
 {% if kinds | length > 1 %}
-<div class="chips" id="kind-filter" role="group" aria-label="Art des Beitrags" hidden>
+<div class="chips" id="kind-filter" role="group" aria-label="Art des Beitrags">
   {% for key, label, emoji in kinds %}
   <button type="button" class="chip" data-kind="{{ key }}" aria-pressed="true">{{ label }}</button>
   {% endfor %}
