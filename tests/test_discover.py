@@ -297,3 +297,9 @@ def test_the_model_sees_that_a_page_belongs_to_a_club_even_from_the_footer():
             client({"https://neu.example/": page(title="T", body=body)}),
             lambda cd, review: seen.append(review) or ("ok", "Verein"), PLACES, [], TODAY)
     assert "RRC Linz e.V." in seen[0].clubs[0] and "RRC Linz" not in seen[0].excerpt
+
+
+@pytest.mark.parametrize("body,kind", [("West Coast Swing. © 2026 RRC Linz e.V.", "club"), ("West Coast Swing im Saal des TSC Wels e.V.", "community")])
+def test_a_page_that_calls_itself_a_club_is_listed_as_one(body, kind):
+    http = client({"https://neu.example/": page(title="RRC Linz", body=body)})
+    assert d.site_candidate(http, "https://neu.example/", PLACES, "Test", region="Linz").site_kind == kind

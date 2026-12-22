@@ -548,3 +548,15 @@ def test_queue_gives_up_after_three_tries_and_keeps_other_errors():
     assert outcomes[2] == ("gut", None)
     assert isinstance(outcomes[0][1], TemporaryFailure) and isinstance(outcomes[1][1], ValueError)
     assert waits == [5, 15]
+
+
+def test_community_submenu_links_exactly_to_the_sections_shown(tmp_path):
+    import re
+
+    kinds = ["club", "community", "dancer"]
+    sites = [{"name": k, "url": f"https://{k}/", "region": "R", "kind": k, "description": "d"} for k in kinds]
+    build_site([], sites, [], tmp_path / "out")
+    html = (tmp_path / "out" / "community" / "index.html").read_text()
+    menu = re.findall(r'href="#(\w+)">([^<]+)<', html.split('class="subnav"')[1].split("</nav>")[0])
+    assert menu == [("community", "Gruppen &amp; Stammtische"), ("club", "Vereine"), ("dancer", "Tanzende")]
+    assert re.findall(r'<section id="(\w+)">', html) == [k for k, _ in menu]

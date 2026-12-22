@@ -67,7 +67,7 @@ class Candidate:
     region: str = ""  # Ort, Pflicht bei community und calendar
     lang: str = "de"
     description: str = ""
-    site_kind: str = "community"  # nur bei kind = community: community, dancer, event, info
+    site_kind: str = "community"  # nur bei kind = community: community, club, dancer, event, info
     feed: str = ""  # nur bei kind = community: Feed der Seite
     facts: dict[str, str] = field(default_factory=dict)  # zusätzliche Zeilen der Karte (Fundort, Werbeanteil …)
     titles: list[str] = field(default_factory=list)  # Beispieltitel für die Karte

@@ -81,6 +81,9 @@ button.link { font:inherit; background:none; border:none; padding:0.7rem 0.2rem;
 }
 
 /* Community und Termine */
+.subnav { gap:0.6rem; margin:1.2rem 0 0; }
+.subnav a { border:2px solid var(--line); }
+.subnav a:hover { border-color:var(--gold); }
 .sites li { padding:0.9rem 1.1rem; margin-bottom:0.6rem; background:var(--card); border:1px solid var(--line); border-radius:16px; }
 .sites p { margin:0.3rem 0 0; color:var(--soft); }
 .sites .title { color:var(--fg); }
