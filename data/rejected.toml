@@ -70,3 +70,10 @@ id = "bildungswerk-rosenheim.de/veranstaltung/56310_west-coast-swing-mit-sichere
 name = "West Coast Swing – für Tänzer mit sicheren Vorkenntnissen (Level 3 & 4)"
 url = "https://www.bildungswerk-rosenheim.de/veranstaltung/56310_west-coast-swing-mit-sicheren-vorkenntnissen-level-3-4"
 date = "2026-12-22"
+
+[[rejected]]
+id = "swingtzerland.com/en"
+name = "Swingtzerland"
+url = "https://swingtzerland.com/en/"
+reason = "kommerzielles event"
+date = "2026-12-22"
