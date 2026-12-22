@@ -50,3 +50,10 @@ name = "Tanzschule Schmitt-Seehaus in Worms"
 url = "https://www.tanzschule-schmitt-seehaus.de"
 reason = "Die kommerzielle Tanzschule bietet zahlreiche verschiedene Tänze an; eine WCS-Party ändert daran nichts."
 date = "2026-12-22"
+
+[[rejected]]
+id = "chaosswing.de"
+name = "CHAOS SWING"
+url = "https://www.chaosswing.de/"
+reason = "es über FOMO.dance schon in den Terminen ist"
+date = "2026-12-22"
