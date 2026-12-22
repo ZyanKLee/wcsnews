@@ -98,6 +98,13 @@ kind = "info"
 description = "Festivals und Weekender weltweit, mit Filtern nach Region und Größe und Erfahrungsberichten von Teilnehmenden."
 
 [[site]]
+name = "PSV Worms e.V. – West Coast Swing"
+url = "https://psv-worms.de/west-coast-swing.html"
+region = "Worms"
+kind = "club"
+description = "Verein in Worms mit WCS-Angeboten und weiteren Sportarten."
+
+[[site]]
 name = "West Coast Swing Carinthia"
 url = "https://www.wcsc.at/"
 region = "Kärnten"
