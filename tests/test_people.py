@@ -96,7 +96,7 @@ def test_unavailable_model_leaves_the_other_ways_running(data, capsys):
         raise c.ReviewerUnavailable("weg")
 
     assert list(d.persons(world(data), data, down)) == []
-    assert [p.name for p in d.persons(world(data, routes=sugarpush()), data, down)] == ["Jérôme Speck", "Anna Muster"]
+    assert [p.name for p in d.persons(world(data, routes=sugarpush()), data, down)] == ["Anna Muster", "Jérôme Speck"]  # wer angekündigt ist, zuerst
     assert "Tanzende aus Ankündigungen warten" in capsys.readouterr().out
 
 
@@ -132,3 +132,84 @@ def test_directory_text_feeds_the_description(data):
 @pytest.mark.parametrize("body", [b"<html>", b"[]", b'{"profiles": [1]}', b'{"profiles": {"x": 3}}'])
 def test_broken_directory_counts_as_empty(data, body):
     assert d.directory(world(data, routes={f"{d.SUGARPUSH}/data/pro-profiles.json": body})) == {}
+
+
+FEST = "https://swingfest.example"
+
+
+def festival(data, staff, home='<a href="/staff/">Staff</a>'):
+    write_events(data, [("Workshop mit Anna Muster", "https://fest.example/x", "Linz", "workshop"), ("Swing Fest", f"{FEST}/2027", "Linz", "festival")])
+    return client({f"{FEST}/staff/": page(body=staff), f"{FEST}/": page(links=home), "https://fest.example/x": page()})
+
+
+ICON = '<a href="https://www.instagram.com/{0}/?hl=de"><svg></svg></a>'
+
+
+def test_staff_page_with_name_in_the_handle_gives_the_profile(data):
+    http = festival(data, "<h3>Bernd Beispiel</h3>" + ICON.format("berndb") + "<h3>Anna Muster</h3>" + ICON.format("annamuster.wcs"))
+    [found] = d.from_people(http, data, names("Anna Muster"))
+    assert found.url == INSTA and found.note == "" and "Mögliche Profile" not in found.facts
+
+
+def test_icon_after_the_name_is_only_a_possible_profile(data):
+    staff = "<h3>Bernd Beispiel, Tanzlehrer aus Wien</h3>" + ICON.format("berndb") + "<h3>Anna Muster unterrichtet seit Jahren</h3>" \
+        + '<a href="https://www.youtube.com/@amdance"></a>' + ICON.format("am_dance") + "<h3>Cora Dritte, Judge aus Linz</h3>" + ICON.format("cora")
+    [found] = d.from_people(festival(data, staff), data, names("Anna Muster"))
+    assert found.url == "" and "möglich" in found.note and "Profil ist https://" in found.note
+    assert found.facts["Mögliche Profile"] == ("https://www.youtube.com/@amdance (von swingfest.example) · "
+                                               "https://www.instagram.com/am_dance/ (von swingfest.example)")
+
+
+def test_account_of_the_festival_is_not_a_possible_profile(data):
+    fest = ICON.format("swingfest")
+    [found] = d.from_people(festival(data, "<h3>Anna Muster unterrichtet seit Jahren</h3>" + fest, '<a href="/staff/">Staff</a>' + fest), data, names("Anna Muster"))
+    assert "Mögliche Profile" not in found.facts
+
+
+def test_own_website_is_the_profile_and_its_links_are_possible(data):
+    http = world(data, '<a href="https://www.anna-muster.example/">Website</a>',
+                 {"https://www.anna-muster.example/kontakt": page(body=ICON.format("dancing_anna")),
+                  "https://www.anna-muster.example/": page(links='<a href="/kontakt">Kontakt</a>')})
+    [found] = d.from_people(http, data, names("Anna Muster"))
+    assert found.url == "https://www.anna-muster.example/" and "dancing_anna" in found.facts["Mögliche Profile"]
+
+
+@pytest.mark.parametrize("href", ["https://www.instagram.com/p/abc/", "https://www.instagram.com/reel/abc", "https://www.instagram.com/", "https://x.example/annamuster"])
+def test_posts_and_other_hosts_are_no_profiles(href):
+    assert d.profile_url(href) == ""
+
+
+def test_names_from_the_directory_are_found_in_announcements_without_the_model(data):
+    http = world(data, routes=sugarpush())
+    anna, _ = d.from_people(http, data, None)
+    assert "Workshop mit Anna Muster" in anna.facts["Fundort"] and "https://fest.example/x" in anna.sources
+
+
+def test_people_are_not_judged_by_the_rules_for_groups():
+    def judge(*_):
+        raise AssertionError("über Personen urteilt der Inhaber")
+
+    from wcsnews.review import check
+    http = client({"https://anna-muster.example/": page(body="Tanzschule, Kurse ab 20 €")})
+    found = dancer(url="https://anna-muster.example/")
+    assert check(found, http, judge, set(), [], TODAY).verdict == "ok"
+    assert check(found, http, judge, set(), ["anna-muster.example"], TODAY).verdict == "reject"
+
+
+def test_copilot_reads_names_in_small_batches(capsys):
+    run = fake_run(json.dumps({"people": [{"name": "Anna Muster"}, {"name": "Nicht Da"}]}))
+    Copilot(run).people(["Workshop mit Anna Muster"] * 50 + ["Team " * 100])
+    out = capsys.readouterr().out
+    assert len(run.calls) == 3 and "2 Personen: Anna Muster, Nicht Da" in out and "übergangen: Nicht Da" in out
+
+
+def test_music_topic_channels_are_no_candidates():
+    assert d.youtube_candidate(client({"https://www.youtube.com/": page(title="x", desc="y") + b'<meta property="og:title" content="Trap Beats - Topic">'}),
+                               f"https://www.youtube.com/channel/{UC}", "x") is None
+
+
+def test_link_after_a_list_of_people_belongs_to_the_festival(data):
+    crew = ("Anna Muster", "Bernd Beispiel", "Cora Dritte")
+    http = festival(data, f"<p>Mit {', '.join(crew)}</p>" + ICON.format("swingfest"))
+    write_events(data, [("Workshop mit " + ", ".join(crew), "https://fest.example/x", "Linz", "workshop"), ("Swing Fest", f"{FEST}/2027", "Linz", "festival")])
+    assert not any("Mögliche Profile" in f.facts for f in d.from_people(http, data, names(*crew)))

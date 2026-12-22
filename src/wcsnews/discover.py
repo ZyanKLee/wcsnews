@@ -20,7 +20,8 @@ import re
 import tomllib
 from collections import Counter
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
@@ -194,7 +195,7 @@ def youtube_candidate(client: httpx.Client, url: str, origin: str) -> Candidate 
     name = _meta(markup, "og:title") or _meta(markup, "title")
     description = _meta(markup, "og:description")
     lang = "de" if german_share(f"{name} {description}") >= 0.15 else "en"
-    if not name:
+    if not name or name.endswith(" - Topic"):  # automatisch erzeugte Musikkanäle
         return None
     return Candidate(kind="youtube", name=name[:80], youtube=channel.group(1), lang=lang,
                      description=description[:200], facts={"Fundort": origin})
@@ -436,21 +437,99 @@ def directory(client: httpx.Client) -> dict[str, Pro]:
     return pros
 
 
-def find_profile(client: httpx.Client, name: str, pages: list[str], sites: list[str] | None = None) -> str:
-    """Eigenes Profil einer Person: eine Website mit ihrem Namen in der Adresse (aus sites), ein Link, der ihren Namen
-    trägt, sonst ein YouTube-Kanal genau dieses Namens, der West Coast Swing zeigt. Eine Websuche nach Namen liefert Programmen nur Unsinn. Leer, wenn nichts sicher passt."""
+INSTAGRAM = re.compile(r"https?://(?:www\.)?instagram\.com/(?!(?:p|reels?|explore|stories|tv|accounts)\b)([\w.]+)/?(?:\?.*)?$", re.IGNORECASE)
+STAFF_LINK = re.compile(r"\b(team|trainer|teachers?|staff|pros?|artists?|instructors?|line-?up|judges|dozenten)\b", re.IGNORECASE)
+CONTACT_LINK = re.compile(r"\b(kontakt|contact|impressum|about|über mich|ueber mich|links)\b", re.IGNORECASE)
+NEAR = 900  # so viele Zeichen vor einem Link darf der Name höchstens stehen, dazwischen liegt oft der Lebenslauf
+
+
+@dataclass
+class ProfileLink:
+    url: str
+    label: str
+    before: str  # Text seit dem letzten Profil-Link: Oft ist der Link nur ein Symbol, und der Name steht davor
+    page: str
+
+
+def profile_url(href: str) -> str:
+    """Einheitliche Adresse eines Profils bei Instagram oder YouTube, sonst leer."""
+    if found := INSTAGRAM.match(href):
+        return f"https://www.instagram.com/{found.group(1)}/"
+    found = YOUTUBE_CHANNEL.match(href)
+    return found.group(0) if found else ""
+
+
+def profile_links(client: httpx.Client, url: str) -> list[ProfileLink]:
+    try:
+        response = client.get(url)
+        response.raise_for_status()
+    except (httpx.HTTPError, TemporaryFailure):
+        return []
+    markup, found, end, before = response.text[:PAGE_LIMIT], [], 0, ""
+    for link in LINK.finditer(markup):
+        if profile := profile_url(html.unescape(link.group(1))):
+            text = _strip(markup[end : link.start()])
+            before = text if len(text) > 25 else f"{before} {text}"  # mehrere Symbole hintereinander gehören zu einer Person
+            found.append(ProfileLink(profile, _plain(link.group(2)), before[-NEAR:], str(response.url)))
+            end = link.end()
+    return found
+
+
+def links_of_site(client: httpx.Client, url: str, wanted: re.Pattern) -> list[ProfileLink]:
+    """Profil-Links der Startseite und von bis zu drei Unterseiten, deren Adresse oder Linktext passt."""
+    page = read_page(client, url)
+    if page is None:
+        return []
+    subpages = dict.fromkeys(u.split("#")[0] for u, text in page.links if host_of(u) == host_of(page.url)
+                             and wanted.search(f"{urlsplit(u).path.replace('-', ' ')} {text}")
+                             and not re.search(r"\.(jpe?g|png|webp|pdf)$", u, re.IGNORECASE))
+    return [link for u in [page.url, *[u for u in subpages if u != page.url][:3]] for link in profile_links(client, u)]
+
+
+def staff_links(client: httpx.Client, data: Path) -> list[ProfileLink]:
+    """Profil-Links auf den Seiten der Festivals: aus den Terminen und aus den Quellen der Steckbriefe."""
+    path, skip = data / "events.json", load_blocklist(data / "blocklist.toml", "skip_hosts")
+    events = json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []
+    urls = [e["url"] for e in events if e.get("type") == "festival"]
+    urls += [u for pro in pro_profiles(client).values() for u in pro.get("sources") or [] if isinstance(u, str)]
+    roots = {host_of(u): site_root(u) for u in urls if u.startswith("https://") and not is_skipped(u, skip)}
+    with ThreadPoolExecutor(12) as pool:  # verschiedene Server, jeder bekommt nur wenige Anfragen
+        return [link for links in pool.map(lambda root: links_of_site(client, root, STAFF_LINK), roots.values()) for link in links]
+
+
+def personal(links: list[ProfileLink], names: list[str]) -> list[ProfileLink]:
+    """Folgt ein Link auf eine Aufzählung von drei und mehr Personen, gehört er dem Festival, nicht einer von ihnen."""
+    folded = {fold(n) for n in names}
+    return [replace(link, before="") if sum(n in fold(link.before) for n in folded) > 2 else link for link in links]
+
+
+def find_profile(client: httpx.Client, name: str, pages: list[str], sites: list[str], staff: list[ProfileLink]) -> tuple[str, list[str]]:
+    """(Profil, mögliche weitere). Als Profil gilt nur, was den Namen trägt: die eigene Website (aus sites), ein Link
+    auf Seiten mit Ankündigungen oder von Festivals, sonst ein YouTube-Kanal genau dieses Namens zu West Coast Swing.
+    Möglich ist, was auf der eigenen Website steht oder bei Festivals gleich nach dem Namen."""
     words = re.findall(r"[a-z0-9]+", fold(name))
-    for url in sites or []:
-        if url.startswith("https://") and all(w in host_of(url) for w in words):
-            return url
-    for url in pages:
+
+    def named(link: ProfileLink) -> bool:
+        return all(w in re.sub(r"[^a-z0-9]", "", fold(link.url + link.label)) for w in words)
+
+    own = next((u for u in sites if u.startswith("https://") and all(w in host_of(u) for w in words)), "")
+    for url in [] if own else pages:
         page = read_page(client, url)
         for href, text in page.links if page else []:
-            if host_of(href) == host_of(url) or re.search(r"/(p|reels?|share|events|watch)\b", href):
-                continue
-            own = host_of(href) in {"instagram.com", "youtube.com"} or words[-1] in fold(host_of(href))
-            if own and all(w in re.sub(r"[^a-z0-9]", "", fold(href + text)) for w in words):
-                return href.split("?")[0]
+            link = ProfileLink(profile_url(href) or href.split("?")[0], text, "", url)
+            if host_of(href) != host_of(url) and (profile_url(href) or words[-1] in fold(host_of(href))) and named(link):
+                own = own or link.url
+    on_own_site = links_of_site(client, own, CONTACT_LINK) if own and not profile_url(own) else []
+    sure = [link for link in staff if named(link)]
+    on_pages = Counter((host_of(page), url) for page, url in {(link.page, link.url) for link in staff})
+    near = [link for link in staff if fold(name) in fold(link.before)
+            and on_pages[host_of(link.page), link.url] == 1]  # auf mehreren Seiten verlinkt: das Konto des Festivals
+    profile = own or (sure[0].url if sure else "") or _own_channel(client, name, words)
+    maybe = {link.url: f"{link.url} (von {host_of(link.page)})" for link in reversed([*on_own_site, *sure, *near]) if link.url != profile}
+    return profile, list(reversed(maybe.values()))[:3]
+
+
+def _own_channel(client: httpx.Client, name: str, words: list[str]) -> str:
     for url in search_youtube(client, f"{name} West Coast Swing")[:5]:
         channel = youtube_candidate(client, url, "")
         if channel is None or not set(words) <= set(re.findall(r"[a-z0-9]+", fold(channel.name))):
@@ -467,9 +546,9 @@ def find_profile(client: httpx.Client, name: str, pages: list[str], sites: list[
 def from_people(client: httpx.Client, data: Path, people: People | None) -> Iterator[Candidate]:
     """Tanzende, die öffentlich angekündigt sind, die mit den meisten Ankündigungen zuerst. Danach die übrigen Profis
     aus dem Verzeichnis. Ohne Sprachmodell gibt es nur diese."""
-    texts = notices(client, data) if people else []
+    texts = notices(client, data)
     try:
-        found = people([n.text for n in texts]) if texts else []
+        found = people([n.text for n in texts]) if texts and people else []
     except ReviewerUnavailable as error:
         print(f"::warning::Tanzende aus Ankündigungen warten auf den nächsten Lauf: {error}")
         found = []
@@ -478,12 +557,16 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
     for name, source, role in found:
         by_name.setdefault(min(person_ids(name)), (name, role, []))[2].append(texts[source])
     for ident, pro in pros.items():
-        by_name.setdefault(ident, (pro.name, "", []))
+        where = by_name.setdefault(ident, (pro.name, "", []))[2]  # Namen aus dem Verzeichnis findet der Code selbst in den Texten
+        where += [n for n in texts if fold(pro.name) in fold(n.text) and n not in where]
+    staff: list[ProfileLink] | None = None
     for ident, (name, role, where) in sorted(by_name.items(), key=lambda item: -len(item[1][2])):
         if ident in known:
             continue
         pro = pros.get(ident)
-        profile = find_profile(client, name, list(dict.fromkeys(n.url for n in where))[:3], pro.sites if pro else None)
+        if staff is None:  # einmal je Lauf, erst wenn jemand zu suchen ist
+            staff = personal(staff_links(client, data), [other for other, _, _ in by_name.values()])
+        profile, maybe = find_profile(client, name, list(dict.fromkeys(n.url for n in where))[:3], pro.sites if pro else [], staff)
         origin = [n.origin for n in where[:3]] + (["Steckbrief auf sugarpush.dance"] if pro else [])
         region = next((n.region for n in where if n.region != "Überregional"), "Überregional")
         search = "https://www.google.com/search?q=" + quote(f'"{name}" "West Coast Swing" instagram')
@@ -491,9 +574,11 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
             kind="community", site_kind="dancer", name=name, url=profile,
             description=pro.tagline if pro and pro.tagline else ROLES.get(role, ""),
             region=pro.region if pro and pro.region != "Überregional" else region,
-            facts={"Fundort": " · ".join(origin), **({"Steckbrief": pro.url} if pro else {}), "Zum Nachsehen": search},
+            facts={"Fundort": " · ".join(origin), **({"Steckbrief": pro.url} if pro else {}),
+                   **({"Mögliche Profile": " · ".join(maybe)} if maybe else {}), "Zum Nachsehen": search},
             sources=([pro.url] if pro else []) + list(dict.fromkeys(n.url for n in where))[:4],
-            note="" if profile else "Profil nicht gefunden. Nennen Sie es im Kommentar: „Profil ist https://…“")
+            note="" if profile else ("Profil nicht sicher, mögliche stehen unten." if maybe else "Profil nicht gefunden.")
+            + " Nennen Sie das richtige im Kommentar: „Profil ist https://…“")
 
 
 # --- Medien -----------------------------------------------------------------------------------
