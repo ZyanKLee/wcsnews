@@ -200,6 +200,11 @@ def test_free_slots_counts_issues_then_prs_without_double_counting():
     assert c.free_slots(gh) == 0  # nie negativ
 
 
+def test_check_budget_scales_with_slots_and_is_capped():
+    assert [c.check_budget(n) for n in (0, 1, 3, 5)] == [0, 5, 15, 25]
+    assert c.check_budget(10) == c.MAX_CHECKS
+
+
 def test_propose_stops_when_prs_fill_the_slots(data):
     gh = FakeGitHub()
     gh.prs = [pr(n) for n in range(10, 15)]

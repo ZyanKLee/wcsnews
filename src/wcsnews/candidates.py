@@ -25,6 +25,9 @@ from . import community
 from .calendars import load_calendars
 
 MAX_OPEN = 5
+# Wie viele Kandidaten ein Lauf je freiem Platz prüfen darf, bevor er aufgibt, und wie viele insgesamt.
+# Schätzung: Von etwa fünf geprüften Funden besteht einer. Nach den ersten Läufen anhand der Zahlen anpassen.
+CHECKS_PER_SLOT, MAX_CHECKS = 5, 30
 LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
 # Art des Kandidaten -> (Datei, Anzeigename)
 KINDS = {
@@ -323,6 +326,11 @@ def free_slots(gh: GitHub, limit: int = MAX_OPEN) -> int:
     waiting_for_merge = {f"kandidat/{i['number']}" for i in issues}
     prs = [p for p in gh.open_candidate_prs() if p["head"]["ref"] not in waiting_for_merge]
     return max(0, limit - len(issues) - len(prs))
+
+
+def check_budget(slots: int) -> int:
+    """Höchstzahl der Prüfungen eines Laufs. 0 freie Plätze: keine Suche."""
+    return min(slots * CHECKS_PER_SLOT, MAX_CHECKS)
 
 
 def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN) -> str:
