@@ -36,3 +36,17 @@ name = "One moment, please..."
 url = "https://xn--tanzschule-mnchen-e3b.de/"
 reason = "kommerzielle Tanzschule - keine Community"
 date = "2026-12-22"
+
+[[rejected]]
+id = "tanzfabrik.eu"
+name = "Die TanzFabrik Chemnitz"
+url = "https://tanzfabrik.eu/"
+reason = "Die TanzFabrik ist eine kommerzielle Tanzschule mit vielen verschiedenen Tanzkursen, nicht eine WCS-Community oder ein Verein."
+date = "2026-12-22"
+
+[[rejected]]
+id = "tanzschule-schmitt-seehaus.de"
+name = "Tanzschule Schmitt-Seehaus in Worms"
+url = "https://www.tanzschule-schmitt-seehaus.de"
+reason = "Die kommerzielle Tanzschule bietet zahlreiche verschiedene Tänze an; eine WCS-Party ändert daran nichts."
+date = "2026-12-22"
