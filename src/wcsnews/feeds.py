@@ -205,8 +205,20 @@ def parse_articles(page: str, source: dict) -> list[Item]:
     return items
 
 
+TITLE_LENGTH = 90
+
+
+def title_from(text: str) -> tuple[str, str]:
+    """Microblogs (Mastodon, Bluesky) kennen keine Titel: der Anfang des Beitrags als Titel, der Rest als Anreißer."""
+    text = re.sub(r"# (?=\w)", "#", text)  # Mastodon trennt das Rautezeichen durch Markup vom Wort
+    if len(text) <= TITLE_LENGTH:
+        return text, ""
+    title = text[:TITLE_LENGTH].rsplit(" ", 1)[0]
+    return f"{title} …", f"… {text[len(title):].strip()}"
+
+
 def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) -> list[Item]:
-    """Übersetzt ein Feed in Beiträge. Beiträge ohne Adresse, Titel oder Datum fallen weg.
+    """Übersetzt ein Feed in Beiträge. Beiträge ohne Adresse, Datum oder jeden Text fallen weg.
     links: Folgenadressen nach Titel-Kürzel, für Podcasts, deren Feed keine Folgenlinks hat."""
     try:
         root = ET.fromstring(xml)
@@ -248,6 +260,9 @@ def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) ->
             categories = [(c.text or "").strip() for c in entry.findall("category")]
         if not (url.startswith("https://") or url.startswith("http://")):
             continue
+        summary = plain_text(body)
+        if not title:
+            title, summary = title_from(summary)
         if not title or published is None:
             continue
         if any(part in url for part in skipped_urls):
@@ -257,7 +272,6 @@ def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) ->
         review = source.get("review", False)  # Prüfung eines Kandidaten: Werbung bleibt drin und wird gezählt
         if ADVERTISING.search(title) and not review:  # nur der Titel: aufgenommene Quellen gelten als geprüft
             continue
-        summary = plain_text(body)
         if keywords and not any(k in f"{title} {summary}".lower() for k in keywords):
             continue
         items.append(

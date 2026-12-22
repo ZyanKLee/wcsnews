@@ -2,10 +2,11 @@
 #
 # Aufnahmeregel: Die Seite zeigt keine Werbebanner und bietet vor allem Inhalte: Termine,
 # Neuigkeiten, Wissen. Wer nebenbei auf eigene Angebote hinweist, ist willkommen. Eine Seite, die
-# vor allem Rabattcodes oder Mitgliedschaften verkauft, kommt nicht hinein. Festivals gehen als kind = "event".
-# Willkommen sind Gruppen und Veranstalter, die sich West Coast Swing widmen, und Vereine, die ihn
-# anbieten, auch neben anderen Tänzen (etwa ein Rock'n'Roll-Club). Kommerzielle Tanzschulen mit
-# mehreren Tänzen kommen nicht hinein; ihre WCS-Termine erscheinen weiter unter "Termine".
+# vor allem Rabattcodes oder Mitgliedschaften verkauft, kommt nicht hinein. Nicht kommerzielle Festivals gehen als kind = "event".
+# Willkommen sind nicht kommerzielle Gruppen, die sich West Coast Swing widmen, und Vereine, die ihn
+# anbieten, auch neben anderen Tänzen (etwa ein Rock'n'Roll-Club). Kommerzielle Tanzschulen kommen nicht
+# hinein, auch wenn sie nur West Coast Swing unterrichten, ebenso Bildungsträger (Volkshochschulen) und
+# kommerzielle Festivals. Ihre WCS-Termine erscheinen weiter unter "Termine".
 #
 # kind:   community = Gruppe oder Stammtisch, Termine und Neuigkeiten für die Region
 #         club      = eingetragener Verein

@@ -6,7 +6,8 @@ Die Wege, alle ohne Zugangsschlüssel:
   Verzeichnis die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender)
   Suche      YouTube-Kanäle und Websuche
   Tanzende   Namen aus Termintiteln und von Team-Seiten der Sammlung (liest das Sprachmodell), dazu das Profil
-Für Tanzende und YouTube-Kanäle hält der Lauf Plätze frei, damit Veranstalter sie nicht verdrängen.
+  Medien     Podcasts (Apple-Verzeichnis), Blogs (WordPress.com, Websuche), Microblogs (Mastodon, Bluesky)
+Für Tanzende, Kanäle und Medien hält der Lauf Plätze frei, damit Veranstalter sie nicht verdrängen.
 Jeder Weg liefert Kandidaten einzeln und erst, wenn der Lauf nach dem nächsten verlangt. Ein Lauf sucht nur,
 wenn Platz für ein neues Issue ist, und gibt auf, wenn das Prüfbudget aufgebraucht ist (siehe candidates.py).
 """
@@ -27,10 +28,12 @@ import httpx
 
 from . import candidates as cands
 from . import community
-from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, person_ids
+from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, one_line, person_ids
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
-from .review import ACTIVE_DAYS, CHALLENGE, EVENTS_FACT, WCS, check, find_place, german_share, load_blocklist, load_places
+from .review import (
+    ACTIVE_DAYS, CHALLENGE, COUNTRY_WORDS, EVENTS_FACT, GERMAN_SHARE, WCS, check, find_place, german_share, load_blocklist, load_places,
+)
 
 ICAL_LINK = re.compile(r"^webcals?://|^https://[^#]*(\.ics\b|[?&/]ical\b)", re.IGNORECASE)
 PAGE_LIMIT = 400_000  # Zeichen einer Seite, mehr liest der Entdecker nicht
@@ -440,6 +443,109 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
             note="" if profile else "Profil nicht gefunden. Nennen Sie es im Kommentar: „Profil ist https://…“")
 
 
+# --- Medien -----------------------------------------------------------------------------------
+
+DANCE = re.compile(r"west[ -]?coast[ -]?swing|westie|\bwcs|wcs\b", re.IGNORECASE)  # enger als WCS: nicht jeder „Swing“
+PODCAST_QUERIES = ["west coast swing", "wcs community", "westie west coast swing"]
+BLOG_QUERIES = ['"West Coast Swing" Blog deutsch', '"West Coast Swing" Tanzblog Erfahrungen']
+BLOG_TAGS = ["west-coast-swing", "westcoastswing"]
+MASTODON, HASHTAGS = "https://mastodon.social", ["westcoastswing", "wcs"]
+
+
+def _json(client: httpx.Client, url: str, **params) -> dict | list:
+    """Antwort einer offenen Schnittstelle. Fehler gelten als kein Treffer."""
+    try:
+        response = client.get(url, params=params)
+        response.raise_for_status()
+        return response.json()
+    except (httpx.HTTPError, TemporaryFailure, ValueError):
+        return {}
+
+
+def _medium(client: httpx.Client, kind: str, name: str, feed: str, origin: str, description: str = "",
+            **facts: str) -> Candidate | None:
+    """Kandidat, sofern der Feed Beiträge liefert, die sich verlinken lassen."""
+    try:
+        posts = fetch_source(client, {"name": name, "url": feed, "kind": "podcast" if kind == "podcast" else "news", "review": True})
+    except (SourceUnavailable, TemporaryFailure, httpx.HTTPError):
+        return None
+    if not posts:
+        print(f"Übergangen, kein Beitrag mit Adresse: {name} ({feed})")
+        return None
+    text = " ".join(f"{p.title} {p.summary}" for p in posts) + f" {description}"
+    return Candidate(kind=kind, name=name[:80], url=feed, lang="de" if german_share(text) >= GERMAN_SHARE else "en",
+                     description=description[:200], facts={"Fundort": origin, **facts})
+
+
+def from_podcasts(client: httpx.Client, known: set[str]) -> Iterator[Candidate]:
+    """Podcasts aus dem Apple-Verzeichnis, die den Tanz im Namen tragen."""
+    for query in PODCAST_QUERIES:
+        found = _json(client, "https://itunes.apple.com/search", media="podcast", term=query, country="DE", limit=25)
+        for show in found.get("results", []) if isinstance(found, dict) else []:
+            name, feed = show.get("collectionName", ""), show.get("feedUrl", "")
+            if feed.startswith("https://") and DANCE.search(name) and cands.normalize_url(feed) not in known:
+                if c := _medium(client, "podcast", name, feed, f"Apple-Podcasts-Suche „{query}“", Sendung=show.get("collectionViewUrl", "")):
+                    yield c
+
+
+def from_blogs(client: httpx.Client, data: Path) -> Iterator[Candidate]:
+    """Blogs, deren Beiträge mindestens zur Hälfte vom Tanz handeln (siehe working_feed)."""
+    known, skip = known_hosts(data), load_blocklist(data / "blocklist.toml", "skip_hosts")
+    hits: list[tuple[str, str]] = []
+    for tag in BLOG_TAGS:
+        found = _json(client, f"https://public-api.wordpress.com/rest/v1.1/read/tags/{tag}/posts", number=40)
+        hits += [(p.get("site_URL", ""), f"WordPress.com, Schlagwort „{tag}“") for p in (found.get("posts", []) if isinstance(found, dict) else [])]
+    for query in BLOG_QUERIES:
+        hits += [(url, f"Websuche „{query}“") for url, title in search_web(client, query) if DANCE.search(f"{host_of(url)} {title}")]
+    seen: set[str] = set()
+    for url, origin in hits:
+        host = host_of(url)
+        if not host or host in known or host in seen or is_skipped(url, skip):
+            continue
+        seen.add(host)
+        page = read_page(client, site_root(url.replace("http://", "https://", 1)))
+        if page and (feed := working_feed(client, page.feed, site_name(page))):
+            if c := _medium(client, "blog", site_name(page), feed, origin, page.description):
+                yield c
+
+
+def from_microblogs(client: httpx.Client, data: Path) -> Iterator[Candidate]:
+    """Konten auf Mastodon und Bluesky, die sich nach dem Tanz benennen und erkennbar aus dem DACH-Raum schreiben.
+    Privatleute, die den Tanz nur erwähnen, gehören in kein öffentliches Issue."""
+    places = load_places(data / "geocache.json")
+
+    def ours(names: str, text: str) -> bool:
+        return bool(DANCE.search(names)) and bool(german_share(text) >= GERMAN_SHARE or COUNTRY_WORDS.search(text) or find_place(text, places))
+
+    for tag in HASHTAGS:
+        posts = _json(client, f"{MASTODON}/api/v1/timelines/tag/{tag}", limit=40)
+        by_account: dict[str, tuple[dict, list[str]]] = {}
+        for post in posts if isinstance(posts, list) else []:
+            by_account.setdefault(post["account"]["url"], (post["account"], []))[1].append(_plain(post.get("content", "")))
+        for url, (account, texts) in by_account.items():
+            name, bio = account.get("display_name") or account["acct"], _plain(account.get("note", ""))
+            if account.get("noindex") or not url.startswith("https://") or not ours(f"{name} {account['acct']}", " ".join([name, bio, *texts])):
+                continue
+            hint = {} if account.get("discoverable") is not False else {"Bitte beachten": "Das Konto hat Empfehlungen auf Mastodon nicht freigegeben"}
+            if c := _medium(client, "blog", name, f"{url}.rss", f"Mastodon, #{tag}", bio, **({"Plattform": "Mastodon", "Profil": url} | hint)):
+                yield c
+    found = _json(client, "https://api.bsky.app/xrpc/app.bsky.actor.searchActors", q="west coast swing", limit=100)
+    for actor in found.get("actors", []) if isinstance(found, dict) else []:
+        name, bio = actor.get("displayName") or actor["handle"], one_line(actor.get("description", ""))
+        if any(label.get("val") == "!no-unauthenticated" for label in actor.get("labels", [])) or not ours(f"{name} {actor['handle']}", f"{name} {bio}"):
+            continue
+        url = f"https://bsky.app/profile/{actor['handle']}"
+        if c := _medium(client, "blog", name, f"{url}/rss", "Bluesky-Suche", bio, Plattform="Bluesky", Profil=url):
+            yield c
+
+
+def media(client: httpx.Client, data: Path) -> Iterator[Candidate]:
+    """Podcasts, Microblogs und Blogs, reihum."""
+    known = cands.known_identities(data)
+    ways = _in_turn(from_podcasts(client, known), from_microblogs(client, data), from_blogs(client, data))
+    yield from _once(ways, by_host=False)  # viele Konten teilen sich einen Host
+
+
 def gap_cities(data: Path, skip_hosts: list[str]) -> list[str]:
     """Städte mit Terminen, aber ohne Community-Eintrag, die mit den meisten Terminen zuerst."""
     path = data / "events.json"
@@ -468,7 +574,7 @@ def persons(client: httpx.Client, data: Path, people: People | None) -> Iterator
         yield from from_links(client, data, set(), skip, channels=True)
         yield from from_youtube(client, data)
 
-    yield from _once(_in_turn(from_people(client, data, people), channels()))
+    yield from _once(_in_turn(from_people(client, data, people), channels()), by_host=False)
 
 
 def candidates(client: httpx.Client, data: Path) -> Iterator[Candidate]:
@@ -476,12 +582,12 @@ def candidates(client: httpx.Client, data: Path) -> Iterator[Candidate]:
     yield from _once(_all_ways(client, data))
 
 
-def _once(ways: Iterator[Candidate]) -> Iterator[Candidate]:
+def _once(ways: Iterator[Candidate], by_host: bool = True) -> Iterator[Candidate]:
     """Jeder Fund nur einmal, auch wenn mehrere Wege ihn kennen."""
     seen: set[str] = set()
     for found in ways:
         ids = cands.identities(found)
-        if not is_person(found):  # bei Tanzenden wäre der Host oft instagram.com
+        if by_host:
             ids = ids | {host_of(u) for u in (found.url, found.feed) if u}
         if ids & seen:
             continue
@@ -504,11 +610,14 @@ def _all_ways(client: httpx.Client, data: Path) -> Iterator[Candidate]:
 # --- Der Lauf ---------------------------------------------------------------------------------
 
 
-PERSON_SLOTS = 2  # so viele der MAX_OPEN Plätze bleiben Tanzenden und YouTube-Kanälen vorbehalten
+# So viele der MAX_OPEN Plätze bleiben Tanzenden und YouTube-Kanälen, so viele den Medien. Der Rest gehört den Seiten.
+PERSON_SLOTS, MEDIA_SLOTS = 2, 1
 
 
-def _is_personal(c: Candidate) -> bool:
-    return is_person(c) or c.kind == "youtube"
+def _pool(c: Candidate) -> str:
+    if is_person(c) or c.kind == "youtube":
+        return "persons"
+    return "media" if c.kind in {"blog", "podcast"} else "sites"
 
 
 def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: People | None = None) -> list[str]:
@@ -516,9 +625,10 @@ def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: P
     slots = cands.free_slots(gh)
     if slots == 0:
         return [f"Kein Platz für neue Funde ({cands.MAX_OPEN} warten schon), die Suche entfällt."]
-    taken = sum(_is_personal(cands.read_marker(i["body"])) for i in gh.open_candidates() if cands.MARKER.search(i["body"] or ""))
-    for_persons = min(slots, max(0, PERSON_SLOTS - taken))
-    for_sites = max(0, slots - for_persons)
+    taken = Counter(_pool(cands.read_marker(i["body"])) for i in gh.open_candidates() if cands.MARKER.search(i["body"] or ""))
+    for_persons = min(slots, max(0, PERSON_SLOTS - taken["persons"]))
+    for_media = min(slots - for_persons, max(0, MEDIA_SLOTS - taken["media"]))
+    for_sites = slots - for_persons - for_media
     places, hosts = load_places(data / "geocache.json"), load_blocklist(data / "blocklist.toml")
     review = lambda c: check(c, client, judge, places, hosts, today)  # noqa: E731
     counts: Counter = Counter()
@@ -542,12 +652,13 @@ def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: P
             return Outcome("skipped", f"Übersprungen, unbrauchbar ({error}): {found.name}")
 
     fill(persons(client, data, people), for_persons)
+    fill(media(client, data), for_media)
     fill(candidates(client, data), for_sites)
     if counts["rejected"]:
         git.publish_main(f"Abgelehnt: {counts['rejected']} neue Funde", gh.default_branch())
     log.append(
         f"Geprüft {checked}: {counts['issue']} Issues, {counts['rejected']} abgelehnt, "
-        f"{counts['waiting']} wartend, {counts['skipped']} übersprungen (Platz für {slots}, davon {for_persons} für Tanzende und Kanäle)."
+        f"{counts['waiting']} wartend, {counts['skipped']} übersprungen (Platz für {slots}, davon {for_persons} für Tanzende und Kanäle, {for_media} für Medien)."
     )
     return log
 
@@ -571,7 +682,7 @@ class Probe:
                 response.raise_for_status()
                 if "BEGIN:VCALENDAR" not in response.text:
                     raise ValueError(f"Unter {c.url} liegt kein Kalender (iCal)")
-            elif c.kind in {"blog", "youtube"} and changed & {"kind", "url", "youtube"}:
+            elif c.kind in {"blog", "podcast", "youtube"} and changed & {"kind", "url", "youtube"}:
                 fetch_source(self.client, {"name": c.name, "youtube": c.youtube} if c.kind == "youtube"
                              else {"name": c.name, "url": c.url, "kind": "news"})
             elif c.kind == "community":

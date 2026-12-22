@@ -81,14 +81,14 @@ def test_card_without_profile_asks_for_it_and_ok_waits_for_it(data):
     c.check_data(data)
 
 
-def test_run_keeps_two_places_for_people_and_channels(data):
+def test_run_keeps_places_for_people_and_media(data):
     write_events(data, [(f"Abend {n}", f"https://wcs{n}.example/e", "Linz", "party") for n in range(6)]
                  + [(f"Workshop mit {n}", "https://fest.example/x", "Linz", "party") for n in ("Anna Muster", "Bernd Beispiel", "Cora Dritte")])
     routes = {f"https://wcs{n}.example/": page(title=f"wcs{n}", body="West Coast Swing in Linz, Österreich") for n in range(6)}
     gh = FakeGitHub()
     log = d.run(gh, FakeGit(), data, client(routes), None, TODAY, names("Anna Muster", "Bernd Beispiel", "Cora Dritte"))
     titles = [i["title"].split(":")[0] for i in gh.issues]
-    assert titles == ["Tanzende"] * 2 + ["Community-Seite"] * 3 and "5 Issues" in log[-1]
+    assert titles == ["Tanzende"] * 2 + ["Community-Seite"] * 2 and "4 Issues" in log[-1]  # einer bleibt den Medien
 
 
 def test_unavailable_model_leaves_the_other_ways_running(data, capsys):

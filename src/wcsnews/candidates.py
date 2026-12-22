@@ -37,7 +37,8 @@ LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
 # Art des Kandidaten -> (Datei, Anzeigename)
 KINDS = {
     "youtube": ("sources.toml", "YouTube-Kanal"),
-    "blog": ("sources.toml", "Blog oder Newsletter"),
+    "blog": ("sources.toml", "Blog oder Microblog"),
+    "podcast": ("sources.toml", "Podcast"),
     "community": ("community.toml", "Community-Seite"),
     "calendar": ("calendars.toml", "Kalender (iCal)"),
 }
@@ -184,8 +185,8 @@ def entry_block(c: Candidate) -> tuple[str, str]:
     """Dateiname und TOML-Block, wie ihn die Quelldateien erwarten."""
     if c.kind == "youtube":
         head, rows = "source", [("name", c.name), ("kind", "video"), ("lang", c.lang), ("youtube", c.youtube)]
-    elif c.kind == "blog":
-        head, rows = "source", [("name", c.name), ("kind", "news"), ("lang", c.lang), ("url", c.url)]
+    elif c.kind in {"blog", "podcast"}:
+        head, rows = "source", [("name", c.name), ("kind", "news" if c.kind == "blog" else "podcast"), ("lang", c.lang), ("url", c.url)]
     elif c.kind == "community":
         head = "site"
         rows = [("name", c.name), ("url", c.url), ("region", c.region), ("kind", c.site_kind),
