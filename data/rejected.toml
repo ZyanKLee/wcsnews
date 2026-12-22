@@ -118,3 +118,10 @@ name = "COLOGNE CALLING WCS"
 url = "https://colognecallingwcs.com/"
 reason = "es ein Event ist"
 date = "2026-12-22"
+
+[[rejected]]
+id = "franconian-swing-project.de"
+name = "Franconian Swing Project"
+url = "https://franconian-swing-project.de/"
+reason = "es ein Event ist"
+date = "2026-12-22"
