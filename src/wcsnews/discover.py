@@ -5,7 +5,8 @@ Die Wege, alle ohne Zugangsschlüssel:
   Graph      Links auf den Seiten der bekannten Quellen (Partner, Empfehlungen, Kanäle auf YouTube)
   Verzeichnis die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender)
   Suche      YouTube-Kanäle und Websuche
-  Tanzende   Namen aus Termintiteln und von Team-Seiten der Sammlung (liest das Sprachmodell), dazu das Profil
+  Tanzende   Namen aus Termintiteln und von Team-Seiten der Sammlung (liest das Sprachmodell), dazu die Steckbriefe
+             von sugarpush.dance und das Profil
   Medien     Podcasts (Apple-Verzeichnis), Blogs (WordPress.com, Websuche), Microblogs (Mastodon, Bluesky)
 Für Tanzende, Kanäle und Medien hält der Lauf Plätze frei, damit Veranstalter sie nicht verdrängen.
 Jeder Weg liefert Kandidaten einzeln und erst, wenn der Lauf nach dem nächsten verlangt. Ein Lauf sucht nur,
@@ -393,10 +394,55 @@ def notices(client: httpx.Client, data: Path) -> list[Notice]:
     return [*found.values(), *teams]
 
 
-def find_profile(client: httpx.Client, name: str, pages: list[str]) -> str:
-    """Eigenes Profil einer Person: ein Link, der ihren Namen trägt, sonst ein YouTube-Kanal genau dieses Namens, der
-    West Coast Swing zeigt. Eine Websuche nach Namen liefert Programmen nur Unsinn. Leer, wenn nichts sicher passt."""
+SUGARPUSH = "https://sugarpush.dance"  # Community-Projekt mit Steckbriefen von Profis, robots.txt erlaubt das Lesen
+
+
+@dataclass
+class Pro:
+    name: str
+    url: str
+    region: str
+    tagline: str
+    sites: list[str]  # Quellen des Steckbriefs, manchmal die eigene Website
+
+
+def pro_profiles(client: httpx.Client) -> dict[str, dict]:
+    """Steckbriefe nach Kürzel. Die Seiten selbst laden sie per JavaScript aus dieser Datei nach."""
+    found = _json(client, f"{SUGARPUSH}/data/pro-profiles.json")
+    profiles = found.get("profiles") if isinstance(found, dict) else None
+    return {k: v for k, v in profiles.items() if isinstance(v, dict)} if isinstance(profiles, dict) else {}
+
+
+def pro_text(client: httpx.Client, url: str) -> str:
+    """Der Steckbrief zu einer Adresse als Text, Stoff für die Beschreibung."""
+    pro = pro_profiles(client).get(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1], {})
+    division = f"WSDC-Division: {pro['wsdcDivision']}" if pro.get("wsdcDivision") else ""
+    return ". ".join(str(t) for t in (pro.get("homeBase"), pro.get("taglineDe"), pro.get("bioDe"), division) if t)
+
+
+def directory(client: httpx.Client) -> dict[str, Pro]:
+    """Profis mit Heimat im DACH-Raum, nach Personenkennung."""
+    pros = {}
+    for slug, entry in pro_profiles(client).items():
+        home = str(entry.get("homeBase", ""))
+        if not COUNTRY_WORDS.search(home):
+            continue
+        url = f"{SUGARPUSH}/de/pros/{slug}/"
+        page = read_page(client, url)  # nur hier steht der Name in richtiger Schreibung
+        name = page.title.split(" – ")[0].strip() if page else ""
+        if len(name.split()) > 1:
+            pros[min(person_ids(name))] = Pro(name, url, home.split(",")[0].strip() if "," in home else "Überregional",
+                                              str(entry.get("taglineDe", "")), [s for s in entry.get("sources") or [] if isinstance(s, str)])
+    return pros
+
+
+def find_profile(client: httpx.Client, name: str, pages: list[str], sites: list[str] | None = None) -> str:
+    """Eigenes Profil einer Person: eine Website mit ihrem Namen in der Adresse (aus sites), ein Link, der ihren Namen
+    trägt, sonst ein YouTube-Kanal genau dieses Namens, der West Coast Swing zeigt. Eine Websuche nach Namen liefert Programmen nur Unsinn. Leer, wenn nichts sicher passt."""
     words = re.findall(r"[a-z0-9]+", fold(name))
+    for url in sites or []:
+        if url.startswith("https://") and all(w in host_of(url) for w in words):
+            return url
     for url in pages:
         page = read_page(client, url)
         for href, text in page.links if page else []:
@@ -419,28 +465,34 @@ def find_profile(client: httpx.Client, name: str, pages: list[str]) -> str:
 
 
 def from_people(client: httpx.Client, data: Path, people: People | None) -> Iterator[Candidate]:
-    """Tanzende, die öffentlich angekündigt sind, die mit den meisten Ankündigungen zuerst."""
-    if people is None:
-        return
-    texts = notices(client, data)
+    """Tanzende, die öffentlich angekündigt sind, die mit den meisten Ankündigungen zuerst. Danach die übrigen Profis
+    aus dem Verzeichnis. Ohne Sprachmodell gibt es nur diese."""
+    texts = notices(client, data) if people else []
     try:
         found = people([n.text for n in texts]) if texts else []
     except ReviewerUnavailable as error:
-        print(f"::warning::Tanzende warten auf den nächsten Lauf: {error}")
-        return
+        print(f"::warning::Tanzende aus Ankündigungen warten auf den nächsten Lauf: {error}")
+        found = []
+    pros = directory(client)
     known, by_name = cands.known_identities(data), {}
     for name, source, role in found:
         by_name.setdefault(min(person_ids(name)), (name, role, []))[2].append(texts[source])
+    for ident, pro in pros.items():
+        by_name.setdefault(ident, (pro.name, "", []))
     for ident, (name, role, where) in sorted(by_name.items(), key=lambda item: -len(item[1][2])):
         if ident in known:
             continue
-        profile = find_profile(client, name, list(dict.fromkeys(n.url for n in where))[:3])
+        pro = pros.get(ident)
+        profile = find_profile(client, name, list(dict.fromkeys(n.url for n in where))[:3], pro.sites if pro else None)
+        origin = [n.origin for n in where[:3]] + (["Steckbrief auf sugarpush.dance"] if pro else [])
+        region = next((n.region for n in where if n.region != "Überregional"), "Überregional")
         search = "https://www.google.com/search?q=" + quote(f'"{name}" "West Coast Swing" instagram')
         yield Candidate(
-            kind="community", site_kind="dancer", name=name, url=profile, description=ROLES.get(role, ""),
-            region=next((n.region for n in where if n.region != "Überregional"), "Überregional"),
-            facts={"Fundort": " · ".join(n.origin for n in where[:3]), "Zum Nachsehen": search},
-            sources=list(dict.fromkeys(n.url for n in where))[:4],
+            kind="community", site_kind="dancer", name=name, url=profile,
+            description=pro.tagline if pro and pro.tagline else ROLES.get(role, ""),
+            region=pro.region if pro and pro.region != "Überregional" else region,
+            facts={"Fundort": " · ".join(origin), **({"Steckbrief": pro.url} if pro else {}), "Zum Nachsehen": search},
+            sources=([pro.url] if pro else []) + list(dict.fromkeys(n.url for n in where))[:4],
             note="" if profile else "Profil nicht gefunden. Nennen Sie es im Kommentar: „Profil ist https://…“")
 
 

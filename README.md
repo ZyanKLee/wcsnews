@@ -137,8 +137,9 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 3. **Verzeichnisse:** die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender).
 4. **Suche:** YouTube-Kanäle und allgemeine Websuche. Die Websuche ist die schwächste Quelle (Bing-Webseite, ohne Schlüssel); nur Treffer, die nach West Coast Swing aussehen, kommen weiter.
 5. **Tanzende:** Copilot liest Namen aus den Titeln der Termine und von den Team-Seiten der Gruppen und Vereine in der
-   Sammlung, nur von Personen, die dort öffentlich als Lehrkraft, DJ oder Judge angekündigt sind. Das Profil sucht der Lauf
-   in den Links dieser Seiten und auf YouTube (genau dieser Name, Videos zu West Coast Swing). Findet er keines, legt
+   Sammlung, nur von Personen, die dort öffentlich als Lehrkraft, DJ oder Judge angekündigt sind. Dazu kommen die Profis mit Heimat im DACH-Raum
+   aus dem Verzeichnis von [sugarpush.dance](https://sugarpush.dance/de/pros/), einem Community-Projekt ohne Werbung. Das Profil sucht der Lauf
+   in den Links dieser Seiten, in den Quellen des Steckbriefs und auf YouTube (genau dieser Name, Videos zu West Coast Swing). Findet er keines, legt
    er das Issue trotzdem an, mit einem Suchlink; Sie nennen das Profil im Kommentar („Profil ist https://…“). Ob es
    die richtige Person ist und ob sie im DACH-Raum tanzt, sehen Sie selbst nach. Wer schon in der Sammlung steht oder abgelehnt ist, kommt nicht wieder.
 

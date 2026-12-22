@@ -96,4 +96,39 @@ def test_unavailable_model_leaves_the_other_ways_running(data, capsys):
         raise c.ReviewerUnavailable("weg")
 
     assert list(d.persons(world(data), data, down)) == []
-    assert "Tanzende warten" in capsys.readouterr().out
+    assert [p.name for p in d.persons(world(data, routes=sugarpush()), data, down)] == ["Jérôme Speck", "Anna Muster"]
+    assert "Tanzende aus Ankündigungen warten" in capsys.readouterr().out
+
+
+def sugarpush():
+    """Verzeichnis mit einem Profi aus Köln, Anna Muster ohne Ort und einem aus Frankreich."""
+    def pro(home, tagline, *sources):
+        return {"homeBase": home, "taglineDe": tagline, "bioDe": f"Langer Text zu {tagline}", "sources": list(sources), "wsdcDivision": "All-Star"}
+
+    profiles = {"jerome-speck": pro("Köln, Deutschland", "Tanzlehrer", "https://school.example/", "https://www.jeromespeck.example/"),
+                "anna-muster": pro("Deutschland", "Trainerin"), "jean-loin": pro("Frankreich", "Trainer")}
+    return {f"{d.SUGARPUSH}/data/pro-profiles.json": json.dumps({"profiles": profiles}).encode(),
+            f"{d.SUGARPUSH}/de/pros/jerome-speck/": page(title="Jérôme Speck – Workshops | Sugar Push"),
+            f"{d.SUGARPUSH}/de/pros/anna-muster/": page(title="Anna Muster – Workshops | Sugar Push"),
+            f"{d.SUGARPUSH}/de/pros/jean-loin/": page(title="Jean Loin – Workshops | Sugar Push")}
+
+
+def test_directory_adds_dach_pros_and_enriches_announced_people(data):
+    http = world(data, routes=sugarpush())
+    anna, jerome = d.from_people(http, data, names("Anna Muster"))
+    assert (anna.name, anna.region, anna.description) == ("Anna Muster", "Überregional", "Trainerin")
+    assert "Workshop mit Anna Muster" in anna.facts["Fundort"] and "sugarpush.dance" in anna.facts["Fundort"]
+    assert anna.sources == [f"{d.SUGARPUSH}/de/pros/anna-muster/", "https://fest.example/x"]
+    assert (jerome.region, jerome.url) == ("Köln", "https://www.jeromespeck.example/") and jerome.note == ""
+    assert not any("jean-loin" in u for u in http.calls)
+
+
+def test_directory_text_feeds_the_description(data):
+    from wcsnews.describing import material
+    [text] = material(world(data, routes=sugarpush()), dancer(sources=[f"{d.SUGARPUSH}/de/pros/jerome-speck/"]))
+    assert "Köln, Deutschland" in text and "Langer Text zu Tanzlehrer" in text and "WSDC-Division: All-Star" in text
+
+
+@pytest.mark.parametrize("body", [b"<html>", b"[]", b'{"profiles": [1]}', b'{"profiles": {"x": 3}}'])
+def test_broken_directory_counts_as_empty(data, body):
+    assert d.directory(world(data, routes={f"{d.SUGARPUSH}/data/pro-profiles.json": body})) == {}
