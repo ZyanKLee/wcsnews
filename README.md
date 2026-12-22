@@ -114,6 +114,18 @@ sich `CHECKS_PER_SLOT` und `MAX_CHECKS` in `candidates.py` danach einstellen. So
 (`skip_hosts` in `data/blocklist.toml`) schlägt er nie vor. `uv run wcsnews discover --dry-run` zeigt ohne Folgen,
 was er fände.
 
+### Der Aufräumer
+
+`.github/workflows/cleanup.yml` läuft mittwochs früh (und auf Knopfdruck) und schlägt Quellen zum Entfernen vor, je
+Quelle ein Pull Request, höchstens 3 gleichzeitig. Gründe: seit 30 Tagen nicht erreichbar, seit einem Jahr kein
+Beitrag, über 40 % Werbung in den letzten 20 Beiträgen, Kalender ohne kommende Termine.
+
+- **Merge** entfernt den Eintrag. Ist nur der Feed einer Community-Seite still, bleibt die Seite in der Sammlung.
+- **Schließen ohne Merge** behält die Quelle. Der Aufräumer fragt frühestens nach 180 Tagen wieder.
+
+Antwortet eine Quelle nur vorübergehend nicht, geschieht nichts. Seit wann sie stumm ist, vermerkt der tägliche Lauf
+in `data/source-status.json`. `uv run wcsnews cleanup --dry-run` zeigt ohne Folgen, was auffällt.
+
 ## Lokal ausprobieren
 
 ```
