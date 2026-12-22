@@ -22,3 +22,10 @@ name = "Die Tanzeria"
 url = "https://www.tanzschule-speyer.de/"
 reason = "kommerzielle Tanschule - keine Community"
 date = "2026-12-22"
+
+[[rejected]]
+id = "circulo.de"
+name = "CIRCULO"
+url = "https://circulo.de/"
+reason = "kein Event sondern kommerzielle Tanzschule"
+date = "2026-12-22"
