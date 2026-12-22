@@ -86,6 +86,13 @@ description = "ADTV-Tanzlehrer aus Köln auf Advanced-/All-Star-Niveau. Unterric
 check = false
 
 [[site]]
+name = "Joscha Brick"
+url = "https://joschabrick.de/"
+region = "Nürnberg"
+kind = "dancer"
+description = "All-Star-Tänzer & Trainer aus Nürnberg mit starkem Fokus auf Social Dancing & Connection"
+
+[[site]]
 name = "Albatros e.V. Passau"
 url = "https://albatros-passau.de/"
 region = "Passau"
