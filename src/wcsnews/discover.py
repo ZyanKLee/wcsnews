@@ -361,7 +361,10 @@ def run(gh, git, data: Path, client: httpx.Client, judge, today: date) -> list[s
     counts: Counter = Counter()
     log, checked, issues = [], 0, 0
     for found in candidates(client, data):
-        outcome: Outcome = cands.propose(gh, data, found, review=review, today=today)
+        try:
+            outcome: Outcome = cands.propose(gh, data, found, review=review, today=today)
+        except ValueError as error:  # etwa eine Seite, die auf http umleitet: Ein Fund darf den Lauf nicht abbrechen
+            outcome = Outcome("skipped", f"Übersprungen, unbrauchbar ({error}): {found.name}")
         counts[outcome.status] += 1
         log.append(outcome.message)
         if outcome.status != "skipped":

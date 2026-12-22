@@ -218,3 +218,22 @@ def test_run_gives_up_after_budget_and_publishes_rejections_once(data):
     assert "5 von höchstens 5" in log[-1] and "5 abgelehnt" in log[-1]
     assert len([x for x in git.calls if x[0] == "push-main"]) == 1
     assert len([r for r in c.load_rejected(data / "rejected.toml") if "Werbung" in r["reason"]]) == 5
+
+
+def test_run_survives_site_that_redirects_to_http(data):
+    gh, git, _ = run_world(data, ["wcs-gut.example"])
+    write_events(data, [("A", "https://wcs-alt.example/e", "Linz", "party"), ("A2", "https://wcs-alt.example/e", "Linz", "party"),
+                        ("B", "https://wcs-gut.example/e", "Linz", "party")])
+    good = page(title="Gut", body="West Coast Swing in Linz, Österreich")
+
+    def handler(request):
+        url = str(request.url)
+        if url == "https://wcs-alt.example/":
+            return httpx.Response(301, headers={"location": "http://wcs-alt.example/"})
+        if url in ("http://wcs-alt.example/", "https://wcs-gut.example/"):
+            return httpx.Response(200, content=good, headers={"content-type": "text/html"})
+        return httpx.Response(404)
+
+    http = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+    log = d.run(gh, git, data, http, None, TODAY)
+    assert "unbrauchbar" in log[0] and "1 Issues" in log[-1]
