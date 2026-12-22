@@ -1,12 +1,15 @@
-"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id"""
+"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | handle-event | check-data"""
 
 import argparse
+import json
+import os
 import sys
 import tomllib
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from . import candidates as proposals
 from . import community
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
@@ -152,6 +155,40 @@ def youtube_id(args) -> int:
     return 0
 
 
+def github() -> proposals.GitHub:
+    return proposals.GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+
+
+def propose(args) -> int:
+    """Einen Kandidaten als Issue vorschlagen (von Hand oder aus einer JSON-Datei)."""
+    if args.file:
+        found = proposals.Candidate.from_dict(json.loads(Path(args.file).read_text(encoding="utf-8")))
+    else:
+        found = proposals.Candidate(
+            kind=args.kind, name=args.name, url=args.url or "", youtube=args.youtube or "", region=args.region or "",
+            lang=args.lang, description=args.description or "", site_kind=args.site_kind, feed=args.feed or "",
+        )
+    print(proposals.propose(github(), DATA, found))
+    return 0
+
+
+def handle_event(args) -> int:
+    """Auf einen Kommentar im Kandidaten-Issue oder dessen Schließen reagieren (aus dem Workflow)."""
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    result = proposals.handle_event(
+        github(), proposals.Git(), DATA, os.environ["GITHUB_REPOSITORY_OWNER"],
+        os.environ["GITHUB_EVENT_NAME"], event, datetime.now(UTC).date(),
+    )
+    print(result)
+    return 0
+
+
+def check_data(args) -> int:
+    proposals.check_data(DATA)
+    print("Datendateien in Ordnung.")
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="wcsnews")
     commands = parser.add_subparsers(required=True)
@@ -174,6 +211,25 @@ def main() -> None:
     p = commands.add_parser("youtube-id", help="Kanal-ID zu einem @Namen ausgeben")
     p.add_argument("handle")
     p.set_defaults(run=youtube_id)
+
+    p = commands.add_parser("propose", help="Einen neuen Fund als Issue vorschlagen")
+    p.add_argument("--file", help="JSON-Datei mit dem Kandidaten statt der Einzelangaben")
+    p.add_argument("--kind", choices=sorted(proposals.KINDS))
+    p.add_argument("--name")
+    p.add_argument("--url")
+    p.add_argument("--youtube", help="Kanal-ID (UC…), nur bei kind youtube")
+    p.add_argument("--region")
+    p.add_argument("--lang", default="de")
+    p.add_argument("--description")
+    p.add_argument("--site-kind", default="community", choices=sorted(community.KIND_LABELS))
+    p.add_argument("--feed")
+    p.set_defaults(run=propose)
+
+    p = commands.add_parser("handle-event", help="Auf einen Kommentar im Fund-Issue reagieren (Workflow)")
+    p.set_defaults(run=handle_event)
+
+    p = commands.add_parser("check-data", help="Quelldateien prüfen")
+    p.set_defaults(run=check_data)
 
     args = parser.parse_args()
     sys.exit(args.run(args))

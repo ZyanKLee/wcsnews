@@ -1,0 +1,10 @@
+# Abgelehnte Funde. Der Lauf schlägt sie nie wieder vor.
+# Einträge entstehen von selbst: Antwort „nein, weil …“ im Issue oder Schließen des Issues.
+# Wer einen Fund zurückholen will, löscht seinen Block.
+#
+# [[rejected]]
+# id     = "example.org/blog"     # Kanal-ID (youtube:UC…) oder Adresse ohne https://www.
+# name   = "Beispiel"
+# url    = "https://example.org/blog"
+# reason = "überwiegend Werbung"  # optional
+# date   = "2026-12-22"

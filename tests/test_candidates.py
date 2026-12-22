@@ -1,0 +1,264 @@
+import json
+import shutil
+from datetime import date
+from pathlib import Path
+
+import httpx
+import pytest
+
+from wcsnews import candidates as c
+
+REAL_DATA = Path(__file__).parent.parent / "data"
+TODAY = date(2026, 12, 22)
+UC = "UC" + "a" * 22
+
+
+def cand(**kw):
+    base = dict(kind="blog", name="Neuer Blog", url="https://neu.example.org/blog/", region="Wien")
+    return c.Candidate(**{**base, **kw})
+
+
+@pytest.fixture
+def data(tmp_path):
+    for name in ("sources.toml", "community.toml", "calendars.toml", "rejected.toml"):
+        shutil.copy(REAL_DATA / name, tmp_path / name)
+    return tmp_path
+
+
+class FakeGit:
+    def __init__(self):
+        self.calls = []
+
+    def start_branch(self, branch):
+        self.calls.append(("branch", branch))
+
+    def publish_branch(self, message, branch):
+        self.calls.append(("push-branch", message, branch))
+
+    def publish_main(self, message, main):
+        self.calls.append(("push-main", message, main))
+
+
+class FakeGitHub:
+    def __init__(self, issues=()):
+        self.issues = list(issues)
+        self.log = []
+
+    def default_branch(self):
+        return "main"
+
+    def open_candidates(self):
+        return self.issues
+
+    def create_issue(self, title, body):
+        issue = {"number": 40 + len(self.issues), "title": title, "body": body}
+        self.issues.append(issue)
+        self.log.append(("issue", title))
+        return issue
+
+    def comment(self, number, text):
+        self.log.append(("comment", number, text))
+
+    def add_label(self, number, label):
+        self.log.append(("label", number, label))
+
+    def close(self, number):
+        self.log.append(("close", number))
+
+    def create_pr(self, head, base, title, body):
+        self.log.append(("pr", head, base, title, body))
+        return {"number": 77}
+
+
+def issue_for(cd, number=5, labels=("kandidat",), user="github-actions[bot]", state="open"):
+    return {"number": number, "body": c.issue_body(cd), "state": state, "user": {"login": user},
+            "labels": [{"name": name} for name in labels]}
+
+
+def event(issue, text=None, sender="ZyanKLee", action="created"):
+    e = {"issue": issue, "sender": {"login": sender}, "action": action}
+    if text is not None:
+        e["comment"] = {"body": text}
+    return e
+
+
+# --- Daten und Einträge ---
+
+
+def test_real_data_files_load():
+    c.check_data(REAL_DATA)
+
+
+@pytest.mark.parametrize("candidate,filename,needle", [
+    (cand(kind="youtube", youtube=UC, url=""), "sources.toml", f'youtube = "{UC}"'),
+    (cand(), "sources.toml", 'kind = "news"'),
+    (cand(kind="community", site_kind="dancer", feed="https://neu.example.org/feed"), "community.toml", 'kind = "dancer"'),
+    (cand(kind="calendar", url="https://neu.example.org/cal.ics"), "calendars.toml", 'format = "ical"'),
+])
+def test_entry_is_appended_and_data_still_loads(data, candidate, filename, needle):
+    block = c.add_entry(data, c.validate(candidate))
+    assert needle in block and block in (data / filename).read_text(encoding="utf-8")
+    c.check_data(data)
+
+
+def test_entry_escapes_quotes_and_newlines(data):
+    c.add_entry(data, c.validate(cand(name='Der "Blog"\nmit Zeilenumbruch')))
+    c.check_data(data)
+    assert 'Der \\"Blog\\" mit Zeilenumbruch' in (data / "sources.toml").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("bad", [
+    cand(kind="unsinn"), cand(name=" "), cand(url="http://x.example/"), cand(url=""),
+    cand(kind="youtube", youtube="UCkurz", url=""), cand(kind="community", region=""),
+    cand(kind="community", site_kind="shop"),
+])
+def test_validate_rejects(bad):
+    with pytest.raises(ValueError):
+        c.validate(bad)
+
+
+def test_identity_ignores_scheme_www_slash_and_case():
+    assert c.normalize_url("https://WWW.Example.org/Blog/") == c.normalize_url("https://example.org/blog")
+    assert c.identities(cand(kind="youtube", youtube=UC)) == {f"youtube:{UC}", "neu.example.org/blog"}
+
+
+def test_known_identities_cover_sources_sites_calendars_and_rejected(data):
+    c.add_rejected(data, cand(), "Werbung", TODAY)
+    known = c.known_identities(data)
+    assert "wcsstuttgart.dance/feed.xml" in known and "wcsstuttgart.dance/calendar.ics" in known
+    assert "neu.example.org/blog" in known
+
+
+# --- Karte ---
+
+
+def test_card_round_trips_and_resists_markup_injection():
+    evil = cand(name="X --> <script>", description="@alle |Tabelle|", titles=["@bot", "a --> b"],
+                facts={"Werbeanteil": "5 %"})
+    body = c.issue_body(evil)
+    assert c.read_marker(body).name == "X --> <script>"
+    visible = body.split("-->", 1)[1]
+    assert "@alle" not in visible and "@\u200balle" in visible and "@bot" not in visible
+    assert body.startswith("<!-- wcsnews-candidate ") and "-->" not in body.split("-->", 1)[0]
+
+
+def test_backticks_in_name_cannot_break_out_of_code_block():
+    body = c.issue_body(cand(name="Böse ```\n**fett**"))
+    assert "````toml" in body and c.read_marker(body).name == "Böse ``` **fett**"
+
+
+def test_card_without_marker_is_refused():
+    with pytest.raises(ValueError):
+        c.read_marker("Hallo")
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("ok", ("ok", "")), ("OK 👍", ("ok", "")), ("ja.", ("ok", "")),
+    ("nein", ("nein", "")), ("Nein, weil Werbung", ("nein", "Werbung")), ("nein - zu kommerziell", ("nein", "zu kommerziell")),
+    ("ok, aber ändere die Stadt", ("unklar", "")), ("vielleicht", ("unklar", "")), ("", ("unklar", "")),
+])
+def test_parse_reply(text, expected):
+    assert c.parse_reply(text) == expected
+
+
+# --- Vorschlag ---
+
+
+def test_propose_creates_issue(data):
+    gh = FakeGitHub()
+    assert "Issue #" in c.propose(gh, data, cand())
+    assert gh.log == [("issue", "Blog oder Newsletter: Neuer Blog")]
+
+
+def test_propose_skips_known_rejected_open_and_over_limit(data):
+    gh = FakeGitHub()
+    assert "schon bekannt" in c.propose(gh, data, cand(url="https://wcsstuttgart.dance/feed.xml"))
+    c.add_rejected(data, cand(), "Werbung", TODAY)
+    assert "schon bekannt" in c.propose(gh, data, cand())
+    other = cand(name="Anderer", url="https://anders.example.org/")
+    assert "Issue #" in c.propose(gh, data, other)
+    assert "schon als Issue" in c.propose(gh, data, other)
+    assert "warten schon" in c.propose(gh, data, cand(name="Dritter", url="https://dritter.example.org/"), limit=1)
+    assert len(gh.issues) == 1
+
+
+# --- Antwort ---
+
+
+def test_ok_opens_pr_with_closes_and_labels_issue(data):
+    gh, git, issue = FakeGitHub(), FakeGit(), issue_for(cand())
+    c.handle_event(gh, git, data, "ZyanKLee", "issue_comment", event(issue, "ok"), TODAY)
+    assert git.calls == [("branch", "kandidat/5"), ("push-branch", "Quelle aufnehmen: Neuer Blog", "kandidat/5")]
+    kind, head, base, title, body = gh.log[0]
+    assert (kind, head, base) == ("pr", "kandidat/5", "main") and "Closes #5" in body
+    assert ("label", 5, "angenommen") in gh.log
+    assert "neu.example.org/blog" in (data / "sources.toml").read_text(encoding="utf-8")
+
+
+def test_nein_records_reason_pushes_main_and_closes(data):
+    gh, git, issue = FakeGitHub(), FakeGit(), issue_for(cand())
+    c.handle_event(gh, git, data, "ZyanKLee", "issue_comment", event(issue, "nein, weil Werbung"), TODAY)
+    assert git.calls == [("push-main", "Abgelehnt: Neuer Blog", "main")]
+    assert [e[0] for e in gh.log] == ["label", "comment", "close"] and ("label", 5, "abgelehnt") in gh.log
+    [entry] = c.load_rejected(data / "rejected.toml")
+    assert entry["reason"] == "Werbung" and entry["id"] == "neu.example.org/blog"
+
+
+def test_closing_without_comment_rejects_without_reason(data):
+    gh, git, issue = FakeGitHub(), FakeGit(), issue_for(cand(), state="closed")
+    c.handle_event(gh, git, data, "ZyanKLee", "issues", event(issue, action="closed"), TODAY)
+    assert c.load_rejected(data / "rejected.toml")[0].get("reason") is None and ("close", 5) in gh.log
+
+
+def test_unclear_reply_gets_hint_and_changes_nothing(data):
+    gh, git, issue = FakeGitHub(), FakeGit(), issue_for(cand())
+    c.handle_event(gh, git, data, "ZyanKLee", "issue_comment", event(issue, "ok, aber Stadt Linz"), TODAY)
+    assert git.calls == [] and gh.log == [("comment", 5, c.HINT)]
+
+
+@pytest.mark.parametrize("kw", [
+    dict(sender="fremder"),                      # nicht der Inhaber
+])
+def test_stranger_is_ignored(data, kw):
+    gh, git = FakeGitHub(), FakeGit()
+    result = c.handle_event(gh, git, data, "ZyanKLee", "issue_comment", event(issue_for(cand()), "ok", **kw), TODAY)
+    assert "Ignoriert" in result and git.calls == [] and gh.log == []
+
+
+@pytest.mark.parametrize("issue", [
+    issue_for(cand(), labels=("kandidat", "angenommen")),   # PR läuft schon, Merge schließt das Issue
+    issue_for(cand(), labels=("kandidat", "abgelehnt")),
+    issue_for(cand(), labels=()),                            # kein Fund
+    issue_for(cand(), user="ZyanKLee"),                     # nicht vom Automaten angelegt
+    {**issue_for(cand()), "pull_request": {}},               # PR statt Issue
+])
+def test_other_issues_are_ignored(data, issue):
+    gh, git = FakeGitHub(), FakeGit()
+    for name, e in [("issue_comment", event(issue, "ok")), ("issues", event(issue, action="closed"))]:
+        assert "Ignoriert" in c.handle_event(gh, git, data, "ZyanKLee", name, e, TODAY)
+    assert git.calls == [] and gh.log == []
+
+
+def test_broken_data_after_edit_stops_before_any_push(data, monkeypatch):
+    monkeypatch.setattr(c, "check_data", lambda d: (_ for _ in ()).throw(ValueError("kaputt")))
+    gh, git = FakeGitHub(), FakeGit()
+    with pytest.raises(ValueError):
+        c.handle_event(gh, git, data, "ZyanKLee", "issue_comment", event(issue_for(cand()), "ok"), TODAY)
+    assert git.calls == [("branch", "kandidat/5")] and gh.log == []
+
+
+# --- GitHub-Schnittstelle ---
+
+
+def test_github_client_sends_expected_requests():
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.path, json.loads(request.content or b"null")))
+        return httpx.Response(200, json=[{"number": 1}, {"number": 2, "pull_request": {}}])
+
+    client = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(handler))
+    gh = c.GitHub("o/r", "token", client)
+    assert gh.open_candidates() == [{"number": 1}]
+    gh.close(1)
+    assert seen[1] == ("PATCH", "/repos/o/r/issues/1", {"state": "closed", "state_reason": "not_planned"})

@@ -70,6 +70,24 @@ wenn man sie öffnet.
   eintragen.
 - Community-Seite: Block `[[site]]` in `community.toml`.
 
+## Neue Quellen vorschlagen und aufnehmen
+
+Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. Der Ablauf:
+
+1. **Vorschlag:** Ein Fund wird als Issue mit Etikett `kandidat` angelegt, mit Karte (Art, Adresse, Ort,
+   Beispieltitel) und dem fertigen Eintrag. Von Hand geht das unter *Actions → Kandidaten → Run workflow*
+   oder mit `uv run wcsnews propose …`. Höchstens 5 Funde warten gleichzeitig auf eine Antwort; Schon-Bekanntes
+   und Abgelehntes schlägt der Lauf nicht vor.
+2. **Antwort im Issue** (nur vom Inhaber des Repos):
+   - `ok` legt einen Pull Request mit dem Eintrag an. Gemergt wird von Hand; das Merge schließt das Issue.
+   - `nein` oder `nein, weil …` trägt den Fund in `data/rejected.toml` ein und schließt das Issue.
+   - Das Issue ohne Kommentar schließen wirkt wie `nein` ohne Grund.
+   - Alles andere beantwortet der Automat mit einem Hinweis und ändert nichts.
+3. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.
+
+Einmalig nötig: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and
+approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
+
 ## Lokal ausprobieren
 
 ```
