@@ -31,8 +31,8 @@ Regeln der Sammlung:
   willkommen. Das gilt auch für Tanzschulen und Tanzende mit eigenen Kursen.
 - Der Fund muss sich um Veranstaltungen, Tanzende oder Gruppen im deutschsprachigen Raum drehen. Die Sprache
   der Beiträge darf auch Englisch sein.
-- Es muss dort West Coast Swing geben. Eine Tanzschule, die auch andere Tänze lehrt, ist willkommen, wenn sie
-  dafür Partys, Kurse oder Workshops anbietet. Die Zeile "Termine, etwa" nennt Termine aus unseren Kalendern.
+- Es muss um West Coast Swing gehen, nicht nur um Tanz im Allgemeinen. Die Zeile "Termine, etwa" nennt Termine
+  aus unseren Kalendern.
 - Dass eine Seite nicht lesbar war, ist kein Grund zum Ablehnen.
 - Im Zweifel "ok": Der Inhaber sieht jeden Fund noch einmal und entscheidet selbst. Lehne nur ab, was die
   Angaben klar belegen.

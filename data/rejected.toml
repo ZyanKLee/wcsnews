@@ -8,3 +8,10 @@
 # url    = "https://example.org/blog"
 # reason = "überwiegend Werbung"  # optional
 # date   = "2026-12-22"
+
+[[rejected]]
+id = "hepcatclub.com"
+name = "Hep Cat Club"
+url = "https://hepcatclub.com/"
+reason = "Die Angaben beschreiben eine Tanzschule, die hauptsächlich ihre vielfältigen Tanzkurse bewirbt."
+date = "2026-12-22"

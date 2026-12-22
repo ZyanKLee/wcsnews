@@ -216,7 +216,7 @@ def test_free_text_changes_the_card_and_says_what_changed(data):
     gh, _ = comment_event(issue_for(cand(kind="community", region="Wien")), "Die Stadt ist Linz", FakeReviser({"region": "Linz"}), data)
     [(number, title, body)] = gh.updated
     assert number == 5 and c.read_marker(body).region == "Linz"
-    assert gh.log == [("comment", 5, "Geändert: Ort: Wien → Linz")]
+    assert gh.log == [("comment", 5, "Geändert: Ort: Wien → Linz. Passt es so, antworten Sie mit `ok`.")]
 
 
 def test_invalid_or_duplicate_change_is_refused_and_card_stays(data):

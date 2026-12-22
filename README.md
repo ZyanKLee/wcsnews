@@ -93,6 +93,8 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
    gleich in `rejected.toml`, ohne Issue. Dazwischen und bei fehlendem Beleg entscheidet Copilot (Stufe 2) mit
    der Werberegel dieses Projekts; das Issue trägt dann den Hinweis „Grenzfall: …“. Ist Copilot nicht erreichbar,
    wartet der Fund bis zum nächsten Lauf, er kommt nie ungeprüft durch.
+   Blieb ein Kommentar unbeantwortet, etwa nach einem gescheiterten Lauf, holt ihn der nächste Lauf von *Kandidaten*
+   oder *Entdecker* nach.
 4. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.
 
 Einmalig nötig: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and

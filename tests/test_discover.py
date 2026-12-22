@@ -47,8 +47,9 @@ def client(routes):
 
 @pytest.fixture
 def data(tmp_path):
-    for name in ("sources.toml", "community.toml", "calendars.toml", "rejected.toml", "blocklist.toml", "geocache.json"):
+    for name in ("sources.toml", "community.toml", "calendars.toml", "blocklist.toml", "geocache.json"):
         shutil.copy(REAL_DATA / name, tmp_path / name)
+    (tmp_path / "rejected.toml").write_text("# leer\n", encoding="utf-8")  # die echte Datei füllt der Automat
     return tmp_path
 
 
