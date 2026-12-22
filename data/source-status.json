@@ -7,6 +7,10 @@
   "checked": "2026-12-22",
   "down_since": null
  },
+ "https://dresden.network/@WCS_Dresden.rss": {
+  "checked": "2026-12-22",
+  "down_since": null
+ },
  "https://fomo.dance/api/calendar/feed": {
   "checked": "2026-12-22",
   "down_since": null
@@ -17,11 +21,11 @@
  },
  "https://wcsstuttgart.dance/calendar.ics": {
   "checked": "2026-12-22",
-  "down_since": null
+  "down_since": "2026-12-22"
  },
  "https://wcsstuttgart.dance/feed.xml": {
   "checked": "2026-12-22",
-  "down_since": null
+  "down_since": "2026-12-22"
  },
  "https://weekenders.dance/events.json": {
   "checked": "2026-12-22",
