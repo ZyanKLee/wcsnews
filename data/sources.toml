@@ -130,6 +130,12 @@ lang = "de"
 youtube = "UCnfcfLSbQuwLPBqvLUR7-EA"
 
 [[source]]
+name = "West Coast Swing Dresden 🏳️‍🌈 🇪🇺"
+kind = "news"
+lang = "de"
+url = "https://dresden.network/@WCS_Dresden.rss"
+
+[[source]]
 name = "West Coast Swing Regensburg"
 kind = "video"
 lang = "de"
