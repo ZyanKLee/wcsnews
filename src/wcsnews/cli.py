@@ -21,6 +21,8 @@ from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
 from .ical import load_events, save_events, upcoming
 from .manual import load_manual
+from .own_events import SOURCE as OWN_SOURCE
+from .own_events import load_own_events
 from .site import build_site
 from .store import ItemStore, new_items
 
@@ -120,15 +122,22 @@ def collect_events(args) -> int:
             events = without_cities(events, calendar.get("exclude_cities", []))
             events = [e for e in events if e.type not in types.excluded()]
             found[name] = [locate(e, geocoder) for e in upcoming(events, today)]
+        try:
+            own = load_own_events(DATA / "termine.ics", types, today)
+        except ValueError as error:  # ein Tippfehler hält die anderen Termine nicht auf
+            print(f"::warning::{error}")
+            own = [e for e in kept if e.source == OWN_SOURCE]
+        own = [locate(e, geocoder) for e in upcoming(own, today)]
         geocoder.save()
     local = [e for c in calendars if c["role"] == "local" for e in found[c["name"]]]
     fallback = [e for c in calendars if c["role"] == "fallback" for e in found[c["name"]]]
     cover = {c["name"]: c.get("covers_km", DEFAULT_COVER_KM) for c in calendars}
-    events = upcoming(merge(local, fallback, cover), today)
+    events = upcoming(merge(local, fallback, cover, own), today)
     save_events(path, events, today)
     for calendar in calendars:
         shown = sum(e.source == calendar["name"] for e in events)
         print(f"{calendar['name']}: {len(found[calendar['name']])} gelesen, {shown} gezeigt")
+    print(f"Von Hand eingetragen: {len(own)}")
     return 0
 
 
@@ -229,12 +238,16 @@ def slots(args) -> int:
     return 0
 
 
+def site_probe() -> discovering.Probe:
+    return discovering.Probe(make_client(), DATA)
+
+
 def handle_event(args) -> int:
     """Auf einen Kommentar im Kandidaten-Issue oder dessen Schließen reagieren (aus dem Workflow)."""
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     result = proposals.handle_event(
         github(), proposals.Git(), DATA, os.environ["GITHUB_REPOSITORY_OWNER"],
-        os.environ["GITHUB_EVENT_NAME"], event, datetime.now(UTC).date(), reviser=Copilot(),
+        os.environ["GITHUB_EVENT_NAME"], event, datetime.now(UTC).date(), reviser=Copilot(), probe=site_probe(),
     )
     print(result)
     return 0
@@ -243,7 +256,7 @@ def handle_event(args) -> int:
 def answer_open(args) -> int:
     """Kommentare nachholen, auf die noch keine Antwort kam. Setzt den Arbeitsordner auf main zurück (nur im Workflow)."""
     log, ok = proposals.answer_all(github(), proposals.Git(), DATA, os.environ["GITHUB_REPOSITORY_OWNER"],
-                                   datetime.now(UTC).date(), reviser=Copilot())
+                                   datetime.now(UTC).date(), reviser=Copilot(), probe=site_probe())
     print("\n".join(log))
     return 0 if ok else 1
 

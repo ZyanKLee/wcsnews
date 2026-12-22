@@ -204,11 +204,11 @@ class FakeReviser:
         return self.changes
 
 
-def comment_event(gh_issue, text, reviser, data, gh=None):
+def comment_event(gh_issue, text, reviser, data, gh=None, probe=None):
     gh = gh or FakeGitHub()
     gh.updated = []
     gh.update_issue = lambda n, title, body: gh.updated.append((n, title, body))
-    out = c.handle_event(gh, FakeGit(), data, "ZyanKLee", "issue_comment", event(gh_issue, text), TODAY, reviser=reviser)
+    out = c.handle_event(gh, FakeGit(), data, "ZyanKLee", "issue_comment", event(gh_issue, text), TODAY, reviser=reviser, probe=probe)
     return gh, out
 
 
