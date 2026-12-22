@@ -138,7 +138,7 @@ def test_links_find_youtube_and_wcs_pages_but_not_referrals_or_known(data):
     yt = f'<html><head><meta property="og:title" content="Swing Kanal"><link rel="canonical" href="https://www.youtube.com/channel/{UC}"></head></html>'.encode()
     http = client({"https://wcs-start.example/": start, "https://www.youtube.com/@swingkanal": yt,
                    "https://wcs-nachbar.example/": page(title="Nachbarn", body="Leipzig")})
-    found = list(d.from_links(http, data, PLACES, []))
+    found = [f for channels in (True, False) for f in d.from_links(http, data, PLACES, [], channels=channels)]
     assert [(f.kind, f.youtube or f.url) for f in found] == [("youtube", UC), ("community", "https://wcs-nachbar.example/")]
     assert found[0].name == "Swing Kanal" and found[0].facts["Fundort"].startswith("Verlinkt von")
 
@@ -201,9 +201,9 @@ def run_world(data, hosts, slots_taken=0):
 
 
 def test_run_stops_when_slots_are_full(data):
-    gh, git, http = run_world(data, [f"wcs{n}.example" for n in range(6)], slots_taken=3)
+    gh, git, http = run_world(data, [f"wcs{n}.example" for n in range(6)], slots_taken=1)
     log = d.run(gh, git, data, http, None, TODAY)
-    assert [e[0] for e in gh.log].count("issue") == 2 and "2 Issues" in log[-1]
+    assert [e[0] for e in gh.log].count("issue") == 2 and "2 Issues" in log[-1]  # von 4 freien Plätzen gehören 2 den Tanzenden
 
 
 def test_run_gives_up_after_budget_and_publishes_rejections_once(data):
@@ -214,9 +214,9 @@ def test_run_gives_up_after_budget_and_publishes_rejections_once(data):
     for h in hosts:
         routes[f"https://{h}/"] = page(title=h, feed=f"https://{h}/feed")
         routes[f"https://{h}/feed"] = rss(title="Swing Kurs {i}: 20 % Rabatt")
-    gh, git = FakeGitHub([issue_for(d.Candidate(kind="blog", name=f"B{n}", url=f"https://b{n}.example/"), number=n) for n in range(1, 5)]), FakeGit()
+    gh, git = FakeGitHub([issue_for(d.Candidate(kind="blog", name=f"B{n}", url=f"https://b{n}.example/"), number=n) for n in range(1, 3)]), FakeGit()
     log = d.run(gh, git, data, client(routes), None, TODAY)
-    assert "5 von höchstens 5" in log[-1] and "5 abgelehnt" in log[-1]
+    assert "Geprüft 5:" in log[-1] and "5 abgelehnt" in log[-1]
     assert len([x for x in git.calls if x[0] == "push-main"]) == 1
     assert len([r for r in c.load_rejected(data / "rejected.toml") if "Werbung" in r["reason"]]) == 5
 

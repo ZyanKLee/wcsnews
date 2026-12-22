@@ -1,9 +1,12 @@
 """Der Entdecker: findet neue Quellen und schlägt sie als Issue vor.
 
-Drei Wege, alle ohne Zugangsschlüssel und ohne Sprachmodell:
+Die Wege, alle ohne Zugangsschlüssel:
   Lücke      Städte mit Terminen, aber ohne Community-Eintrag: die Seite des Veranstalters aus den Terminen
   Graph      Links auf den Seiten der bekannten Quellen (Partner, Empfehlungen, Kanäle auf YouTube)
   Verzeichnis die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender)
+  Suche      YouTube-Kanäle und Websuche
+  Tanzende   Namen aus Termintiteln und von Team-Seiten der Sammlung (liest das Sprachmodell), dazu das Profil
+Für Tanzende und YouTube-Kanäle hält der Lauf Plätze frei, damit Veranstalter sie nicht verdrängen.
 Jeder Weg liefert Kandidaten einzeln und erst, wenn der Lauf nach dem nächsten verlangt. Ein Lauf sucht nur,
 wenn Platz für ein neues Issue ist, und gibt auf, wenn das Prüfbudget aufgebraucht ist (siehe candidates.py).
 """
@@ -14,7 +17,7 @@ import json
 import re
 import tomllib
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -24,7 +27,7 @@ import httpx
 
 from . import candidates as cands
 from . import community
-from .candidates import Candidate, Outcome
+from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, person_ids
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
 from .review import ACTIVE_DAYS, CHALLENGE, EVENTS_FACT, WCS, check, find_place, german_share, load_blocklist, load_places
@@ -237,8 +240,9 @@ def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: 
             yield found
 
 
-def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str]) -> Iterator[Candidate]:
-    """Links auf den Seiten der bekannten Quellen: YouTube-Kanäle und Seiten, die nach West Coast Swing aussehen."""
+def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str], channels: bool) -> Iterator[Candidate]:
+    """Links auf den Seiten der bekannten Quellen. channels=True: YouTube-Kanäle, sonst Seiten, die nach West Coast
+    Swing aussehen."""
     known = known_hosts(data)
     pages = [s["url"] for s in community.load_sites(data / "community.toml")]
     seen_channels, seen_hosts = set(), set()
@@ -248,14 +252,14 @@ def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: l
             continue
         for href, label in page.links:
             if YOUTUBE_CHANNEL.match(href):
-                if href in seen_channels:
+                if not channels or href in seen_channels:
                     continue
                 seen_channels.add(href)
                 if found := youtube_candidate(client, href, f"Verlinkt von {page.site_name or site_name(page)}"):
                     yield found
                 continue
             host = host_of(href)
-            if host in known or host in seen_hosts or host == host_of(url) or is_skipped(href, skip_hosts):
+            if channels or host in known or host in seen_hosts or host == host_of(url) or is_skipped(href, skip_hosts):
                 continue
             if not WCS.search(f"{host} {label}"):  # nicht die ganze Adresse: Verweise tragen oft den Namen der Quelle
                 continue
@@ -315,8 +319,8 @@ def search_web(client: httpx.Client, query: str) -> list[tuple[str, str]]:
 
 def from_search(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str], gap_cities: list[str],
                 gaps: bool) -> Iterator[Candidate]:
-    """gaps=True: Websuche nach Städten ohne Community. Sonst: YouTube-Suche, dann allgemeine Websuche."""
-    known, ids = known_hosts(data), {i for i in cands.known_identities(data) if i.startswith("youtube:")}
+    """gaps=True: Websuche nach Städten ohne Community. Sonst die allgemeine Websuche."""
+    known = known_hosts(data)
     seen: set[str] = set()
 
     def sites(query: str, region: str, origin: str) -> Iterator[Candidate]:
@@ -332,6 +336,14 @@ def from_search(client: httpx.Client, data: Path, places: set[str], skip_hosts: 
         for city in gap_cities[:GAP_CITIES]:
             yield from sites(f'"West Coast Swing" {city}', city, f"Websuche nach {city}, dort noch keine Community")
         return
+    for query in WEB_QUERIES:
+        yield from sites(query, "", f"Websuche „{query}“")
+
+
+def from_youtube(client: httpx.Client, data: Path) -> Iterator[Candidate]:
+    """Kanäle der YouTube-Suche."""
+    ids = {i for i in cands.known_identities(data) if i.startswith("youtube:")}
+    seen: set[str] = set()
     for query in YOUTUBE_QUERIES:
         for url in search_youtube(client, query):
             channel = "youtube:" + url.rsplit("/", 1)[1]
@@ -340,8 +352,92 @@ def from_search(client: httpx.Client, data: Path, places: set[str], skip_hosts: 
             seen.add(channel)
             if found := youtube_candidate(client, url, f"YouTube-Suche „{query}“"):
                 yield found
-    for query in WEB_QUERIES:
-        yield from sites(query, "", f"Websuche „{query}“")
+
+
+# --- Tanzende ---------------------------------------------------------------------------------
+
+TEAM_LINK = re.compile(r"\b(team|trainer|lehrer|tanzlehrer|teachers?|staff)\b", re.IGNORECASE)
+TEAM_TEXT = 6000  # so viele Zeichen einer Team-Seite liest das Modell
+ROLES = {"teacher": "Unterrichtet West Coast Swing.", "dj": "Legt bei West-Coast-Swing-Events auf.",
+         "judge": "Ist bei West-Coast-Swing-Wettbewerben als Judge im Einsatz."}
+People = Callable[[list[str]], list[tuple[str, int, str]]]  # siehe Copilot.people
+
+
+@dataclass
+class Notice:
+    """Eine Ankündigung, in der Namen stehen können."""
+    text: str
+    origin: str
+    url: str
+    region: str = "Überregional"  # wo jemand wohnt, verrät ein Termin nicht
+
+
+def notices(client: httpx.Client, data: Path) -> list[Notice]:
+    """Titel der kommenden Termine und Team-Seiten der Gruppen und Vereine in der Sammlung."""
+    path, found = data / "events.json", {}
+    for e in json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []:
+        when = f"{date.fromisoformat(e['day']):%d.%m.%Y}" + (f", {e['city']}" if e.get("city") else "")
+        found.setdefault(e["title"], Notice(e["title"], f"Angekündigt in „{e['title']}“ ({when})", e["url"]))
+    teams = []
+    for site in community.load_sites(data / "community.toml"):
+        page = read_page(client, site["url"]) if site["kind"] in {"community", "club"} else None
+        if page is None:
+            continue
+        link = next((u for u, text in page.links if host_of(u) == host_of(page.url)
+                     and TEAM_LINK.search(f"{urlsplit(u).path} {text}") and not re.search(r"\.(jpe?g|png|webp|pdf)$", u, re.I)), None)
+        if link and (team := read_page(client, link)) and team.text:
+            teams.append(Notice(team.text[:TEAM_TEXT], f"Auf der Team-Seite von {site['name']}", link, site["region"]))
+    return [*found.values(), *teams]
+
+
+def find_profile(client: httpx.Client, name: str, pages: list[str]) -> str:
+    """Eigenes Profil einer Person: ein Link, der ihren Namen trägt, sonst ein YouTube-Kanal genau dieses Namens, der
+    West Coast Swing zeigt. Eine Websuche nach Namen liefert Programmen nur Unsinn. Leer, wenn nichts sicher passt."""
+    words = re.findall(r"[a-z0-9]+", fold(name))
+    for url in pages:
+        page = read_page(client, url)
+        for href, text in page.links if page else []:
+            if host_of(href) == host_of(url) or re.search(r"/(p|reels?|share|events|watch)\b", href):
+                continue
+            own = host_of(href) in {"instagram.com", "youtube.com"} or words[-1] in fold(host_of(href))
+            if own and all(w in re.sub(r"[^a-z0-9]", "", fold(href + text)) for w in words):
+                return href.split("?")[0]
+    for url in search_youtube(client, f"{name} West Coast Swing")[:5]:
+        channel = youtube_candidate(client, url, "")
+        if channel is None or not set(words) <= set(re.findall(r"[a-z0-9]+", fold(channel.name))):
+            continue
+        try:
+            posts = fetch_source(client, {"name": name, "youtube": channel.youtube, "review": True})
+        except (SourceUnavailable, TemporaryFailure, httpx.HTTPError):
+            posts = []
+        if WCS.search(" ".join([channel.name, channel.description, *(p.title for p in posts)])):  # sonst ein Namensvetter
+            return url
+    return ""
+
+
+def from_people(client: httpx.Client, data: Path, people: People | None) -> Iterator[Candidate]:
+    """Tanzende, die öffentlich angekündigt sind, die mit den meisten Ankündigungen zuerst."""
+    if people is None:
+        return
+    texts = notices(client, data)
+    try:
+        found = people([n.text for n in texts]) if texts else []
+    except ReviewerUnavailable as error:
+        print(f"::warning::Tanzende warten auf den nächsten Lauf: {error}")
+        return
+    known, by_name = cands.known_identities(data), {}
+    for name, source, role in found:
+        by_name.setdefault(min(person_ids(name)), (name, role, []))[2].append(texts[source])
+    for ident, (name, role, where) in sorted(by_name.items(), key=lambda item: -len(item[1][2])):
+        if ident in known:
+            continue
+        profile = find_profile(client, name, list(dict.fromkeys(n.url for n in where))[:3])
+        search = "https://www.google.com/search?q=" + quote(f'"{name}" "West Coast Swing" instagram')
+        yield Candidate(
+            kind="community", site_kind="dancer", name=name, url=profile, description=ROLES.get(role, ""),
+            region=next((n.region for n in where if n.region != "Überregional"), "Überregional"),
+            facts={"Fundort": " · ".join(n.origin for n in where[:3]), "Zum Nachsehen": search},
+            note="" if profile else "Profil nicht gefunden. Nennen Sie es im Kommentar: „Profil ist https://…“")
 
 
 def gap_cities(data: Path, skip_hosts: list[str]) -> list[str]:
@@ -353,11 +449,40 @@ def gap_cities(data: Path, skip_hosts: list[str]) -> list[str]:
     return [city for city, _ in counts.most_common() if city not in covered]
 
 
+def _in_turn(*ways: Iterator[Candidate]) -> Iterator[Candidate]:
+    """Reihum aus jedem Weg ein Fund, damit der erste die anderen nicht verdrängt."""
+    waiting = list(ways)
+    while waiting:
+        for way in list(waiting):
+            if (found := next(way, None)) is None:
+                waiting.remove(way)
+            else:
+                yield found
+
+
+def persons(client: httpx.Client, data: Path, people: People | None) -> Iterator[Candidate]:
+    """Tanzende und YouTube-Kanäle, abwechselnd."""
+    skip = load_blocklist(data / "blocklist.toml", "skip_hosts")
+
+    def channels() -> Iterator[Candidate]:
+        yield from from_links(client, data, set(), skip, channels=True)
+        yield from from_youtube(client, data)
+
+    yield from _once(_in_turn(from_people(client, data, people), channels()))
+
+
 def candidates(client: httpx.Client, data: Path) -> Iterator[Candidate]:
-    """Alle Wege in der Reihenfolge ihres Nutzens, jeder Fund nur einmal, auch wenn mehrere Wege ihn kennen."""
+    """Alle Wege zu Seiten in der Reihenfolge ihres Nutzens."""
+    yield from _once(_all_ways(client, data))
+
+
+def _once(ways: Iterator[Candidate]) -> Iterator[Candidate]:
+    """Jeder Fund nur einmal, auch wenn mehrere Wege ihn kennen."""
     seen: set[str] = set()
-    for found in _all_ways(client, data):
-        ids = cands.identities(found) | {host_of(u) for u in (found.url, found.feed) if u}
+    for found in ways:
+        ids = cands.identities(found)
+        if not is_person(found):  # bei Tanzenden wäre der Host oft instagram.com
+            ids = ids | {host_of(u) for u in (found.url, found.feed) if u}
         if ids & seen:
             continue
         seen |= ids
@@ -371,7 +496,7 @@ def _all_ways(client: httpx.Client, data: Path) -> Iterator[Candidate]:
     cities = gap_cities(data, skip)
     yield from from_events(client, data, places, skip, gaps=True)
     yield from from_search(client, data, places, skip, cities, gaps=True)
-    yield from from_links(client, data, places, skip)
+    yield from from_links(client, data, places, skip, channels=False)
     yield from from_events(client, data, places, skip, gaps=False)
     yield from from_search(client, data, places, skip, cities, gaps=False)
 
@@ -379,33 +504,50 @@ def _all_ways(client: httpx.Client, data: Path) -> Iterator[Candidate]:
 # --- Der Lauf ---------------------------------------------------------------------------------
 
 
-def run(gh, git, data: Path, client: httpx.Client, judge, today: date) -> list[str]:
+PERSON_SLOTS = 2  # so viele der MAX_OPEN Plätze bleiben Tanzenden und YouTube-Kanälen vorbehalten
+
+
+def _is_personal(c: Candidate) -> bool:
+    return is_person(c) or c.kind == "youtube"
+
+
+def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: People | None = None) -> list[str]:
     """Sucht, prüft und schlägt vor, solange Platz und Budget reichen. Gibt Zeilen für das Protokoll zurück."""
     slots = cands.free_slots(gh)
     if slots == 0:
         return [f"Kein Platz für neue Funde ({cands.MAX_OPEN} warten schon), die Suche entfällt."]
-    budget = cands.check_budget(slots)
+    taken = sum(_is_personal(cands.read_marker(i["body"])) for i in gh.open_candidates() if cands.MARKER.search(i["body"] or ""))
+    for_persons = min(slots, max(0, PERSON_SLOTS - taken))
+    for_sites = max(0, slots - for_persons)
     places, hosts = load_places(data / "geocache.json"), load_blocklist(data / "blocklist.toml")
     review = lambda c: check(c, client, judge, places, hosts, today)  # noqa: E731
     counts: Counter = Counter()
-    log, checked, issues = [], 0, 0
-    for found in candidates(client, data):
+    log, checked = [], 0
+
+    def fill(found_ones: Iterator[Candidate], places_left: int) -> None:
+        nonlocal checked
+        budget, issues = cands.check_budget(places_left), 0
+        while issues < places_left and budget > 0 and (found := next(found_ones, None)) is not None:
+            outcome = attempt(found)
+            counts[outcome.status] += 1
+            log.append(outcome.message)
+            checked += outcome.status != "skipped"
+            budget -= outcome.status != "skipped"
+            issues += outcome.status == "issue"
+
+    def attempt(found: Candidate) -> Outcome:
         try:
-            outcome: Outcome = cands.propose(gh, data, found, review=review, today=today)
+            return cands.propose(gh, data, found, review=review, today=today)
         except ValueError as error:  # etwa eine Seite, die auf http umleitet: Ein Fund darf den Lauf nicht abbrechen
-            outcome = Outcome("skipped", f"Übersprungen, unbrauchbar ({error}): {found.name}")
-        counts[outcome.status] += 1
-        log.append(outcome.message)
-        if outcome.status != "skipped":
-            checked += 1
-        issues += outcome.status == "issue"
-        if issues >= slots or checked >= budget:
-            break
+            return Outcome("skipped", f"Übersprungen, unbrauchbar ({error}): {found.name}")
+
+    fill(persons(client, data, people), for_persons)
+    fill(candidates(client, data), for_sites)
     if counts["rejected"]:
         git.publish_main(f"Abgelehnt: {counts['rejected']} neue Funde", gh.default_branch())
     log.append(
-        f"Geprüft {checked} von höchstens {budget}: {counts['issue']} Issues, {counts['rejected']} abgelehnt, "
-        f"{counts['waiting']} wartend, {counts['skipped']} übersprungen (Platz für {slots})."
+        f"Geprüft {checked}: {counts['issue']} Issues, {counts['rejected']} abgelehnt, "
+        f"{counts['waiting']} wartend, {counts['skipped']} übersprungen (Platz für {slots}, davon {for_persons} für Tanzende und Kanäle)."
     )
     return log
 
@@ -419,6 +561,10 @@ class Probe:
     def verify(self, c: Candidate, changed) -> None:
         """Wirft ValueError, wenn die Adresse nicht hält, was die Art des Funds verspricht."""
         changed = set(changed)
+        if is_person(c) and host_of(c.url) == "instagram.com":
+            if not urlsplit(c.url).path.strip("/"):
+                raise ValueError("Die Adresse nennt kein Profil")
+            return  # Instagram zeigt Programmen nur die Anmeldeseite
         try:
             if c.kind == "calendar" and changed & {"kind", "url"}:
                 response = self.client.get(c.url)
@@ -437,7 +583,7 @@ class Probe:
             raise ValueError(f"Die Adresse lässt sich nicht lesen ({error})") from error
 
     def facts(self, c: Candidate) -> list[str]:
-        if not c.url:
+        if not c.url or is_person(c):
             return []
         path = self.data / "events.json"
         events = json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []
