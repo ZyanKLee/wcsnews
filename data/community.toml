@@ -69,6 +69,13 @@ kind = "info"
 description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
 
 [[site]]
+name = "Albatros e.V. Passau"
+url = "https://albatros-passau.de/"
+region = "Passau"
+kind = "community"
+description = "Bietet WCS sowie zwei weitere Swing-/Rock-'n'-Roll-Tanzarten an."
+
+[[site]]
 name = "FOMO.dance"
 url = "https://fomo.dance/"
 region = "Überregional"
