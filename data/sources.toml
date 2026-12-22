@@ -25,12 +25,6 @@ lang = "de"
 url = "https://wcsstuttgart.dance/feed.xml"
 
 [[source]]
-name = "Cologne Swing Connection"
-kind = "news"
-lang = "de"
-url = "https://cologneswingconnection.de/feed/"
-
-[[source]]
 name = "WCS Ortenau"
 kind = "news"
 lang = "de"

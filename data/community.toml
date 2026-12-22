@@ -33,7 +33,6 @@ url = "https://cologneswingconnection.de/"
 region = "Köln"
 kind = "community"
 description = "Partys, Übungsabende und Workshops in Köln."
-feed = "https://cologneswingconnection.de/feed/"
 
 [[site]]
 name = "West Coast Swing Leipzig"
