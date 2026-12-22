@@ -22,6 +22,7 @@ from .review import Review
 
 TIMEOUT_SECONDS = 300
 REASON_MAX = 300
+BATCH, SHORT_TEXT = 40, 300  # so viele kurze Texte (Termintitel) je Frage, längere (Team-Seiten) einzeln
 EDITABLE = ("kind", "name", "url", "youtube", "region", "lang", "description", "site_kind", "feed")
 
 JUDGE_TASK = """\
@@ -199,15 +200,20 @@ class Copilot:
     def people(self, texts: list[str]) -> list[tuple[str, int, str]]:
         """(Name, Nummer des Textes, Rolle), je Text, der den Namen wörtlich nennt. Welche das sind, sucht der Code:
         Bei hundert Texten verzählt sich ein Modell leicht. Erfundene Namen fallen so weg."""
-        numbered = json.dumps([{"source": n, "text": t} for n, t in enumerate(texts)], ensure_ascii=False)
-        found = _object(self.ask(PEOPLE_TASK + numbered)).get("people")
-        if not isinstance(found, list):
-            raise ReviewerUnavailable("copilot: 'people' ist keine Liste")
+        short, found = [t for t in texts if len(t) <= SHORT_TEXT], []
+        batches = [short[n : n + BATCH] for n in range(0, len(short), BATCH)] + [[t] for t in texts if len(t) > SHORT_TEXT]
+        for batch in batches:  # in einem großen Stapel übersieht das Modell viele Namen
+            part = _object(self.ask(PEOPLE_TASK + json.dumps(batch, ensure_ascii=False, indent=1))).get("people")
+            if not isinstance(part, list):
+                raise ReviewerUnavailable("copilot: 'people' ist keine Liste")
+            found += part
         flat, roles = [one_line(t, 10**6) for t in texts], {}
         for p in found:
             name = one_line(str(p.get("name", "")), 80) if isinstance(p, dict) else ""
             if len(name.split()) > 1:
                 roles.setdefault(name, str(p.get("role", "")))
         people = [(name, n, role) for name, role in roles.items() for n, text in enumerate(flat) if name in text]
-        print(f"Copilot nennt {len(roles)} Personen, {len({name for name, _, _ in people})} davon stehen in den {len(texts)} Texten")
+        print(f"Copilot nennt in {len(texts)} Texten {len(roles)} Personen: {', '.join(roles) or '–'}")
+        if missing := roles.keys() - {name for name, _, _ in people}:
+            print(f"Nicht wörtlich im Text und darum übergangen: {', '.join(sorted(missing))}")
         return people

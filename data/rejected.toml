@@ -208,13 +208,6 @@ reason = "Das kommerzielle Workshop-Event wird von der CIRCULO Tanzschulen Münc
 date = "2026-12-22"
 
 [[rejected]]
-id = "person:florian-simon"
-name = "Florian Simon"
-url = "https://www.floriansimon.de/"
-reason = "Der Fund ist als site_kind „dancer“ ausgewiesen und erfüllt damit die Aufnahmeregel für Communities nicht."
-date = "2026-12-22"
-
-[[rejected]]
 id = "youtube:UCVJHnGpgUkKWdPHfd1hHoYA"
 name = "Mark Hummel - Topic"
 reason = "seit über 365 Tagen kein Beitrag"

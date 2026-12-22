@@ -226,7 +226,7 @@ def _look_at_site(client: httpx.Client, c: Candidate, review: Review) -> Review:
 
 def check(c: Candidate, client: httpx.Client, judge: Judge | None, places: set[str], hosts: list[str], today: date) -> Review:
     """Stufe 1, bei Grenzfällen dazu Stufe 2. Ohne erreichbares Modell wartet der Grenzfall."""
-    if is_person(c) and (not c.url or (urlsplit(c.url).hostname or "").endswith(("instagram.com", "youtube.com"))):
+    if is_person(c) and not blocked(c.url, hosts):  # die Regeln gelten Seiten von Gruppen; über Personen urteilt der Inhaber
         return Review("ok", facts={"Prüfung": "Name aus einer Ankündigung; Profil und Bezug zum DACH-Raum bitte selbst ansehen"})
     review = assess(client, c, today, places, hosts)
     if c.kind == "community" and review.verdict in {"ok", "borderline"}:
