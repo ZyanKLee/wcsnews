@@ -208,7 +208,8 @@ def discover(args) -> int:
     with make_client() as client:
         if args.dry_run:
             hosts, places = reviewing.load_blocklist(DATA / "blocklist.toml"), reviewing.load_places(DATA / "geocache.json")
-            found_ones = chain(islice(discovering.persons(client, DATA, None), args.limit // 2), discovering.candidates(client, DATA))
+            found_ones = chain(islice(discovering.persons(client, DATA, None), args.limit // 3),
+                              islice(discovering.media(client, DATA), args.limit // 3), discovering.candidates(client, DATA))
             for n, found in enumerate(found_ones, 1):
                 verdict = reviewing.check(found, client, None, places, hosts, today)
                 print(f"{verdict.verdict:10} {found.kind:9} {found.name[:40]:40} {found.url or found.youtube} | "

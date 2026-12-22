@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 
@@ -38,7 +38,12 @@ WCS = re.compile(r"\bwcs\b|west[ -]?coast|westie|swing", re.IGNORECASE)  # Hinwe
 # Er umgeht die Abwehr nicht, sondern sagt auf der Karte, dass er die Seite nicht lesen konnte.
 CHALLENGE = re.compile(r"<title[^>]*>\s*(one moment, please|just a moment|attention required|checking your browser"
                        r"|einen moment,? bitte|bot verification|ddos-guard)", re.IGNORECASE)
-SCHOOL = re.compile(r"tanzschul|tanzstudio|dance ?(school|studio)|\badtv\b", re.IGNORECASE)  # vielleicht eine Tanzschule
+# Hinweise auf ein Geschäft: Tanzschule, Bildungsträger, Festival, Preise. Dann entscheidet das Modell.
+COMMERCIAL = re.compile(r"tanzschul|tanzstudio|dance ?(school|studio)|\badtv\b|volkshochschul|\bvhs\b|bildungswerk|festival"
+                        r"|\bkurs|unterricht|\bclasses\b|\blessons?\b|preise|tickets?\b|warenkorb|€|\bCHF\b", re.IGNORECASE)
+IMPRINT = re.compile(r"""href=["']([^"'#]*(?:impressum|imprint|legal-notice)[^"'#]*)["']""", re.IGNORECASE)
+LEGAL = re.compile(r".{0,60}(?:tanzschule|\bGmbH\b|\bGbR\b|\bUG\b|\be\. ?K\.|\bInhaber|Einzelunternehm|Kleinunternehm|Umsatzsteuer"
+                   r"|\be\. ?V\.|Vereinsregister|gemeinnützig).{0,40}", re.IGNORECASE)
 CLUB = re.compile(r".{0,60}(?:\be\. ?V\.|gemeinnützig|Vereinssatzung|Mitgliederversammlung).{0,40}")
 EXCERPT = 2000  # so viele Zeichen der Startseite liest das Modell
 EVENTS_FACT = "Termine, etwa"  # Kartenzeile mit Titeln aus den Kalendern, belegt auch den Tanz
@@ -54,6 +59,7 @@ class Review:
     titles: list[str] = field(default_factory=list)
     excerpt: str = ""  # Anfang der Startseite, nur für das Modell, nicht für die Karte
     clubs: list[str] = field(default_factory=list)  # Stellen, an denen die Startseite einen Verein nennt, ebenso
+    legal: list[str] = field(default_factory=list)  # Stellen zur Rechtsform aus dem Impressum, ebenso
 
 
 Judge = Callable[[Candidate, Review], tuple[str, str]]  # (ok | reject, ein Satz Begründung)
@@ -115,8 +121,10 @@ def _get(client: httpx.Client, url: str) -> str:
 def _page_text(client: httpx.Client, url: str) -> str | None:
     """Der Text der Seite, oder None, wenn der Server statt der Seite seine Bot-Abwehr schickt."""
     markup = _get(client, url)
-    if CHALLENGE.search(markup):
-        return None
+    return None if CHALLENGE.search(markup) else _strip(markup)
+
+
+def _strip(markup: str) -> str:
     markup = re.sub(r"<(script|style)\b.*?</\1\s*>", " ", markup, flags=re.IGNORECASE | re.DOTALL)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup))).strip()
 
@@ -125,8 +133,8 @@ def _source(c: Candidate) -> dict | None:
     """Der Feed, den der Lauf lesen würde (mit Werbung, damit sie sich zählen lässt)."""
     if c.kind == "youtube":
         return {"name": c.name, "youtube": c.youtube, "review": True}
-    if c.kind == "blog":
-        return {"name": c.name, "url": c.url, "kind": "news", "review": True}
+    if c.kind in {"blog", "podcast"}:
+        return {"name": c.name, "url": c.url, "kind": "news" if c.kind == "blog" else "podcast", "review": True}
     if c.kind == "community" and c.feed:
         return {"name": c.name, "url": c.feed, "kind": "news", "review": True}
     return None
@@ -199,15 +207,21 @@ def _assess_calendar(client: httpx.Client, c: Candidate, places: set[str]) -> Re
 
 
 def _look_at_site(client: httpx.Client, c: Candidate, review: Review) -> Review:
-    """Kommerzielle Tanzschulen gehören nicht in die Community-Sammlung. Ob eine Seite eine ist, erkennt keine Regel
-    sicher (auch Vereine erwähnen Tanzschulen): Beim kleinsten Hinweis entscheidet das Modell."""
+    """Kommerzielle Tanzschulen, Bildungsträger und Festivals gehören nicht in die Community-Sammlung. Ob eine Seite
+    dazu zählt, erkennt keine Regel sicher (auch Vereine geben Kurse): Beim kleinsten Hinweis entscheidet das Modell.
+    Die Rechtsform steht im Impressum, die Startseite nennt sie oft nicht."""
+    text, legal = "", []
     try:
-        text = _page_text(client, c.url) or ""
-    except (SourceUnavailable, TemporaryFailure):
-        text = ""  # die Karte nennt schon, was fehlt
-    hint = SCHOOL.search(f"{c.name} {c.url} {c.description} {text}")
+        markup = _get(client, c.url)
+        if not CHALLENGE.search(markup):
+            text = _strip(markup)
+            if imprint := IMPRINT.search(markup):
+                legal = LEGAL.findall(_page_text(client, urljoin(c.url, html.unescape(imprint.group(1)))) or "")[:6]
+    except (SourceUnavailable, TemporaryFailure, httpx.InvalidURL):
+        pass  # die Karte nennt schon, was fehlt
+    hint = COMMERCIAL.search(" ".join([c.name, c.url, c.description, text, *legal]))
     return replace(review, verdict="borderline" if hint else review.verdict, excerpt=text[:EXCERPT],
-                   clubs=CLUB.findall(text)[:5])
+                   clubs=CLUB.findall(text)[:5], legal=legal)
 
 
 def check(c: Candidate, client: httpx.Client, judge: Judge | None, places: set[str], hosts: list[str], today: date) -> Review:

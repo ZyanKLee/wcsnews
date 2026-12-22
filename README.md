@@ -25,8 +25,9 @@ Prüfung findet bei der Aufnahme einer Quelle statt. Danach fällt nur noch ein 
 dessen Titel selbst Werbung ist, etwa „20 % Rabatt“ (`ADVERTISING` in `src/wcsnews/feeds.py`).
 Die Beschreibung prüft der Lauf nicht.
 
-**Community-Sammlung:** Willkommen sind Gruppen und Veranstalter, die sich West Coast Swing widmen, und Vereine, die
-ihn anbieten, auch neben anderen Tänzen (etwa ein Rock'n'Roll-Club). Kommerzielle Tanzschulen mit mehreren Tänzen kommen nicht in die Sammlung; ihre
+**Community-Sammlung:** Willkommen sind nicht kommerzielle Gruppen, die sich West Coast Swing widmen, und Vereine, die
+ihn anbieten, auch neben anderen Tänzen (etwa ein Rock'n'Roll-Club). Kommerzielle Tanzschulen kommen nicht in die Sammlung,
+auch wenn sie nur West Coast Swing unterrichten, ebenso Bildungsträger (Volkshochschulen) und kommerzielle Festivals. Ihre
 WCS-Termine erscheinen weiter unter „Termine“.
 
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
@@ -115,8 +116,8 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
    Landesname, deutsche Sprache). Unter 10 % Werbung mit DACH-Beleg: Issue. Über 40 %, Blocklist oder inaktiv:
    gleich in `rejected.toml`, ohne Issue. Dazwischen und bei fehlendem Beleg entscheidet Copilot (Stufe 2) mit
    der Werberegel dieses Projekts; das Issue trägt dann den Hinweis „Grenzfall: …“. Ist Copilot nicht erreichbar,
-   wartet der Fund bis zum nächsten Lauf, er kommt nie ungeprüft durch. Klingt eine Community-Seite nach
-   Tanzschule, entscheidet immer Copilot; es liest dafür den Anfang der Startseite.
+   wartet der Fund bis zum nächsten Lauf, er kommt nie ungeprüft durch. Bietet eine Community-Seite Kurse,
+   Preise oder Tickets an, entscheidet immer Copilot; es liest dafür den Anfang der Startseite und die Rechtsform im Impressum.
    Blieb ein Kommentar unbeantwortet, etwa nach einem gescheiterten Lauf, holt ihn der nächste Lauf von *Kandidaten*
    oder *Entdecker* nach.
 4. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.
@@ -132,14 +133,18 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 2. **Graph:** Links auf den Seiten der Community-Sammlung, vor allem YouTube-Kanäle und Seiten, die nach West Coast Swing aussehen.
 3. **Verzeichnisse:** die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender).
 4. **Suche:** YouTube-Kanäle und allgemeine Websuche. Die Websuche ist die schwächste Quelle (Bing-Webseite, ohne Schlüssel); nur Treffer, die nach West Coast Swing aussehen, kommen weiter.
-
 5. **Tanzende:** Copilot liest Namen aus den Titeln der Termine und von den Team-Seiten der Gruppen und Vereine in der
    Sammlung, nur von Personen, die dort öffentlich als Lehrkraft, DJ oder Judge angekündigt sind. Das Profil sucht der Lauf
    in den Links dieser Seiten und auf YouTube (genau dieser Name, Videos zu West Coast Swing). Findet er keines, legt
    er das Issue trotzdem an, mit einem Suchlink; Sie nennen das Profil im Kommentar („Profil ist https://…“). Ob es
    die richtige Person ist und ob sie im DACH-Raum tanzt, sehen Sie selbst nach. Wer schon in der Sammlung steht oder abgelehnt ist, kommt nicht wieder.
 
-Zwei der fünf Plätze sind für Tanzende und YouTube-Kanäle reserviert, die übrigen drei für Seiten.
+6. **Medien:** Podcasts aus dem Apple-Verzeichnis; Blogs mit dem Schlagwort West Coast Swing auf WordPress.com und aus der
+   Websuche, sofern mindestens die Hälfte der Beiträge davon handelt; Microblogs auf Mastodon und Bluesky. Dort zählen
+   nur Konten, die sich selbst nach dem Tanz benennen („Westiefeld“) und erkennbar aus dem DACH-Raum schreiben, keine Privatleute, die ihn nebenbei
+   erwähnen. Wer sein Konto für Suchmaschinen oder Unangemeldete sperrt, bleibt draußen.
+
+Von den fünf Plätzen sind zwei für Tanzende und YouTube-Kanäle reserviert, einer für Medien und zwei für Seiten.
 
 Jeder Fund geht durch den Prüfer und wird, wenn er besteht, ein Issue. Schickt ein Server statt der Seite seine Bot-Abwehr
 („One moment, please…“), umgeht der Lauf sie nicht: Die Karte sagt dann, dass die Seite nicht lesbar war, und nennt Termine

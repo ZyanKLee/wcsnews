@@ -30,11 +30,13 @@ Regeln der Sammlung:
 - Keine Werbebanner, keine Seiten oder Kanäle, die vor allem Rabattcodes, Partnerlinks, Mitgliedschaften oder
   Kurse bewerben. Wer nebenbei auf eigene Angebote hinweist, aber vor allem inhaltlich etwas bietet, ist
   willkommen. Das gilt auch für Tanzende mit eigenen Kursen, bei Blogs und Kanälen auch für Tanzschulen.
-- Nur bei kind "community": Willkommen sind Gruppen und Veranstalter, die sich West Coast Swing widmen, auch wenn
-  sie dafür Kurse anbieten. Willkommen ist auch jeder Verein, der West Coast Swing anbietet, gleich wie viele andere
-  Tänze er hat (etwa ein Rock'n'Roll-Club oder Tanzsportverein). Kommerzielle Tanzschulen, die mehrere
-  Tänze unterrichten (etwa Salsa, Standard, Discofox, Hochzeitskurse), lehnst du ab, auch wenn West Coast Swing
-  darunter ist. "vereinshinweise" zeigt, wo die Seite einen Verein nennt; das kann auch ein fremder sein.
+- Nur bei kind "community", nicht bei site_kind "dancer": Willkommen sind nicht kommerzielle Gruppen, Stammtische
+  und Szene-Seiten, die sich West Coast Swing widmen, auch wenn sie Kurse anbieten. Willkommen ist auch jeder Verein, der West Coast Swing anbietet, gleich wie viele andere
+  Tänze er hat (etwa ein Rock'n'Roll-Club oder Tanzsportverein). Kommerzielle Tanzschulen
+  lehnst du ab, auch wenn sie nur West Coast Swing unterrichten. Ebenso Bildungsträger (Volkshochschule, Bildungswerk)
+  und kommerzielle Festivals. Für ein Geschäft sprechen Kurse als Hauptinhalt, ein Shop, Preislisten und eine Rechtsform
+  wie GbR oder GmbH; "rechtsform" zeigt solche Stellen aus dem Impressum, sie können auch die Webagentur meinen.
+  "vereinshinweise" zeigt, wo die Seite einen Verein nennt; das kann auch ein fremder sein.
 - Der Fund muss sich um Veranstaltungen, Tanzende oder Gruppen im deutschsprachigen Raum drehen. Die Sprache
   der Beiträge darf auch Englisch sein.
 - Es muss um West Coast Swing gehen, nicht nur um Tanz im Allgemeinen. Die Zeile "Termine, etwa" nennt Termine
@@ -53,7 +55,7 @@ Der Fund:
 
 REVISE_TASK = """\
 Der Inhaber einer Sammlung hat zu einem Fund einen Kommentar geschrieben. Übersetze ihn in Änderungen an den Feldern
-des Funds. Erlaubte Felder: kind (youtube, blog, community, calendar), name, url, youtube (Kanal-ID), region, lang,
+des Funds. Erlaubte Felder: kind (youtube, blog (auch Microblog), podcast, community, calendar), name, url, youtube (Kanal-ID), region, lang,
 description, site_kind (community = Gruppe, club = Verein, dancer, event, info), feed. Ändere nur, was der Kommentar verlangt. Verlangt er
 nichts Änderbares, antworte mit leerem "changes". Eine Frage oder ein Prüfauftrag ist keine Änderung.
 kind "calendar" verlangt die Adresse einer iCal-Datei. Setze es nur, wenn der Kommentar eine solche nennt, nicht
@@ -122,7 +124,8 @@ class Copilot:
 
     def judge(self, c: Candidate, review: Review) -> tuple[str, str]:
         data = {"fund": asdict(c) | {"facts": {**c.facts, **review.facts}, "titles": review.titles or c.titles,
-                                   "startseite": review.excerpt, "vereinshinweise": review.clubs}}
+                                   "startseite": review.excerpt, "vereinshinweise": review.clubs,
+                                   "rechtsform": review.legal}}
         answer = _object(self.ask(JUDGE_TASK + json.dumps(data, ensure_ascii=False, indent=1)))
         verdict, reason = answer.get("verdict"), one_line(str(answer.get("reason", "")), REASON_MAX)
         if verdict not in {"ok", "reject"} or not reason:

@@ -178,7 +178,7 @@ def test_parse_reply(text, expected):
 def test_propose_creates_issue(data):
     gh = FakeGitHub()
     assert c.propose(gh, data, cand()).status == "issue"
-    assert gh.log == [("issue", "Blog oder Newsletter: Neuer Blog")]
+    assert gh.log == [("issue", "Blog oder Microblog: Neuer Blog")]
 
 
 def test_propose_skips_known_rejected_open_and_over_limit(data):
