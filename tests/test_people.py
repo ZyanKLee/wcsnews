@@ -31,9 +31,9 @@ def test_listed_and_rejected_people_are_known(data):
 
 
 def test_copilot_names_must_stand_in_the_text():
-    people = [{"name": "Anna Muster", "source": 0, "role": "teacher"}, {"name": "Erfunden Person", "source": 0}, {"name": "Anna", "source": 0},
-              {"name": "Anna Muster", "source": 9}, "x"]
-    assert Copilot(fake_run(json.dumps({"people": people}))).people(["Workshop mit Anna Muster"]) == [("Anna Muster", 0, "teacher")]
+    people = [{"name": "Anna Muster", "source": 9, "role": "teacher"}, {"name": "Erfunden Person"}, {"name": "Anna"}, {"name": "Anna Muster"}, "x"]
+    texts = ["Workshop mit Anna Muster", "Party", "Anna  Muster legt auf"]  # eine Nummer des Modells zählt nicht
+    assert Copilot(fake_run(json.dumps({"people": people}))).people(texts) == [("Anna Muster", 0, "teacher"), ("Anna Muster", 2, "teacher")]
 
 
 def world(data, links="", routes=None):
