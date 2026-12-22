@@ -28,7 +28,12 @@ und der deutschsprachigen Schweiz. Entscheide: "ok" (aufnehmen) oder "reject" (a
 Regeln der Sammlung:
 - Keine Werbebanner, keine Seiten oder Kanäle, die vor allem Rabattcodes, Partnerlinks, Mitgliedschaften oder
   Kurse bewerben. Wer nebenbei auf eigene Angebote hinweist, aber vor allem inhaltlich etwas bietet, ist
-  willkommen. Das gilt auch für Tanzschulen und Tanzende mit eigenen Kursen.
+  willkommen. Das gilt auch für Tanzende mit eigenen Kursen, bei Blogs und Kanälen auch für Tanzschulen.
+- Nur bei kind "community": Willkommen sind Gruppen und Veranstalter, die sich West Coast Swing widmen, auch wenn
+  sie dafür Kurse anbieten. Willkommen ist auch jeder Verein, der West Coast Swing anbietet, gleich wie viele andere
+  Tänze er hat (etwa ein Rock'n'Roll-Club oder Tanzsportverein). Kommerzielle Tanzschulen, die mehrere
+  Tänze unterrichten (etwa Salsa, Standard, Discofox, Hochzeitskurse), lehnst du ab, auch wenn West Coast Swing
+  darunter ist. "vereinshinweise" zeigt, wo die Seite einen Verein nennt; das kann auch ein fremder sein.
 - Der Fund muss sich um Veranstaltungen, Tanzende oder Gruppen im deutschsprachigen Raum drehen. Die Sprache
   der Beiträge darf auch Englisch sein.
 - Es muss um West Coast Swing gehen, nicht nur um Tanz im Allgemeinen. Die Zeile "Termine, etwa" nennt Termine
@@ -95,7 +100,8 @@ class Copilot:
         return result.stdout
 
     def judge(self, c: Candidate, review: Review) -> tuple[str, str]:
-        data = {"fund": asdict(c) | {"facts": {**c.facts, **review.facts}, "titles": review.titles or c.titles}}
+        data = {"fund": asdict(c) | {"facts": {**c.facts, **review.facts}, "titles": review.titles or c.titles,
+                                   "startseite": review.excerpt, "vereinshinweise": review.clubs}}
         answer = _object(self.ask(JUDGE_TASK + json.dumps(data, ensure_ascii=False, indent=1)))
         verdict, reason = answer.get("verdict"), one_line(str(answer.get("reason", "")), REASON_MAX)
         if verdict not in {"ok", "reject"} or not reason:
