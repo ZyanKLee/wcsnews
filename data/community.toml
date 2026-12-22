@@ -170,6 +170,14 @@ kind = "community"
 description = "West-Coast-Swing-Initiative in der Ortenau (seit 2023) mit Terminen, Workshops und einem Blog."
 
 [[site]]
+name = "Lea Hörner"
+url = "https://www.instagram.com/lea_hoerner"
+region = "Nürnberg"
+kind = "dancer"
+description = "Unterrichtet West Coast Swing."
+check = false
+
+[[site]]
 name = "Giulia Rusch"
 url = "https://www.giuls.de/"
 region = "Düsseldorf"
