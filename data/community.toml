@@ -70,6 +70,14 @@ kind = "info"
 description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
 
 [[site]]
+name = "Jérôme Speck"
+url = "https://www.instagram.com/jerome.wcs/"
+region = "Köln"
+kind = "dancer"
+description = "ADTV-Tanzlehrer aus Köln auf Advanced-/All-Star-Niveau. Unterrichtet regelmäßig mit Hanna Junk an der Tanzschule Tanzraum und europaweit auf Festivals und Bootcamps; organisiert zudem Kölner Swing-Events."
+check = false
+
+[[site]]
 name = "Albatros e.V. Passau"
 url = "https://albatros-passau.de/"
 region = "Passau"
