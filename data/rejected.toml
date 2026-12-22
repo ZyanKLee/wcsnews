@@ -29,3 +29,10 @@ name = "CIRCULO"
 url = "https://circulo.de/"
 reason = "kein Event sondern kommerzielle Tanzschule"
 date = "2026-12-22"
+
+[[rejected]]
+id = "xn--tanzschule-mnchen-e3b.de"
+name = "One moment, please..."
+url = "https://xn--tanzschule-mnchen-e3b.de/"
+reason = "kommerzielle Tanzschule - keine Community"
+date = "2026-12-22"
