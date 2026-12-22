@@ -1,0 +1,398 @@
+"""Neue Quellen: Vorschlag als Issue, Freigabe per Kommentar, Aufnahme per Pull Request.
+
+Ablauf
+  propose   legt für einen Kandidaten ein Issue mit einer Karte an (höchstens MAX_OPEN offene).
+  „ok“      im Issue: accept legt einen Pull Request mit dem fertigen Eintrag an. Gemergt wird von Hand.
+  „nein“    im Issue (oder Schließen ohne Kommentar): reject trägt den Fund in data/rejected.toml ein,
+            damit er nie wiederkehrt.
+
+Reagieren darf nur der Inhaber des Repositories. Das Issue trägt den Kandidaten als Kommentar im
+Text, daraus liest der Lauf ihn wieder. Der Text stammt aus dem Netz und gilt als Daten, nie als Befehl.
+"""
+
+import json
+import re
+import subprocess
+import tomllib
+from dataclasses import asdict, dataclass, field, fields
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+
+from . import community
+from .calendars import load_calendars
+
+MAX_OPEN = 5
+# Wie viele Kandidaten ein Lauf je freiem Platz prüfen darf, bevor er aufgibt, und wie viele insgesamt.
+# Schätzung: Von etwa fünf geprüften Funden besteht einer. Nach den ersten Läufen anhand der Zahlen anpassen.
+CHECKS_PER_SLOT, MAX_CHECKS = 5, 30
+LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
+# Art des Kandidaten -> (Datei, Anzeigename)
+KINDS = {
+    "youtube": ("sources.toml", "YouTube-Kanal"),
+    "blog": ("sources.toml", "Blog oder Newsletter"),
+    "community": ("community.toml", "Community-Seite"),
+    "calendar": ("calendars.toml", "Kalender (iCal)"),
+}
+SOURCE_KINDS = {"news", "video", "reel", "podcast"}
+YOUTUBE_ID = re.compile(r"UC[\w-]{22}")
+MARKER = re.compile(r"<!-- wcsnews-candidate (.*?) -->", re.DOTALL)
+YES = re.compile(r"^(ok|okay|ja|yes)\W*$", re.IGNORECASE)
+NO = re.compile(r"^(nein|nee|nö|no)\b[\s,.:;!–—-]*(weil\b[\s,:]*)?(?P<reason>.*)$", re.IGNORECASE | re.DOTALL)
+HINT = (
+    "Ich verstehe `ok` (Pull Request anlegen) und `nein` oder `nein, weil …` (ablehnen, für immer). "
+    "Änderungswünsche kann ich noch nicht umsetzen."
+)
+
+
+@dataclass(frozen=True)
+class Candidate:
+    kind: str  # Schlüssel aus KINDS
+    name: str
+    url: str = ""  # Seite, Feed oder iCal-Datei; bei YouTube der Kanal
+    youtube: str = ""  # Kanal-ID (UC…), nur bei kind = youtube
+    region: str = ""  # Ort, Pflicht bei community und calendar
+    lang: str = "de"
+    description: str = ""
+    site_kind: str = "community"  # nur bei kind = community: community, dancer, event, info
+    feed: str = ""  # nur bei kind = community: Feed der Seite
+    facts: dict[str, str] = field(default_factory=dict)  # zusätzliche Zeilen der Karte (Fundort, Werbeanteil …)
+    titles: list[str] = field(default_factory=list)  # Beispieltitel für die Karte
+    note: str = ""  # Hinweis ganz oben auf der Karte, etwa „Grenzfall: …“
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Candidate":
+        return cls(**{k: v for k, v in data.items() if k in {f.name for f in fields(cls)}})
+
+
+def one_line(text: str, limit: int = 300) -> str:
+    return re.sub(r"\s+", " ", str(text or "")).strip()[:limit]
+
+
+def validate(c: Candidate) -> Candidate:
+    """Bereinigt die Felder und weist Unbrauchbares ab. Wirft ValueError."""
+    if c.kind not in KINDS:
+        raise ValueError(f"Unbekannte Art '{c.kind}'")
+    c = Candidate(**{**asdict(c), "name": one_line(c.name, 80), "region": one_line(c.region, 60),
+                     "description": one_line(c.description), "lang": one_line(c.lang, 5).lower() or "de"})
+    if not c.name:
+        raise ValueError("Der Name fehlt")
+    for url in (c.url, c.feed):
+        if url and not url.startswith("https://"):
+            raise ValueError(f"Nur https-Adressen sind erlaubt: {url}")
+    if c.kind == "youtube":
+        if not YOUTUBE_ID.fullmatch(c.youtube):
+            raise ValueError("Die YouTube-Kanal-ID fehlt oder ist ungültig (UC…, 24 Zeichen)")
+    elif not c.url:
+        raise ValueError("Die Adresse fehlt")
+    if c.kind in {"community", "calendar"} and not c.region:
+        raise ValueError("Der Ort fehlt")
+    if c.kind == "community" and c.site_kind not in community.KIND_LABELS:
+        raise ValueError(f"Unbekannte Art der Seite '{c.site_kind}'")
+    return c
+
+
+# --- Wiedererkennung --------------------------------------------------------------------------
+
+
+def normalize_url(url: str) -> str:
+    parts = urlsplit(url.strip())
+    text = (parts.hostname or "").lower().removeprefix("www.") + parts.path.rstrip("/").lower()
+    return f"{text}?{parts.query}" if parts.query else text
+
+
+def identities(c: Candidate) -> set[str]:
+    """Woran man einen Kandidaten wiedererkennt: Kanal-ID oder normalisierte Adresse."""
+    found = {f"youtube:{c.youtube}"} if c.youtube else set()
+    return found | {normalize_url(u) for u in (c.url, c.feed) if u}
+
+
+def _url_identities(url: str) -> set[str]:
+    channel = re.search(r"channel_id=(UC[\w-]{22})", url)
+    return {f"youtube:{channel.group(1)}"} if channel else {normalize_url(url)}
+
+
+def load_rejected(path: Path) -> list[dict]:
+    path = Path(path)
+    return tomllib.loads(path.read_text(encoding="utf-8")).get("rejected", []) if path.exists() else []
+
+
+def known_identities(data: Path) -> set[str]:
+    """Alles, was schon in den Quellen steht oder abgelehnt wurde."""
+    found: set[str] = set()
+    for s in tomllib.loads((data / "sources.toml").read_text(encoding="utf-8")).get("source", []):
+        found |= {f"youtube:{s['youtube']}"} if s.get("youtube") else _url_identities(s["url"])
+    for s in community.load_sites(data / "community.toml"):
+        for url in (s["url"], s.get("feed")):
+            found |= _url_identities(url) if url else set()
+    for c in load_calendars(data / "calendars.toml"):
+        found |= _url_identities(c["url"])
+    for r in load_rejected(data / "rejected.toml"):
+        found.add(r["id"])
+    return found
+
+
+# --- Einträge in die Datendateien -------------------------------------------------------------
+
+
+def _q(text: str) -> str:
+    return json.dumps(text, ensure_ascii=False)  # JSON-Zeichenketten sind gültiges TOML
+
+
+def entry_block(c: Candidate) -> tuple[str, str]:
+    """Dateiname und TOML-Block, wie ihn die Quelldateien erwarten."""
+    if c.kind == "youtube":
+        head, rows = "source", [("name", c.name), ("kind", "video"), ("lang", c.lang), ("youtube", c.youtube)]
+    elif c.kind == "blog":
+        head, rows = "source", [("name", c.name), ("kind", "news"), ("lang", c.lang), ("url", c.url)]
+    elif c.kind == "community":
+        head = "site"
+        rows = [("name", c.name), ("url", c.url), ("region", c.region), ("kind", c.site_kind),
+                ("description", c.description), ("feed", c.feed)]
+    else:
+        head, rows = "calendar", [("name", c.name), ("role", "local"), ("format", "ical"), ("url", c.url),
+                                  ("region", c.region)]
+    body = "\n".join(f"{key} = {_q(value)}" for key, value in rows if value)
+    return KINDS[c.kind][0], f"[[{head}]]\n{body}\n"
+
+
+def _append(path: Path, block: str) -> None:
+    new = path.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + block
+    tomllib.loads(new)  # wirft, wenn der Block die Datei zerstört
+    path.write_text(new, encoding="utf-8")
+
+
+def add_entry(data: Path, c: Candidate) -> str:
+    filename, block = entry_block(c)
+    _append(data / filename, block)
+    return block
+
+
+def add_rejected(data: Path, c: Candidate, reason: str, today: date) -> None:
+    path = data / "rejected.toml"
+    if not path.exists():
+        path.write_text("# Abgelehnte Funde. Der Lauf schlägt sie nie wieder vor.\n", encoding="utf-8")
+    ident = f"youtube:{c.youtube}" if c.youtube else normalize_url(c.url)
+    rows = [("id", ident), ("name", c.name), ("url", c.url), ("reason", one_line(reason)), ("date", today.isoformat())]
+    _append(path, "[[rejected]]\n" + "\n".join(f"{k} = {_q(v)}" for k, v in rows if v) + "\n")
+
+
+def check_data(data: Path) -> None:
+    """Lädt alle Quelldateien mit denselben Prüfungen wie der Lauf. Wirft bei Fehlern."""
+    for s in tomllib.loads((data / "sources.toml").read_text(encoding="utf-8"))["source"]:
+        if s["kind"] not in SOURCE_KINDS or not (s.get("url") or s.get("youtube")):
+            raise ValueError(f"Quelle unbrauchbar: {s.get('name')}")
+    known_identities(data)  # lädt community.toml, calendars.toml und rejected.toml
+
+
+# --- Karte im Issue ---------------------------------------------------------------------------
+
+
+def _cell(text: str) -> str:
+    return one_line(text).replace("|", "\\|").replace("@", "@\u200b")  # keine Erwähnungen, kein Tabellenbruch
+
+
+def marker(c: Candidate) -> str:
+    text = json.dumps(asdict(c), ensure_ascii=True).replace("--", "\\u002d\\u002d").replace(">", "\\u003e")
+    return f"<!-- wcsnews-candidate {text} -->"
+
+
+def read_marker(body: str) -> Candidate:
+    found = MARKER.search(body or "")
+    if not found:
+        raise ValueError("Das Issue enthält keinen Kandidaten")
+    return validate(Candidate.from_dict(json.loads(found.group(1))))
+
+
+def issue_title(c: Candidate) -> str:
+    return f"{KINDS[c.kind][1]}: {one_line(c.name, 80)}"
+
+
+def issue_body(c: Candidate) -> str:
+    where = c.url or f"https://www.youtube.com/channel/{c.youtube}"
+    rows = [("Art", KINDS[c.kind][1]), ("Adresse", where), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
+    lines = [marker(c), ""]
+    if c.note:
+        lines += [f"> **{_cell(c.note)}**", ""]
+    if c.description:
+        lines += [_cell(c.description), ""]
+    lines += ["| | |", "|---|---|", *(f"| {_cell(k)} | {_cell(v)} |" for k, v in rows if v), ""]
+    if c.titles:
+        lines += ["**Beispieltitel**", *(f"- {_cell(t)}" for t in c.titles), ""]
+    filename, block = entry_block(c)
+    fence = "`" * max(3, max((len(run) for run in re.findall(r"`+", block)), default=0) + 1)  # Text kann ``` enthalten
+    lines += [f"**Eintrag in `data/{filename}`**", f"{fence}toml", block.rstrip("\n"), fence, "",
+              "**Antwort:** Ein Kommentar `ok` legt den Pull Request an. `nein, weil …` lehnt ab und merkt den Fund "
+              "für immer vor. Schließen ohne Kommentar lehnt ohne Grund ab."]
+    return "\n".join(lines)
+
+
+def parse_reply(text: str) -> tuple[str, str]:
+    """('ok', '') | ('nein', Grund) | ('unklar', '')."""
+    text = (text or "").strip()
+    if YES.match(text):
+        return "ok", ""
+    no = NO.match(text)
+    if no:
+        return "nein", one_line(no.group("reason"))
+    return "unklar", ""
+
+
+# --- GitHub -----------------------------------------------------------------------------------
+
+
+class GitHub:
+    """Die wenigen Aufrufe der REST-Schnittstelle, die dieser Ablauf braucht."""
+
+    def __init__(self, repo: str, token: str, client: httpx.Client | None = None):
+        self.repo = repo
+        self.http = client or httpx.Client(
+            base_url="https://api.github.com", timeout=30,
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28"},
+        )
+
+    def _call(self, method: str, path: str, **kwargs):
+        response = self.http.request(method, f"/repos/{self.repo}{path}", **kwargs)
+        response.raise_for_status()
+        return response.json() if response.content else None
+
+    def default_branch(self) -> str:
+        return self._call("GET", "")["default_branch"]
+
+    def open_candidates(self) -> list[dict]:
+        issues = self._call("GET", "/issues", params={"labels": LABEL, "state": "open", "per_page": 100})
+        return [i for i in issues if "pull_request" not in i]
+
+    def open_candidate_prs(self) -> list[dict]:
+        pulls = self._call("GET", "/pulls", params={"state": "open", "per_page": 100})
+        return [p for p in pulls if p["head"]["ref"].startswith("kandidat/")]
+
+    def create_issue(self, title: str, body: str) -> dict:
+        return self._call("POST", "/issues", json={"title": title, "body": body, "labels": [LABEL]})
+
+    def comment(self, number: int, text: str) -> None:
+        self._call("POST", f"/issues/{number}/comments", json={"body": text})
+
+    def add_label(self, number: int, label: str) -> None:
+        self._call("POST", f"/issues/{number}/labels", json={"labels": [label]})
+
+    def close(self, number: int) -> None:
+        self._call("PATCH", f"/issues/{number}", json={"state": "closed", "state_reason": "not_planned"})
+
+    def create_pr(self, head: str, base: str, title: str, body: str) -> dict:
+        return self._call("POST", "/pulls", json={"head": head, "base": base, "title": title, "body": body})
+
+
+class Git:
+    """Die wenigen Git-Befehle des Ablaufs. Name und Adresse des Absenders setzt der Workflow."""
+
+    def run(self, *args: str) -> None:
+        subprocess.run(["git", *args], check=True)
+
+    def start_branch(self, branch: str) -> None:
+        self.run("switch", "-c", branch)
+
+    def publish_branch(self, message: str, branch: str) -> None:
+        self.run("add", "data")
+        self.run("commit", "-m", message)
+        self.run("push", "-u", "origin", branch)
+
+    def publish_main(self, message: str, main: str) -> None:
+        self.run("add", "data")
+        self.run("commit", "-m", message)
+        for attempt in range(3):
+            try:
+                self.run("push", "origin", f"HEAD:{main}")
+                return
+            except subprocess.CalledProcessError:
+                if attempt == 2:
+                    raise
+                self.run("pull", "--rebase")
+
+
+# --- Ablauf -----------------------------------------------------------------------------------
+
+
+def free_slots(gh: GitHub, limit: int = MAX_OPEN) -> int:
+    """Wie viele neue Funde noch Platz haben. Zuerst zählen die offenen Issues, dann die offenen PRs.
+
+    Ein angenommenes Issue bleibt bis zum Merge offen und zählt schon als Issue; sein PR zählt nicht doppelt.
+    Wer vor der Suche nach neuen Quellen nachsieht, ob Platz ist, spart sich die Suche bei 0.
+    """
+    issues = gh.open_candidates()
+    waiting_for_merge = {f"kandidat/{i['number']}" for i in issues}
+    prs = [p for p in gh.open_candidate_prs() if p["head"]["ref"] not in waiting_for_merge]
+    return max(0, limit - len(issues) - len(prs))
+
+
+def check_budget(slots: int) -> int:
+    """Höchstzahl der Prüfungen eines Laufs. 0 freie Plätze: keine Suche."""
+    return min(slots * CHECKS_PER_SLOT, MAX_CHECKS)
+
+
+def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN) -> str:
+    """Legt ein Issue an. Gibt zurück, was geschah (auch, wenn nichts geschah)."""
+    c = validate(c)
+    if identities(c) & known_identities(data):
+        return f"Übersprungen, schon bekannt oder abgelehnt: {c.name}"
+    if any(identities(c) & identities(read_marker(i["body"])) for i in gh.open_candidates() if MARKER.search(i["body"] or "")):
+        return f"Übersprungen, liegt schon als Issue vor: {c.name}"
+    if free_slots(gh, limit) == 0:
+        return f"Übersprungen, {limit} Funde warten schon auf eine Antwort oder einen Merge: {c.name}"
+    issue = gh.create_issue(issue_title(c), issue_body(c))
+    return f"Issue #{issue['number']} angelegt: {c.name}"
+
+
+def _is_candidate(issue: dict) -> bool:
+    labels = {label["name"] for label in issue.get("labels", [])}
+    is_bot = issue.get("user", {}).get("login", "").endswith("[bot]")
+    return LABEL in labels and not labels & {ACCEPTED, REJECTED} and is_bot and "pull_request" not in issue
+
+
+def accept(gh: GitHub, git: Git, data: Path, issue: dict) -> str:
+    number, c = issue["number"], read_marker(issue["body"])
+    branch = f"kandidat/{number}"
+    git.start_branch(branch)
+    block = add_entry(data, c)
+    check_data(data)
+    git.publish_branch(f"Quelle aufnehmen: {c.name}", branch)
+    body = f"Aufnahme auf Vorschlag aus #{number}.\n\n```toml\n{block.rstrip()}\n```\n\nCloses #{number}"
+    pr = gh.create_pr(branch, gh.default_branch(), f"Quelle aufnehmen: {c.name}", body)
+    gh.add_label(number, ACCEPTED)
+    gh.comment(number, f"Pull Request #{pr['number']} liegt bereit.")
+    return f"PR #{pr['number']} für {c.name}"
+
+
+def reject(gh: GitHub, git: Git, data: Path, issue: dict, reason: str, today: date) -> str:
+    number, c = issue["number"], read_marker(issue["body"])
+    add_rejected(data, c, reason, today)
+    check_data(data)
+    git.publish_main(f"Abgelehnt: {c.name}", gh.default_branch())
+    gh.add_label(number, REJECTED)  # zuerst, damit das Schließen unten nicht noch einmal auslöst
+    gh.comment(number, "Vermerkt in `data/rejected.toml`, der Fund kehrt nicht wieder."
+               + (f" Grund: {reason}" if reason else ""))
+    gh.close(number)
+    return f"{c.name} abgelehnt"
+
+
+def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, event: dict, today: date) -> str:
+    """Reagiert auf einen Kommentar im Issue oder auf dessen Schließen. Nur der Inhaber darf."""
+    issue = event.get("issue", {})
+    if event.get("sender", {}).get("login", "").lower() != owner.lower():
+        return "Ignoriert: nicht der Inhaber"
+    if not _is_candidate(issue):
+        return "Ignoriert: kein offener Kandidat"
+    if event_name == "issues" and event.get("action") == "closed":
+        return reject(gh, git, data, issue, "", today)
+    if event_name != "issue_comment" or event.get("action") != "created" or issue.get("state") != "open":
+        return "Ignoriert: kein neuer Kommentar"
+    answer, reason = parse_reply(event["comment"]["body"])
+    if answer == "ok":
+        return accept(gh, git, data, issue)
+    if answer == "nein":
+        return reject(gh, git, data, issue, reason, today)
+    gh.comment(issue["number"], HINT)
+    return "Antwort unklar, Hinweis gegeben"

@@ -1,0 +1,76 @@
+# Neue Quellen: Vorschlag als Issue, Freigabe per Kommentar, Aufnahme per Pull Request.
+#   Kommentar "ok" im Issue          -> Pull Request mit dem Eintrag (gemergt wird von Hand)
+#   Kommentar "nein, weil ..."       -> Eintrag in data/rejected.toml, Issue wird geschlossen
+#   Issue ohne Kommentar schließen   -> wie "nein" ohne Grund
+#   Von Hand: Actions -> Kandidaten -> Run workflow, um einen Fund vorzuschlagen.
+# Einmalig nötig: Settings -> Actions -> General -> Workflow permissions ->
+#   "Allow GitHub Actions to create and approve pull requests".
+# Nur der Inhaber des Repositories löst etwas aus; der Code prüft das noch einmal.
+name: Kandidaten
+
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Art"
+        type: choice
+        options: [youtube, blog, community, calendar]
+      name:
+        description: "Name"
+        required: true
+      url:
+        description: "Adresse (bei YouTube leer lassen)"
+        required: false
+      youtube:
+        description: "YouTube-Kanal-ID (UC...), nur bei youtube"
+        required: false
+      region:
+        description: "Ort (Pflicht bei community und calendar)"
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: candidates
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: Absender für Commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fund vorschlagen
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KIND: ${{ inputs.kind }}
+          NAME: ${{ inputs.name }}
+          URL: ${{ inputs.url }}
+          YOUTUBE: ${{ inputs.youtube }}
+          REGION: ${{ inputs.region }}
+        run: >-
+          uv run wcsnews propose --kind "$KIND" --name "$NAME" --url "$URL"
+          --youtube "$YOUTUBE" --region "$REGION"
+
+      - name: Auf Kommentar oder Schließen reagieren
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run wcsnews handle-event
