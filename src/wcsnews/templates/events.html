@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Termine · {{ site_name }}{% endblock %}
+{% block description %}Kommende West-Coast-Swing-Termine aus den Kalendern der Community, mit Filtern nach Zeitraum, Stadt und Art sowie einer Karte.{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ root }}leaflet/leaflet.css">{% endblock %}
 {% block content %}
 <h1 class="page-title">Kommende Termine</h1>
 <p>Aus den Kalendern der Community-Seiten. Wo eine Region einen eigenen Kalender hat, gilt nur dieser. FOMO.dance und Weekenders füllen die übrigen Regionen. Angaben ohne Gewähr, im Zweifel zählt die verlinkte Seite.</p>
 
-<form class="filters" id="filters" hidden>
+<form class="filters" id="filters">
   <label>Zeitraum
     <select name="tage">
       <option value="7">7 Tage</option>

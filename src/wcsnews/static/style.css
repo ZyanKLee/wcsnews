@@ -35,8 +35,8 @@ nav a.btn { gap:0.45rem; margin-left:0.5rem; border:2px solid var(--pink); backg
 nav a.btn:hover { background:transparent; color:var(--pink); }
 
 main { padding-bottom:1rem; }
-h1 { font-weight:800; line-height:1.1; margin:1.2rem 0 0.7rem; }
-.page-title { font-size:2.2rem; margin-top:2.2rem; }
+h1 { font-weight:800; line-height:1.1; margin:1.2rem 0 0.7rem; overflow-wrap:break-word; hyphens:auto; }
+.page-title { font-size:clamp(1.6rem, 7.5vw, 2.2rem); margin-top:2.2rem; }
 h2 { font-size:0.95rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin:2.2rem 0 0.9rem; }
 p { max-width:46rem; }
 ul { list-style:none; padding:0; margin:0; }
@@ -86,8 +86,8 @@ button.link { font:inherit; background:none; border:none; padding:0.7rem 0.2rem;
 .sites .title { color:var(--fg); }
 
 .filters { display:flex; flex-wrap:wrap; gap:0.8rem 1rem; align-items:end; padding:1.1rem; margin:1.2rem 0; background:var(--card); border:1px solid var(--line); border-radius:18px; }
-.filters label { display:flex; flex-direction:column; font-size:0.85rem; color:var(--muted); gap:0.3rem; }
-.filters select, .filters input { font:inherit; min-height:44px; padding:0 0.7rem; color:var(--fg); background:var(--bg); border:2px solid var(--line); border-radius:10px; }
+.filters label { min-width:0; max-width:100%; display:flex; flex-direction:column; font-size:0.85rem; color:var(--muted); gap:0.3rem; }
+.filters select, .filters input { max-width:100%; min-width:0; font:inherit; min-height:44px; padding:0 0.7rem; color:var(--fg); background:var(--bg); border:2px solid var(--line); border-radius:10px; }
 .filters select:disabled { opacity:0.55; }
 .filter-status { width:100%; margin:0; font-size:0.9rem; color:var(--muted); }
 .badge { font-size:0.78rem; font-weight:600; padding:0.15rem 0.6rem; border-radius:999px; border:1.5px solid var(--chip); color:var(--chip); margin:0 0.4rem; white-space:nowrap; }
