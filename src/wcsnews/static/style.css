@@ -31,6 +31,8 @@ nav { display:flex; flex-wrap:wrap; gap:0.25rem; }
 nav a { display:inline-flex; align-items:center; min-height:44px; padding:0 1.05rem; border-radius:999px; font-weight:600; font-size:0.95rem; color:var(--soft); text-decoration:none; }
 nav a:hover { color:var(--gold); }
 nav a[aria-current] { background:var(--gold); color:var(--bg); }
+nav a.btn { gap:0.45rem; margin-left:0.5rem; border:2px solid var(--pink); background:var(--pink); color:var(--bg); }
+nav a.btn:hover { background:transparent; color:var(--pink); }
 
 main { padding-bottom:1rem; }
 h1 { font-weight:800; line-height:1.1; margin:1.2rem 0 0.7rem; }
