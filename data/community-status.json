@@ -11,6 +11,10 @@
   "checked": "2026-12-22",
   "down_since": null
  },
+ "https://joschabrick.de/": {
+  "checked": "2026-12-22",
+  "down_since": null
+ },
  "https://psv-worms.de/west-coast-swing.html": {
   "checked": "2026-12-22",
   "down_since": null
@@ -33,7 +37,7 @@
  },
  "https://wcsstuttgart.dance/": {
   "checked": "2026-12-22",
-  "down_since": null
+  "down_since": "2026-12-22"
  },
  "https://weekenders.dance/": {
   "checked": "2026-12-22",
