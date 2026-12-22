@@ -2,7 +2,7 @@
 
 Der Werbetext einer Website („Entdecke unsere Events!“) taugt nicht als Beschreibung. Darum sammelt dieses Modul Belege:
   Seiten     Startseite und „Über uns“
-  Tanzende   die Stellen um den Namen in den Ankündigungen, dazu die eigene Website
+  Tanzende   die Stellen um den Namen in den Ankündigungen, der Steckbrief auf sugarpush.dance, die eigene Website
 Das Sprachmodell schreibt daraus ein bis zwei Sätze und zitiert die Belege wörtlich. Der Code prüft die Zitate.
 Gelingt das nicht, bleibt die alte Beschreibung, und die Karte sagt es.
 """
@@ -14,7 +14,7 @@ from dataclasses import replace
 import httpx
 
 from .candidates import Candidate, ReviewerUnavailable, is_person
-from .discover import host_of, read_page
+from .discover import SUGARPUSH, host_of, pro_text, read_page
 
 ABOUT = re.compile(r"über[ -]?uns|ueber[-_]?uns|\babout\b|der verein|\bverein\b|wer wir sind", re.IGNORECASE)
 HOME_TEXT, ABOUT_TEXT, AROUND_NAME = 5000, 3000, 700  # Zeichen
@@ -27,7 +27,10 @@ def material(client: httpx.Client, c: Candidate) -> list[str]:
     """Texte, aus denen sich der Fund beschreiben lässt."""
     texts = []
     if is_person(c):
-        for url in c.sources[:4]:
+        for url in c.sources[:5]:
+            if url.startswith(f"{SUGARPUSH}/"):
+                texts.append(pro_text(client, url))
+                continue
             page = read_page(client, url)
             spots = [m.start() for m in re.finditer(re.escape(c.name), page.text)] if page else []
             end = 0
