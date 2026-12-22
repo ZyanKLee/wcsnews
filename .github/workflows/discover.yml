@@ -1,0 +1,43 @@
+# Wöchentlich neue Quellen suchen, prüfen und als Issues vorschlagen (siehe README, "Neue Quellen").
+# Der Lauf sucht nur, wenn Platz für ein neues Issue ist: höchstens 5 Funde warten gleichzeitig auf eine Antwort
+# oder einen Merge. Fällt Copilot aus, warten Grenzfälle bis zum nächsten Lauf.
+# Probelauf ohne Folgen: lokal "uv run wcsnews discover --dry-run".
+name: Entdecker
+
+on:
+  schedule:
+    # Dienstag 04:17 UTC, im Winter 5:17, im Sommer 6:17 Uhr. Krumme Minute, weil zur vollen Stunde viel los ist.
+    - cron: "17 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: read
+  copilot-requests: write
+
+concurrency:
+  group: candidates
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: Copilot-CLI installieren
+        continue-on-error: true
+        run: npm install -g @github/copilot
+      - name: Absender für Commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Suchen, prüfen, vorschlagen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+        run: uv run wcsnews discover

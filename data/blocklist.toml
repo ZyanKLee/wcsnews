@@ -5,3 +5,12 @@ hosts = [
   "teachable.com", "kajabi.com", "skool.com", "thinkific.com", "udemy.com", "patreon.com",
   "ko-fi.com", "buymeacoffee.com", "linktr.ee", "amazon.de", "amazon.com", "amzn.to",
 ]
+
+# Soziale Netze, Ticketdienste und Messenger: Sie sind keine eigene Quelle. Der Entdecker schlägt sie nie vor
+# und vermerkt sie auch nicht in rejected.toml.
+skip_hosts = [
+  "facebook.com", "fb.me", "instagram.com", "whatsapp.com", "wa.me", "tiktok.com", "x.com", "twitter.com",
+  "youtube.com", "youtu.be", "google.com", "goo.gl", "eventbrite.com", "eventbrite.de", "tickettailor.com",
+  "ticket-regional.de", "eventim.de", "reservix.de", "meetup.com", "fomo.dance", "weekenders.dance",
+  "danceapp.net", "linkedin.com", "wikipedia.org", "paypal.com", "spotify.com", "apple.com",
+]

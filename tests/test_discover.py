@@ -1,0 +1,239 @@
+import base64
+import json
+import shutil
+from datetime import date, timedelta
+from pathlib import Path
+
+import httpx
+import pytest
+
+from tests.test_candidates import FakeGit, FakeGitHub, TODAY, issue_for  # noqa: F401
+from wcsnews import candidates as c
+from wcsnews import discover as d
+
+REAL_DATA = Path(__file__).parent.parent / "data"
+UC = "UC" + "c" * 22
+
+
+def page(title="Seite", body="", feed="", lang="de", site_name="", desc="", links=""):
+    head = f"<title>{title}</title>"
+    head += f'<meta property="og:site_name" content="{site_name}">' if site_name else ""
+    head += f'<meta name="description" content="{desc}">' if desc else ""
+    head += f'<link rel="alternate" type="application/rss+xml" href="{feed}">' if feed else ""
+    return f'<html lang="{lang}"><head>{head}</head><body>{links}{body}</body></html>'.encode()
+
+
+def rss(n=8, last=TODAY - timedelta(days=2), title="West Coast Swing Abend {i} in Stuttgart"):
+    items = "".join(f"<item><title>{title.format(i=i)}</title><link>https://x.example/{i}</link>"
+                    f"<pubDate>{(last - timedelta(days=7 * i)).strftime('%a, %d %b %Y')} 10:00:00 +0000</pubDate></item>"
+                    for i in range(n))
+    return f'<?xml version="1.0"?><rss version="2.0"><channel>{items}</channel></rss>'.encode()
+
+
+def client(routes):
+    calls = []
+
+    def handler(request):
+        calls.append(str(request.url))
+        body = routes.get(str(request.url).split("&sp=")[0])
+        if body is None:
+            body = next((v for k, v in routes.items() if str(request.url).startswith(k)), None)
+        return httpx.Response(200, content=body, headers={"content-type": "text/html"}) if body is not None else httpx.Response(404)
+
+    http = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+    http.calls = calls
+    return http
+
+
+@pytest.fixture
+def data(tmp_path):
+    for name in ("sources.toml", "community.toml", "calendars.toml", "rejected.toml", "blocklist.toml", "geocache.json"):
+        shutil.copy(REAL_DATA / name, tmp_path / name)
+    return tmp_path
+
+
+def write_events(data, rows):
+    events = [{"title": t, "day": "2026-12-30", "url": u, "city": city, "type": kind, "source": "FOMO.dance"}
+              for t, u, city, kind in rows]
+    (data / "events.json").write_text(json.dumps({"updated": "x", "events": events}), encoding="utf-8")
+
+
+PLACES = {"Stuttgart", "Leipzig", "Linz"}
+
+
+# --- Seiten ---
+
+
+def test_read_page_extracts_name_feed_language_and_links():
+    http = client({"https://neu.example/": page(title="Home | WCS Leipzig", feed="/feed.xml", lang="de-DE", links='<a href="/a">A</a>')})
+    p = d.read_page(http, "https://neu.example/")
+    assert p.feed == "https://neu.example/feed.xml" and p.lang == "de" and d.site_name(p) == "WCS Leipzig"
+    assert p.links == [("https://neu.example/a", "A")]
+    assert d.read_page(client({}), "https://neu.example/") is None
+
+
+@pytest.mark.parametrize("title,expected", [("willkommen!", "neu.example"), ("Startseite - Swing Linz", "Swing Linz")])
+def test_generic_titles_fall_back(title, expected):
+    assert d.site_name(d.Page(url="https://neu.example/", title=title)) == expected
+
+
+def test_site_candidate_kinds_and_feed_check():
+    feed = "https://neu.example/feed.xml"
+    ok = client({"https://neu.example/": page(title="WCS Leipzig", feed=feed, body="Tanzen in Leipzig"), feed: rss()})
+    got = d.site_candidate(ok, "https://neu.example/x/y", PLACES, "Test")
+    assert (got.kind, got.region, got.feed, got.url) == ("community", "Leipzig", feed, "https://neu.example/")
+    blog = client({"https://neu.example/": page(title="Blog", feed=feed, body="nichts"), feed: rss()})
+    assert d.site_candidate(blog, "https://neu.example/", PLACES, "Test").kind == "blog"
+    assert d.site_candidate(client({"https://neu.example/": page(body="nichts")}), "https://neu.example/", PLACES, "T") is None
+    broken = client({"https://neu.example/": page(feed=feed, body="Leipzig"), feed: b"<html>kein Feed"})
+    assert d.site_candidate(broken, "https://neu.example/", PLACES, "T").feed == ""  # kaputter Feed fällt weg
+
+
+def test_group_on_shared_host_keeps_its_page_and_label():
+    url = "https://bildung.example/kurse/wcs?utm=1"
+    http = client({"https://bildung.example/kurse/wcs": page(title="Volkshochschule", body="Linz", feed="/feed")})
+    got = d.site_candidate(http, url, PLACES, "T", label="WestCoastSwing Linz")
+    assert got.url == "https://bildung.example/kurse/wcs" and got.name == "WestCoastSwing Linz" and got.feed == ""
+
+
+# --- Wege ---
+
+
+def test_events_gaps_first_then_rest_skipping_known_and_platforms(data):
+    write_events(data, [
+        ("A", "https://wcs-leipzig.example/e1", "Linz", "party"),
+        ("B", "https://wcs-leipzig.example/e2", "Linz", "party"),
+        ("C", "https://fomo.dance/", "Linz", "party"),
+        ("D", "https://wcsstuttgart.dance/e", "Stuttgart", "party"),
+        ("E", "https://www.facebook.com/x", "Linz", "party"),
+        ("F", "https://stuttgart-neu.example/e", "Stuttgart", "party"),
+    ])
+    sites = {f"https://{h}/": page(title=h, body="x") for h in ("wcs-leipzig.example", "stuttgart-neu.example")}
+    found = list(d.from_events(client(sites), data, PLACES, ["facebook.com", "fomo.dance"], gaps=True))
+    assert [(x.url, x.region) for x in found] == [("https://wcs-leipzig.example/", "Linz")]
+    assert "2 Termine" in found[0].facts["Fundort"] and "noch keine Community" in found[0].facts["Fundort"]
+    rest = list(d.from_events(client(sites), data, PLACES, ["facebook.com", "fomo.dance"], gaps=False))
+    assert [x.url for x in rest] == ["https://stuttgart-neu.example/"]  # Stuttgart hat schon eine Community
+
+
+def test_festival_hosts_become_event_sites(data):
+    write_events(data, [("Fest", "https://fest.example/", "Linz", "festival")])
+    [found] = d.from_events(client({"https://fest.example/": page(body="x")}), data, PLACES, [], gaps=True)
+    assert found.site_kind == "event"
+
+
+def test_idn_hosts_are_the_same_host():
+    assert d.host_of("https://www.tanzschule-münchen.de/x") == d.host_of("https://xn--tanzschule-mnchen-e3b.de/")
+
+
+def test_links_find_youtube_and_wcs_pages_but_not_referrals_or_known(data):
+    sites = tmp_sites(data, "https://wcs-start.example/")
+    start = page(title="Start", links=(
+        '<a href="https://www.youtube.com/@swingkanal">Kanal</a>'
+        '<a href="https://wcs-nachbar.example/">Nachbarn</a>'
+        '<a href="https://wordpress.example/?ref=west-coast-swing.net">Powered by</a>'
+        '<a href="https://wcsstuttgart.dance/">Stuttgart</a>'
+        '<a href="https://other.example/">Sonstiges</a>'))
+    yt = f'<html><head><meta property="og:title" content="Swing Kanal"><link rel="canonical" href="https://www.youtube.com/channel/{UC}"></head></html>'.encode()
+    http = client({"https://wcs-start.example/": start, "https://www.youtube.com/@swingkanal": yt,
+                   "https://wcs-nachbar.example/": page(title="Nachbarn", body="Leipzig")})
+    found = list(d.from_links(http, data, PLACES, []))
+    assert [(f.kind, f.youtube or f.url) for f in found] == [("youtube", UC), ("community", "https://wcs-nachbar.example/")]
+    assert found[0].name == "Swing Kanal" and found[0].facts["Fundort"].startswith("Verlinkt von")
+
+
+def tmp_sites(data, *urls):
+    text = "".join(f'\n[[site]]\nname = "S{n}"\nurl = "{u}"\nregion = "Bonn"\nkind = "community"\n' for n, u in enumerate(urls))
+    (data / "community.toml").write_text(text, encoding="utf-8")
+    return urls
+
+
+def test_search_youtube_and_web_parsers():
+    results = f'..."channelRenderer":{{"channelId":"{UC}"}}..."channelRenderer":{{"channelId":"{UC}"}}'
+    http = client({"https://www.youtube.com/results": results.encode()})
+    assert d.search_youtube(http, "q") == [f"https://www.youtube.com/channel/{UC}"]
+    target = base64.urlsafe_b64encode(b"https://wcs-hit.example/").decode().rstrip("=")
+    html_ = (f'<h2><a href="https://www.bing.com/ck/a?!&amp;&amp;p=1&amp;u=a1{target}&amp;ntb=1">West Coast Swing Hit</a></h2>'
+             '<h2><a href="https://direct.example/">Direkt</a></h2>').encode()
+    assert d.search_web(client({"https://www.bing.com/search": html_}), "q") == [
+        ("https://wcs-hit.example/", "West Coast Swing Hit"), ("https://direct.example/", "Direkt")]
+    assert d.search_web(client({}), "q") == [] and d.search_youtube(client({}), "q") == []
+
+
+def test_search_keeps_only_wcs_hits_and_skips_known(data):
+    bing = ('<h2><a href="https://wcs-treffer.example/">West Coast Swing Treffer</a></h2>'
+            '<h2><a href="https://wetter.example/">Wetter heute</a></h2>'
+            '<h2><a href="https://wcsstuttgart.dance/">WCS Stuttgart</a></h2>').encode()
+    http = client({"https://www.bing.com/search": bing, "https://wcs-treffer.example/": page(title="Treffer", body="Leipzig")})
+    found = list(d.from_search(http, data, PLACES, [], ["Leipzig"], gaps=True))
+    assert [(f.url, f.region) for f in found] == [("https://wcs-treffer.example/", "Leipzig")]
+
+
+def test_all_ways_report_each_find_once(data):
+    write_events(data, [("A", "https://wcs-doppelt.example/e", "Linz", "party")])
+    tmp_sites(data, "https://wcs-start.example/")
+    site = page(title="Doppelt", body="Leipzig")
+    http = client({"https://wcs-doppelt.example/": site, "https://wcs-start.example/": page(links='<a href="https://wcs-doppelt.example/">WCS</a>')})
+    assert [f.url for f in d.candidates(http, data)].count("https://wcs-doppelt.example/") == 1
+
+
+# --- Der Lauf ---
+
+
+def test_run_does_not_search_without_free_slots(data):
+    gh = FakeGitHub([issue_for(d.Candidate(kind="blog", name=f"B{n}", url=f"https://b{n}.example/"), number=n) for n in range(1, 6)])
+    http = client({})
+    log = d.run(gh, FakeGit(), data, http, None, TODAY)
+    assert "entfällt" in log[0] and http.calls == [] and gh.log == []
+
+
+def run_world(data, hosts, slots_taken=0):
+    """Eine Welt mit Veranstaltern `hosts`: jeder hat eine saubere Seite mit Feed."""
+    write_events(data, [(f"E{n}", f"https://{h}/e", f"Linz", "party") for n, h in enumerate(hosts)])
+    routes = {}
+    for h in hosts:
+        routes[f"https://{h}/"] = page(title=h, body="West Coast Swing in Leipzig", feed=f"https://{h}/feed")
+        routes[f"https://{h}/feed"] = rss()
+    gh = FakeGitHub([issue_for(d.Candidate(kind="blog", name=f"B{n}", url=f"https://b{n}.example/"), number=n) for n in range(1, slots_taken + 1)])
+    git = FakeGit()
+    return gh, git, client(routes)
+
+
+def test_run_stops_when_slots_are_full(data):
+    gh, git, http = run_world(data, [f"wcs{n}.example" for n in range(6)], slots_taken=3)
+    log = d.run(gh, git, data, http, None, TODAY)
+    assert [e[0] for e in gh.log].count("issue") == 2 and "2 Issues" in log[-1]
+
+
+def test_run_gives_up_after_budget_and_publishes_rejections_once(data):
+    # Jeder Fund besteht nur aus Werbung und wird abgelehnt: nach 5 Prüfungen je Platz ist Schluss
+    hosts = [f"wcs{n}.example" for n in range(12)]
+    write_events(data, [(f"E{n}", f"https://{h}/e", "Linz", "party") for n, h in enumerate(hosts)])
+    routes = {}
+    for h in hosts:
+        routes[f"https://{h}/"] = page(title=h, feed=f"https://{h}/feed")
+        routes[f"https://{h}/feed"] = rss(title="Swing Kurs {i}: 20 % Rabatt")
+    gh, git = FakeGitHub([issue_for(d.Candidate(kind="blog", name=f"B{n}", url=f"https://b{n}.example/"), number=n) for n in range(1, 5)]), FakeGit()
+    log = d.run(gh, git, data, client(routes), None, TODAY)
+    assert "5 von höchstens 5" in log[-1] and "5 abgelehnt" in log[-1]
+    assert len([x for x in git.calls if x[0] == "push-main"]) == 1
+    assert len([r for r in c.load_rejected(data / "rejected.toml") if "Werbung" in r["reason"]]) == 5
+
+
+def test_run_survives_site_that_redirects_to_http(data):
+    gh, git, _ = run_world(data, ["wcs-gut.example"])
+    write_events(data, [("A", "https://wcs-alt.example/e", "Linz", "party"), ("A2", "https://wcs-alt.example/e", "Linz", "party"),
+                        ("B", "https://wcs-gut.example/e", "Linz", "party")])
+    good = page(title="Gut", body="West Coast Swing in Linz, Österreich")
+
+    def handler(request):
+        url = str(request.url)
+        if url == "https://wcs-alt.example/":
+            return httpx.Response(301, headers={"location": "http://wcs-alt.example/"})
+        if url in ("http://wcs-alt.example/", "https://wcs-gut.example/"):
+            return httpx.Response(200, content=good, headers={"content-type": "text/html"})
+        return httpx.Response(404)
+
+    http = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+    log = d.run(gh, git, data, http, None, TODAY)
+    assert "unbrauchbar" in log[0] and "1 Issues" in log[-1]

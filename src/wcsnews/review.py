@@ -32,6 +32,7 @@ GERMAN_WORDS = {
     "wir", "ihr", "du", "ich", "es", "sich", "auch", "dem", "des", "wie", "bei", "aus", "oder", "am", "zum",
     "zur", "als", "nach", "über", "mehr", "noch", "wird", "sind", "dein", "deine", "euch", "unser",
 }  # fmt: skip
+WCS = re.compile(r"\bwcs\b|west[ -]?coast|westie|swing", re.IGNORECASE)  # Hinweis, dass es um diesen Tanz geht
 COUNTRY_WORDS = re.compile(r"deutschland|österreich|schweiz|germany|austria|switzerland|\bdach\b", re.IGNORECASE)
 
 
@@ -47,9 +48,10 @@ class Review:
 Judge = Callable[[Candidate, Review], tuple[str, str]]  # (ok | reject, ein Satz Begründung)
 
 
-def load_blocklist(path: Path) -> list[str]:
+def load_blocklist(path: Path, key: str = "hosts") -> list[str]:
+    """Adressen aus data/blocklist.toml: hosts (immer ablehnen) oder skip_hosts (gar nicht erst vorschlagen)."""
     path = Path(path)
-    return tomllib.loads(path.read_text(encoding="utf-8")).get("hosts", []) if path.exists() else []
+    return tomllib.loads(path.read_text(encoding="utf-8")).get(key, []) if path.exists() else []
 
 
 def load_places(path: Path) -> set[str]:
@@ -68,6 +70,14 @@ def german_share(text: str) -> float:
     return sum(w in GERMAN_WORDS for w in words) / len(words) if words else 0.0
 
 
+def find_place(text: str, places: set[str]) -> str:
+    """Die erste bekannte Stadt, die im Text vorkommt (längste Namen zuerst). Leer, wenn keine."""
+    for city in sorted(places, key=len, reverse=True):
+        if len(city) >= 4 and re.search(rf"\b{re.escape(city)}\b", text):
+            return city
+    return ""
+
+
 def dach_evidence(c: Candidate, text: str, places: set[str]) -> str:
     """Womit sich der Bezug zum deutschsprachigen Raum belegen lässt. Leer: gar nicht."""
     region = c.region.strip()
@@ -75,9 +85,8 @@ def dach_evidence(c: Candidate, text: str, places: set[str]) -> str:
         return f"Ort {region}"
     if found := COUNTRY_WORDS.search(text):
         return f"Erwähnung „{found.group(0)}“"
-    for city in sorted(places, key=len, reverse=True):
-        if len(city) >= 4 and re.search(rf"\b{re.escape(city)}\b", text):
-            return f"Ort {city} erwähnt"
+    if city := find_place(text, places):
+        return f"Ort {city} erwähnt"
     return "deutschsprachig" if german_share(text) >= GERMAN_SHARE else ""
 
 
@@ -121,6 +130,8 @@ def assess(client: httpx.Client, c: Candidate, today: date, places: set[str], ho
     except (SourceUnavailable, TemporaryFailure) as error:
         return Review("wait", f"nicht erreichbar: {error}")
     if not posts or (today - posts[0].published_at.date()).days > ACTIVE_DAYS:
+        if c.kind == "community":  # die Seite kann leben, auch wenn ihr Feed still ist: Copilot entscheidet
+            return Review("borderline", facts={"Feed": f"seit über {ACTIVE_DAYS} Tagen kein Beitrag", "Prüfung": "Regeln"})
         return Review("reject", f"seit über {ACTIVE_DAYS} Tagen kein Beitrag")
     flagged = [p for p in posts if ADVERTISING.search(f"{p.title} {p.summary}")]
     share = len(flagged) / len(posts)
@@ -133,12 +144,15 @@ def assess(client: httpx.Client, c: Candidate, today: date, places: set[str], ho
         "DACH-Beleg": evidence or "keiner gefunden",
         "Prüfung": "Regeln",
     }
+    about_wcs = bool(WCS.search(text))
+    if not about_wcs:
+        facts["West Coast Swing"] = "kein Beitrag nennt ihn"
     if flagged:
         facts["Auffällige Titel"] = " · ".join(p.title for p in flagged[:3])
     titles = [p.title for p in posts if p not in flagged][:3]
     if share > REJECT_ABOVE and len(posts) >= MIN_SAMPLE:
         return Review("reject", f"überwiegend Werbung ({round(share * 100)} % der letzten {len(posts)} Beiträge)", facts=facts, titles=titles)
-    clear = len(posts) >= MIN_SAMPLE and share < OK_BELOW and evidence
+    clear = len(posts) >= MIN_SAMPLE and share < OK_BELOW and evidence and about_wcs
     return Review("ok" if clear else "borderline", facts=facts, titles=titles)
 
 
@@ -149,7 +163,10 @@ def _assess_page(client: httpx.Client, c: Candidate, places: set[str]) -> Review
     evidence = dach_evidence(c, f"{text} {c.description}", places)
     facts = {"Werbebegriffe auf der Startseite": str(len(hits)), "DACH-Beleg": evidence or "keiner gefunden",
              "Prüfung": "Regeln"}
-    return Review("ok" if not hits and evidence else "borderline", facts=facts)
+    about_wcs = bool(WCS.search(text))
+    if not about_wcs:
+        facts["West Coast Swing"] = "die Startseite nennt ihn nicht"
+    return Review("ok" if not hits and evidence and about_wcs else "borderline", facts=facts)
 
 
 def _assess_calendar(client: httpx.Client, c: Candidate, places: set[str]) -> Review:

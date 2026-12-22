@@ -32,7 +32,7 @@ def client(routes):
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-GERMAN = ["Der Tanz am Freitag in Stuttgart", "Neues für die Tanzenden", "Das ist ein Workshop mit Musik"] * 3
+GERMAN = ["Der Swing Tanz am Freitag in Stuttgart", "Neues für die Tanzenden im West Coast Swing", "Das ist ein WCS Workshop mit Musik"] * 3
 ADS = ["20 % Rabatt auf unseren Online-Kurs", "Use code SWING25 jetzt"]
 
 
@@ -64,12 +64,12 @@ def test_old_blog_is_rejected_as_inactive():
 
 def test_few_posts_or_no_evidence_is_borderline():
     assert assess(GERMAN[:3]).verdict == "borderline"  # zu wenige Beiträge für ein klares Urteil
-    english = ["Basic footwork", "Great lesson", "More ideas", "Another clip", "Last one"] * 2
+    english = ["Basic swing footwork", "Great lesson", "More ideas", "Another clip", "Last one"] * 2
     assert assess(english, cd=cand(region="")).verdict == "borderline"  # kein Beleg für den DACH-Raum
 
 
 def test_english_blog_with_dach_region_is_ok():
-    english = ["Basic footwork", "Great lesson", "More ideas", "Another clip", "Last one"] * 2
+    english = ["Basic swing footwork", "Great lesson", "More ideas", "Another clip", "Last one"] * 2
     assert assess(english, cd=cand(region="Wien")).verdict == "ok"
 
 
