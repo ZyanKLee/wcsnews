@@ -24,3 +24,4 @@ packages = ["src/wcsnews"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # damit "pytest" ohne "python -m" die gemeinsamen Testhelfer findet
