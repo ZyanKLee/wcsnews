@@ -1,4 +1,4 @@
-"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | discover | slots | handle-event | check-data"""
+"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | discover | cleanup | slots | handle-event | check-data"""
 
 import argparse
 import json
@@ -10,12 +10,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import candidates as proposals
+from . import cleanup as cleaning
 from . import community
 from . import discover as discovering
 from . import review as reviewing
 from .copilot import Copilot
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
-from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
+from .feeds import SourceUnavailable, feed_url, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
 from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
 from .ical import load_events, save_events, upcoming
@@ -42,11 +43,12 @@ def collect(args) -> int:
     store = ItemStore(DATA / "items.json")
     known = store.load()
     today = datetime.now(UTC).date()
-    candidates, failures = [], []
+    candidates, failures, reachable = [], [], {}
     sources = load_sources()
     with make_client(defer=True) as client, make_client() as patient:
         # Antwortet eine Quelle nicht, kommt sie ans Ende der Warteschlange; die anderen sind inzwischen dran.
         for source, (items, error) in zip(sources, run_queue(sources, lambda s: fetch_source(client, s))):
+            reachable[feed_url(source)] = error is None
             if error is None:
                 candidates += items
             else:
@@ -61,6 +63,7 @@ def collect(args) -> int:
     for failure in failures:
         print(f"::warning::{failure}")
     store.save(known + fresh)
+    community.record_status(DATA / "source-status.json", reachable, today)  # für den Aufräumer
     print(f"{len(fresh)} neue Beiträge, {len(known) + len(fresh)} insgesamt, {len(failures)} Quellen gestört.")
     return 0
 
@@ -106,7 +109,9 @@ def collect_events(args) -> int:
 
     with make_client(defer=True) as client, make_client() as patient:
         geocoder = Geocoder(DATA / "geocache.json", patient)
-        outcomes = run_queue(calendars, read)
+        outcomes = list(run_queue(calendars, read))
+        reachable = {c["url"]: error is None for c, (_, error) in zip(calendars, outcomes)}
+        community.record_status(DATA / "source-status.json", reachable, today)  # für den Aufräumer
         for calendar, (events, error) in zip(calendars, outcomes):
             name = calendar["name"]
             if error is not None:
@@ -205,6 +210,19 @@ def discover(args) -> int:
     return 0
 
 
+def cleanup(args) -> int:
+    """Tote und verwerbte Quellen als Pull Request zum Entfernen vorschlagen. --dry-run: nur ansehen."""
+    today = datetime.now(UTC).date()
+    with make_client() as client:
+        if args.dry_run:
+            for f in cleaning.find(client, DATA, load_sources(), today):
+                print(f"{f.what:9} {f.name}: {f.reason}")
+            return 0
+        for line in cleaning.run(github(), proposals.Git(), DATA, client, load_sources(), today):
+            print(line)
+    return 0
+
+
 def slots(args) -> int:
     """Gibt aus, wie viele neue Funde Platz haben (0 = die Suche kann entfallen)."""
     print(proposals.free_slots(github()))
@@ -270,6 +288,10 @@ def main() -> None:
     p.add_argument("--dry-run", action="store_true", help="Nur ansehen: Kandidaten und Urteile ausgeben, nichts anlegen")
     p.add_argument("--limit", type=int, default=15, help="bei --dry-run: so viele Kandidaten ansehen")
     p.set_defaults(run=discover)
+
+    p = commands.add_parser("cleanup", help="Tote und verwerbte Quellen zum Entfernen vorschlagen")
+    p.add_argument("--dry-run", action="store_true", help="Nur ansehen, nichts anlegen")
+    p.set_defaults(run=cleanup)
 
     p = commands.add_parser("slots", help="Wie viele neue Funde noch Platz haben")
     p.set_defaults(run=slots)

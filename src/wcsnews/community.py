@@ -30,6 +30,12 @@ def update_status(previous: dict, reachable: dict[str, bool], today: date) -> di
     return status
 
 
+def record_status(path: Path, reachable: dict[str, bool], today: date) -> None:
+    """Ergänzt die Datei um diese Adressen. Andere Adressen darin bleiben unverändert."""
+    previous = load_status(path)
+    save_status(path, {**previous, **update_status(previous, reachable, today)})
+
+
 def load_status(path: Path) -> dict:
     path = Path(path)
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

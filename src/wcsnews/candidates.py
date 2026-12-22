@@ -284,6 +284,14 @@ class GitHub:
     def update_issue(self, number: int, title: str, body: str) -> None:
         self._call("PATCH", f"/issues/{number}", json={"title": title, "body": body})
 
+    def cleanup_prs(self, prefix: str) -> list[dict]:
+        """Alle PRs des Aufräumers, auch geschlossene: Ein geschlossener PR heißt „behalten“."""
+        found, page = [], 1
+        while pulls := self._call("GET", "/pulls", params={"state": "all", "per_page": 100, "page": page}):
+            found += [p for p in pulls if p["head"]["ref"].startswith(prefix)]
+            page += 1
+        return found
+
     def create_issue(self, title: str, body: str) -> dict:
         return self._call("POST", "/issues", json={"title": title, "body": body, "labels": [LABEL]})
 
@@ -308,6 +316,9 @@ class Git:
 
     def start_branch(self, branch: str) -> None:
         self.run("switch", "-c", branch)
+
+    def back_to(self, branch: str) -> None:
+        self.run("switch", branch)
 
     def publish_branch(self, message: str, branch: str) -> None:
         self.run("add", "data")

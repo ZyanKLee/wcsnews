@@ -1,0 +1,36 @@
+# Wöchentlich tote und verwerbte Quellen zum Entfernen vorschlagen, je Quelle ein Pull Request
+# (siehe README, "Der Aufräumer"). Merge entfernt, Schließen ohne Merge behält.
+# Braucht dieselbe Einstellung wie candidates.yml: "Allow GitHub Actions to create and approve pull requests".
+name: Aufräumer
+
+on:
+  schedule:
+    # Mittwoch 04:23 UTC, im Winter 5:23, im Sommer 6:23 Uhr.
+    - cron: "23 4 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: candidates
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: Absender für Commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Prüfen und vorschlagen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run wcsnews cleanup
