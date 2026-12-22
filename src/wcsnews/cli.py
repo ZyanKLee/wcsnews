@@ -1,4 +1,4 @@
-"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | handle-event | check-data"""
+"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | slots | handle-event | check-data"""
 
 import argparse
 import json
@@ -172,6 +172,12 @@ def propose(args) -> int:
     return 0
 
 
+def slots(args) -> int:
+    """Gibt aus, wie viele neue Funde Platz haben (0 = die Suche kann entfallen)."""
+    print(proposals.free_slots(github()))
+    return 0
+
+
 def handle_event(args) -> int:
     """Auf einen Kommentar im Kandidaten-Issue oder dessen Schließen reagieren (aus dem Workflow)."""
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
@@ -224,6 +230,9 @@ def main() -> None:
     p.add_argument("--site-kind", default="community", choices=sorted(community.KIND_LABELS))
     p.add_argument("--feed")
     p.set_defaults(run=propose)
+
+    p = commands.add_parser("slots", help="Wie viele neue Funde noch Platz haben")
+    p.set_defaults(run=slots)
 
     p = commands.add_parser("handle-event", help="Auf einen Kommentar im Fund-Issue reagieren (Workflow)")
     p.set_defaults(run=handle_event)

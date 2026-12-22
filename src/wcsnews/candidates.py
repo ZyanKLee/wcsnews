@@ -263,6 +263,10 @@ class GitHub:
         issues = self._call("GET", "/issues", params={"labels": LABEL, "state": "open", "per_page": 100})
         return [i for i in issues if "pull_request" not in i]
 
+    def open_candidate_prs(self) -> list[dict]:
+        pulls = self._call("GET", "/pulls", params={"state": "open", "per_page": 100})
+        return [p for p in pulls if p["head"]["ref"].startswith("kandidat/")]
+
     def create_issue(self, title: str, body: str) -> dict:
         return self._call("POST", "/issues", json={"title": title, "body": body, "labels": [LABEL]})
 
@@ -309,16 +313,27 @@ class Git:
 # --- Ablauf -----------------------------------------------------------------------------------
 
 
+def free_slots(gh: GitHub, limit: int = MAX_OPEN) -> int:
+    """Wie viele neue Funde noch Platz haben. Zuerst zählen die offenen Issues, dann die offenen PRs.
+
+    Ein angenommenes Issue bleibt bis zum Merge offen und zählt schon als Issue; sein PR zählt nicht doppelt.
+    Wer vor der Suche nach neuen Quellen nachsieht, ob Platz ist, spart sich die Suche bei 0.
+    """
+    issues = gh.open_candidates()
+    waiting_for_merge = {f"kandidat/{i['number']}" for i in issues}
+    prs = [p for p in gh.open_candidate_prs() if p["head"]["ref"] not in waiting_for_merge]
+    return max(0, limit - len(issues) - len(prs))
+
+
 def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN) -> str:
     """Legt ein Issue an. Gibt zurück, was geschah (auch, wenn nichts geschah)."""
     c = validate(c)
     if identities(c) & known_identities(data):
         return f"Übersprungen, schon bekannt oder abgelehnt: {c.name}"
-    open_issues = gh.open_candidates()
-    if any(identities(c) & identities(read_marker(i["body"])) for i in open_issues if MARKER.search(i["body"] or "")):
+    if any(identities(c) & identities(read_marker(i["body"])) for i in gh.open_candidates() if MARKER.search(i["body"] or "")):
         return f"Übersprungen, liegt schon als Issue vor: {c.name}"
-    if len(open_issues) >= limit:
-        return f"Übersprungen, {len(open_issues)} Funde warten schon auf eine Antwort: {c.name}"
+    if free_slots(gh, limit) == 0:
+        return f"Übersprungen, {limit} Funde warten schon auf eine Antwort oder einen Merge: {c.name}"
     issue = gh.create_issue(issue_title(c), issue_body(c))
     return f"Issue #{issue['number']} angelegt: {c.name}"
 

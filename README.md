@@ -76,7 +76,7 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
 
 1. **Vorschlag:** Ein Fund wird als Issue mit Etikett `kandidat` angelegt, mit Karte (Art, Adresse, Ort,
    Beispieltitel) und dem fertigen Eintrag. Von Hand geht das unter *Actions → Kandidaten → Run workflow*
-   oder mit `uv run wcsnews propose …`. Höchstens 5 Funde warten gleichzeitig auf eine Antwort; Schon-Bekanntes
+   oder mit `uv run wcsnews propose …`. Höchstens 5 Funde warten gleichzeitig (offene Issues zuerst gezählt, dann offene PRs; `uv run wcsnews slots` nennt die freien Plätze). Ist kein Platz frei, sucht der Automat gar nicht erst nach neuen Quellen; Schon-Bekanntes
    und Abgelehntes schlägt der Lauf nicht vor.
 2. **Antwort im Issue** (nur vom Inhaber des Repos):
    - `ok` legt einen Pull Request mit dem Eintrag an. Gemergt wird von Hand; das Merge schließt das Issue.

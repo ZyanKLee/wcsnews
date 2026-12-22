@@ -50,6 +50,11 @@ class FakeGitHub:
     def open_candidates(self):
         return self.issues
 
+    prs = ()
+
+    def open_candidate_prs(self):
+        return list(self.prs)
+
     def create_issue(self, title, body):
         issue = {"number": 40 + len(self.issues), "title": title, "body": body}
         self.issues.append(issue)
@@ -180,6 +185,25 @@ def test_propose_skips_known_rejected_open_and_over_limit(data):
     assert "schon als Issue" in c.propose(gh, data, other)
     assert "warten schon" in c.propose(gh, data, cand(name="Dritter", url="https://dritter.example.org/"), limit=1)
     assert len(gh.issues) == 1
+
+
+def pr(number):
+    return {"head": {"ref": f"kandidat/{number}"}}
+
+
+def test_free_slots_counts_issues_then_prs_without_double_counting():
+    gh = FakeGitHub([issue_for(cand(), number=1), issue_for(cand(url="https://b.example.org/"), number=2)])
+    assert c.free_slots(gh) == 3
+    gh.prs = [pr(1), pr(9)]  # PR zu Issue 1 zählt nicht doppelt, PR 9 hat kein offenes Issue
+    assert c.free_slots(gh) == 2
+    gh.prs = [pr(n) for n in range(10, 20)]
+    assert c.free_slots(gh) == 0  # nie negativ
+
+
+def test_propose_stops_when_prs_fill_the_slots(data):
+    gh = FakeGitHub()
+    gh.prs = [pr(n) for n in range(10, 15)]
+    assert "warten schon" in c.propose(gh, data, cand())
 
 
 # --- Antwort ---
