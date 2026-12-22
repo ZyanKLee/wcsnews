@@ -125,3 +125,10 @@ name = "Franconian Swing Project"
 url = "https://franconian-swing-project.de/"
 reason = "es ein Event ist"
 date = "2026-12-22"
+
+[[rejected]]
+id = "osterswingding.de"
+name = "osterSwingDing"
+url = "https://osterswingding.de/"
+reason = "es ein Event ist"
+date = "2026-12-22"
