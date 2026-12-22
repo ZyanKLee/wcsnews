@@ -1,5 +1,7 @@
 import json
 import shutil
+import subprocess
+import tomllib
 from datetime import date
 from pathlib import Path
 
@@ -20,8 +22,9 @@ def cand(**kw):
 
 @pytest.fixture
 def data(tmp_path):
-    for name in ("sources.toml", "community.toml", "calendars.toml", "rejected.toml"):
+    for name in ("sources.toml", "community.toml", "calendars.toml"):
         shutil.copy(REAL_DATA / name, tmp_path / name)
+    (tmp_path / "rejected.toml").write_text("# leer\n", encoding="utf-8")  # die echte Datei füllt der Automat
     return tmp_path
 
 
@@ -32,7 +35,10 @@ class FakeGit:
     def start_branch(self, branch):
         self.calls.append(("branch", branch))
 
-    def publish_branch(self, message, branch):
+    def reset_to(self, branch):
+        self.calls.append(("reset", branch))
+
+    def publish_branch(self, message, branch, retry=False):
         self.calls.append(("push-branch", message, branch))
 
     def publish_main(self, message, main):
@@ -292,3 +298,71 @@ def test_github_client_sends_expected_requests():
     assert gh.open_candidates() == [{"number": 1}]
     gh.close(1)
     assert seen[1] == ("PATCH", "/repos/o/r/issues/1", {"state": "closed", "state_reason": "not_planned"})
+
+
+# --- Liegengebliebenes nachholen, mehrere Funde zugleich ---
+
+
+def by(login, text):
+    return {"user": {"login": login}, "body": text}
+
+
+def test_answer_all_picks_up_only_unanswered_comments_of_the_owner(data):
+    class Threads(FakeGitHub):
+        def comments(self, number):
+            return threads[number]
+
+    sites = [cand(name=f"S{n}", url=f"https://s{n}.example.org/") for n in range(5)]
+    issues = [issue_for(cd, number=n) for n, cd in enumerate(sites)]
+    threads = {0: [by("ZyanKLee", "ok")], 1: [by("ZyanKLee", "nein, weil Tanzschule")], 2: [],
+               3: [by("ZyanKLee", "Ort ist Linz"), by("github-actions[bot]", "Geändert")], 4: [by("fremd", "ok")]}
+    gh, git = Threads(issues), FakeGit()
+    log, ok = c.answer_all(gh, git, data, "ZyanKLee", TODAY)
+    assert ok and [line[:2] for line in log] == ["#0", "#1"]
+    assert [x[0] for x in git.calls] == ["reset", "branch", "push-branch", "reset", "reset", "push-main", "reset"]
+    assert c.load_rejected(data / "rejected.toml")[0]["reason"] == "Tanzschule"
+
+
+def test_answer_all_goes_on_after_a_failure(data):
+    class Broken(FakeGitHub):
+        def comments(self, number):
+            return [by("ZyanKLee", "ok")]
+
+        def create_pr(self, head, *rest):
+            if head == "kandidat/1":
+                raise httpx.HTTPError("not permitted")
+            return super().create_pr(head, *rest)
+
+    gh = Broken([issue_for(cand(name=f"S{n}", url=f"https://s{n}.example.org/"), number=n) for n in (1, 2)])
+    log, ok = c.answer_all(gh, FakeGit(), data, "ZyanKLee", TODAY)
+    assert not ok and log[0].startswith("::error::#1") and log[1].startswith("#2: PR #77")
+
+
+def test_simultaneous_finds_merge_without_conflict_and_a_retry_may_push_again(data, tmp_path_factory, monkeypatch):
+    root = tmp_path_factory.mktemp("git")
+
+    def git(*args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+    git("init", "-q", "--bare", "-b", "main", str(root / "origin.git"))
+    git("clone", "-q", str(root / "origin.git"), str(root / "work"))
+    work = root / "work"
+    git("config", "user.name", "t", cwd=work)
+    git("config", "user.email", "t@example.org", cwd=work)
+    git("checkout", "-q", "-b", "main", cwd=work)
+    shutil.copytree(data, work / "data")
+    git("add", ".", cwd=work)
+    git("commit", "-qm", "start", cwd=work)
+    git("push", "-q", "-u", "origin", "main", cwd=work)
+    monkeypatch.chdir(work)
+    repo = c.Git()
+    for number in (24, 25, 26, 25):  # die zweite 25 ist der neue Versuch nach einem Fehler
+        repo.reset_to("main")
+        c.accept(FakeGitHub(), repo, work / "data",
+                 issue_for(cand(kind="community", name=f"S{number}", url=f"https://s{number}.example.org/"), number=number))
+    repo.reset_to("main")
+    for number in (24, 25, 26):
+        git("merge", "-q", "--no-edit", f"origin/kandidat/{number}", cwd=work)
+    c.check_data(work / "data")
+    names = [s["name"] for s in tomllib.loads((work / "data/community.toml").read_text())["site"]]
+    assert {"S24", "S25", "S26"} <= set(names)

@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
   issues: write
-  pull-requests: read
+  pull-requests: write   # Antworten nachholen heißt auch: Pull Requests anlegen
   copilot-requests: write
 
 concurrency:
@@ -36,7 +36,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Unbeantwortete Kommentare nachholen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+        run: uv run wcsnews answer-open
       - name: Suchen, prüfen, vorschlagen
+        if: ${{ !cancelled() }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COPILOT_GITHUB_TOKEN: ${{ github.token }}

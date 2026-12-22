@@ -47,8 +47,9 @@ def client(routes):
 
 @pytest.fixture
 def data(tmp_path):
-    for name in ("sources.toml", "community.toml", "calendars.toml", "rejected.toml", "blocklist.toml", "geocache.json"):
+    for name in ("sources.toml", "community.toml", "calendars.toml", "blocklist.toml", "geocache.json"):
         shutil.copy(REAL_DATA / name, tmp_path / name)
+    (tmp_path / "rejected.toml").write_text("# leer\n", encoding="utf-8")  # die echte Datei füllt der Automat
     return tmp_path
 
 
@@ -237,3 +238,32 @@ def test_run_survives_site_that_redirects_to_http(data):
     http = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
     log = d.run(gh, git, data, http, None, TODAY)
     assert "unbrauchbar" in log[0] and "1 Issues" in log[-1]
+
+
+BLOCKED = b"<html><head><title>One moment, please...</title></head><body>Loading</body></html>"
+
+
+def test_bot_protection_page_is_named_as_such_and_never_taken_for_content(data):
+    write_events(data, [("WCS Party", "https://tanzschule-m\u00fcnchen.example/x", "Linz", "party"),
+                        ("Sommerball", "https://tanzschule-m\u00fcnchen.example/y", "Linz", "party")])
+    http = client({"https://xn--tanzschule-mnchen-e3b.example/": BLOCKED})
+    [found] = d.from_events(http, data, PLACES, [], gaps=True)
+    assert found.name == "tanzschule-m\u00fcnchen.example" and found.lang == "de"
+    seen = {}
+    result = d.check(found, http, lambda cd, rev: seen.update(cd.facts, **rev.facts) or ("ok", "hat Partys"), PLACES, [], TODAY)
+    assert result.verdict == "ok" and "nicht lesbar" in result.facts["Startseite"]
+    assert seen["Termine, etwa"] == "WCS Party \u00b7 Sommerball"  # Copilot sieht die Termine
+
+
+def test_event_titles_prove_the_dance_when_the_homepage_is_silent():
+    http = client({"https://neu.example/": page(title="Tanzschule", body="Salsa und Tango")})
+    base = dict(kind="community", name="T", url="https://neu.example/", region="Linz")
+    silent = d.check(d.Candidate(**base), http, None, PLACES, [], TODAY)
+    proven = d.check(d.Candidate(**base, facts={"Termine, etwa": "WCS Party"}), http, None, PLACES, [], TODAY)
+    assert (silent.verdict, proven.verdict) == ("wait", "ok")
+
+
+@pytest.mark.parametrize("feed,kept", [
+    (rss(), True), (rss(title="Wanderung {i}"), False), (rss(last=TODAY - timedelta(days=500)), False), (rss(n=0), False)])
+def test_feed_is_only_proposed_when_it_is_alive_and_about_wcs(feed, kept):
+    assert bool(d.working_feed(client({"https://x.example/feed": feed}), "https://x.example/feed", "X")) is kept

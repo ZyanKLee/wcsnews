@@ -16,7 +16,7 @@ import tomllib
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
@@ -27,7 +27,7 @@ from . import community
 from .candidates import Candidate, Outcome
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
-from .review import WCS, check, find_place, german_share, load_blocklist, load_places
+from .review import ACTIVE_DAYS, CHALLENGE, EVENTS_FACT, WCS, check, find_place, german_share, load_blocklist, load_places
 
 PAGE_LIMIT = 400_000  # Zeichen einer Seite, mehr liest der Entdecker nicht
 GENERIC_TITLES = {"home", "startseite", "willkommen", "welcome", "start", "index", "herzlich willkommen"}
@@ -85,6 +85,8 @@ def read_page(client: httpx.Client, url: str) -> Page | None:
         return None
     markup = response.text[:PAGE_LIMIT]
     base = str(response.url)
+    if CHALLENGE.search(markup):
+        return Page(url=base)  # Bot-Abwehr statt Inhalt: nur die Adresse ist bekannt
     title = _plain(m.group(1)) if (m := re.search(r"<title[^>]*>(.*?)</title>", markup, re.I | re.S)) else ""
     feed = ""
     for tag in re.findall(r"<link\s[^>]*>", markup, re.IGNORECASE):
@@ -106,27 +108,39 @@ def _generic(name: str) -> bool:
     return name.lower().strip(" !.") in GENERIC_TITLES
 
 
+def shown_host(url: str) -> str:
+    """Host, wie Menschen ihn schreiben: tanzschule-münchen.de statt xn--…"""
+    try:
+        return host_of(url).encode().decode("idna")
+    except UnicodeError:
+        return host_of(url)
+
+
 def site_name(page: Page) -> str:
     if page.site_name and not _generic(page.site_name):
         return page.site_name
     parts = [p.strip() for p in re.split(r"\s+[|–—-]\s+|\s*[|–—]\s*", page.title) if p.strip()]
     useful = [p for p in parts if not _generic(p)]
-    return (useful or [host_of(page.url)])[0]
+    return (useful or [shown_host(page.url)])[0]
 
 
 def working_feed(client: httpx.Client, feed: str, name: str) -> str:
-    """Der Feed, wenn der Lauf ihn lesen kann, sonst leer: Ein kaputter Feed würde täglich warnen."""
+    """Der Feed, wenn er für die News taugt, sonst leer: lesbar, im letzten Jahr benutzt und mindestens zur Hälfte
+    über West Coast Swing. Sonst kämen die Wanderungen eines Tanzvereins in die News."""
     if not feed:
         return ""
     try:
-        fetch_source(client, {"name": name, "url": feed})
+        posts = fetch_source(client, {"name": name, "url": feed, "review": True})
     except (SourceUnavailable, TemporaryFailure, httpx.HTTPError):
         return ""
-    return feed
+    if not posts or (datetime.now(UTC) - max(p.published_at for p in posts)).days > ACTIVE_DAYS:
+        return ""
+    about_wcs = sum(bool(WCS.search(f"{p.title} {p.summary}")) for p in posts)
+    return feed if about_wcs * 2 >= len(posts) else ""
 
 
 def site_candidate(client: httpx.Client, url: str, places: set[str], origin: str, region: str = "",
-                   site_kind: str = "community", label: str = "") -> Candidate | None:
+                   site_kind: str = "community", label: str = "", events: str = "") -> Candidate | None:
     """Macht aus einer Adresse einen Kandidaten. Meist zählt die Startseite des Hosts. Liegt die Gruppe aber auf
     der Unterseite eines fremden Hosts (Volkshochschule, Verein), bleibt die Unterseite die Adresse, der Linktext
     der Name, und der Feed des Hosts entfällt. Ohne Ort wird es ein Blog, sofern die Seite einen Feed hat; sonst
@@ -139,7 +153,8 @@ def site_candidate(client: httpx.Client, url: str, places: set[str], origin: str
     region = region or find_place(f"{page.title} {page.description} {page.text[:5000]}", places)
     page.feed = "" if shared else working_feed(client, page.feed, site_name(page))
     base = dict(name=(label if shared else site_name(page))[:80], lang=page.lang or "de",
-                description=page.description[:200], facts={"Fundort": origin})
+                description=page.description[:200],
+                facts={"Fundort": origin} | ({EVENTS_FACT: events} if events else {}))
     if region:
         return Candidate(kind="community", url=page.url, region=region, site_kind=site_kind, feed=page.feed, **base)
     if page.feed:
@@ -182,8 +197,10 @@ def event_hosts(events: list[dict], skip_hosts: list[str]) -> dict[str, dict]:
         url = e.get("url", "")
         if not url.startswith("https://") or is_skipped(url, skip_hosts):
             continue
-        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festival": False, "title": e["title"]})
+        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festival": False, "titles": []})
         entry["count"] += 1
+        if e["title"] not in entry["titles"]:
+            entry["titles"].append(e["title"])
         entry["festival"] |= e.get("type") == "festival"
         if e.get("city"):
             entry["cities"][normalize_city(e["city"])] += 1
@@ -202,7 +219,8 @@ def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: 
         if host in known or is_gap != gaps:
             continue
         origin = f"{entry['count']} Termine in den Kalendern" + (f", in {city} noch keine Community" if is_gap else "")
-        found = site_candidate(client, f"https://{host}/", places, origin, region=city,
+        titles = sorted(entry["titles"], key=lambda t: not WCS.search(t))[:3]  # solche mit WCS im Titel zuerst
+        found = site_candidate(client, f"https://{host}/", places, origin, region=city, events=" · ".join(titles),
                                site_kind="event" if entry["festival"] else "community")
         if found:
             yield found

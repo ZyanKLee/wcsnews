@@ -175,9 +175,28 @@ def _append(path: Path, block: str) -> None:
     path.write_text(new, encoding="utf-8")
 
 
-def add_entry(data: Path, c: Candidate) -> str:
+def _insert(path: Path, block: str, position: int) -> None:
+    """Setzt den Block hinter einen vorhandenen. Hingen alle Funde ans Dateiende an, stünden sie an derselben
+    Stelle, und nach dem ersten Merge hätte jeder weitere offene PR einen Konflikt."""
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    heads = [n for n, line in enumerate(lines) if line.startswith("[[")]
+    if not heads:
+        return _append(path, block)
+    index = position % len(heads)
+    end = heads[index + 1] if index + 1 < len(heads) else len(lines)
+    while not lines[end - 1].strip() or lines[end - 1].startswith("#"):  # gehören zum nächsten Block
+        end -= 1
+    if not lines[end - 1].endswith("\n"):
+        lines[end - 1] += "\n"
+    new = "".join(lines[:end]) + "\n" + block + "".join(lines[end:])
+    tomllib.loads(new)
+    path.write_text(new, encoding="utf-8")
+
+
+def add_entry(data: Path, c: Candidate, position: int = 0) -> str:
+    """position: die Nummer des Issues, damit gleichzeitige Funde an verschiedenen Stellen landen."""
     filename, block = entry_block(c)
-    _append(data / filename, block)
+    _insert(data / filename, block, position)
     return block
 
 
@@ -295,6 +314,13 @@ class GitHub:
     def create_issue(self, title: str, body: str) -> dict:
         return self._call("POST", "/issues", json={"title": title, "body": body, "labels": [LABEL]})
 
+    def comments(self, number: int) -> list[dict]:
+        found, page = [], 1
+        while batch := self._call("GET", f"/issues/{number}/comments", params={"per_page": 100, "page": page}):
+            found += batch
+            page += 1
+        return found
+
     def comment(self, number: int, text: str) -> None:
         self._call("POST", f"/issues/{number}/comments", json={"body": text})
 
@@ -315,15 +341,22 @@ class Git:
         subprocess.run(["git", *args], check=True)
 
     def start_branch(self, branch: str) -> None:
-        self.run("switch", "-c", branch)
+        self.run("switch", "-C", branch)
+
+    def reset_to(self, branch: str) -> None:
+        """Zurück auf den veröffentlichten Stand, auch wenn ein Fund mittendrin scheiterte."""
+        self.run("fetch", "origin", branch)
+        self.run("switch", "--discard-changes", branch)
+        self.run("reset", "--hard", f"origin/{branch}")
 
     def back_to(self, branch: str) -> None:
         self.run("switch", branch)
 
-    def publish_branch(self, message: str, branch: str) -> None:
+    def publish_branch(self, message: str, branch: str, retry: bool = False) -> None:
+        """retry: Der Branch darf vom gescheiterten Versuch stehen, etwa wenn GitHub den Pull Request ablehnte."""
         self.run("add", "data")
         self.run("commit", "-m", message)
-        self.run("push", "-u", "origin", branch)
+        self.run("push", *(["--force"] if retry else []), "-u", "origin", branch)
 
     def publish_main(self, message: str, main: str) -> None:
         self.run("add", "data")
@@ -394,9 +427,9 @@ def accept(gh: GitHub, git: Git, data: Path, issue: dict) -> str:
     number, c = issue["number"], read_marker(issue["body"])
     branch = f"kandidat/{number}"
     git.start_branch(branch)
-    block = add_entry(data, c)
+    block = add_entry(data, c, number)
     check_data(data)
-    git.publish_branch(f"Quelle aufnehmen: {c.name}", branch)
+    git.publish_branch(f"Quelle aufnehmen: {c.name}", branch, retry=True)
     body = f"Aufnahme auf Vorschlag aus #{number}.\n\n```toml\n{block.rstrip()}\n```\n\nCloses #{number}"
     pr = gh.create_pr(branch, gh.default_branch(), f"Quelle aufnehmen: {c.name}", body)
     gh.add_label(number, ACCEPTED)
@@ -440,7 +473,7 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser) -> str:
         return f"Änderung abgelehnt: {error}"
     gh.update_issue(number, issue_title(new), issue_body(new))
     shown = ", ".join(f"{FIELD_NAMES[k]}: {getattr(c, k) or '–'} → {getattr(new, k) or '–'}" for k in changes)
-    gh.comment(number, f"Geändert: {shown}".replace("@", "@\u200b"))
+    gh.comment(number, f"Geändert: {shown}. Passt es so, antworten Sie mit `ok`.".replace("@", "@\u200b"))
     return f"Fund geändert: {shown}"
 
 
@@ -462,3 +495,27 @@ def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, 
     if answer == "nein":
         return reject(gh, git, data, issue, reason, today)
     return revise(gh, data, issue, event["comment"]["body"], reviser)
+
+
+def answer_all(gh: GitHub, git: Git, data: Path, owner: str, today: date, reviser=None) -> tuple[list[str], bool]:
+    """Beantwortet jeden offenen Fund, in dem der Inhaber das letzte Wort hat. Gibt Protokoll und Erfolg zurück.
+
+    Der Automat antwortet auf jeden Kommentar. Steht dort noch keiner von ihm, ist der Kommentar unbeantwortet, etwa
+    weil ein Lauf scheiterte oder GitHub ihn verwarf (von mehreren wartenden Läufen behält es nur den letzten).
+    """
+    log, ok, main = [], True, gh.default_branch()
+    for issue in gh.open_candidates():
+        comments = gh.comments(issue["number"])
+        if not comments or comments[-1]["user"]["login"].lower() != owner.lower():
+            continue
+        if not _is_candidate(issue):
+            continue
+        git.reset_to(main)  # jeder Fund beginnt beim veröffentlichten Stand
+        event = {"action": "created", "issue": issue, "comment": comments[-1], "sender": comments[-1]["user"]}
+        try:
+            log.append(f"#{issue['number']}: " + handle_event(gh, git, data, owner, "issue_comment", event, today, reviser))
+        except (ValueError, httpx.HTTPError, subprocess.CalledProcessError) as error:
+            ok = False
+            log.append(f"::error::#{issue['number']} gescheitert: {one_line(str(error))}")
+        git.reset_to(main)
+    return log or ["Kein unbeantworteter Kommentar."], ok

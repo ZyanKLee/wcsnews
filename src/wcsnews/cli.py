@@ -240,6 +240,14 @@ def handle_event(args) -> int:
     return 0
 
 
+def answer_open(args) -> int:
+    """Kommentare nachholen, auf die noch keine Antwort kam. Setzt den Arbeitsordner auf main zurück (nur im Workflow)."""
+    log, ok = proposals.answer_all(github(), proposals.Git(), DATA, os.environ["GITHUB_REPOSITORY_OWNER"],
+                                   datetime.now(UTC).date(), reviser=Copilot())
+    print("\n".join(log))
+    return 0 if ok else 1
+
+
 def check_data(args) -> int:
     proposals.check_data(DATA)
     print("Datendateien in Ordnung.")
@@ -298,6 +306,9 @@ def main() -> None:
 
     p = commands.add_parser("handle-event", help="Auf einen Kommentar im Fund-Issue reagieren (Workflow)")
     p.set_defaults(run=handle_event)
+
+    p = commands.add_parser("answer-open", help="Unbeantwortete Kommentare in Fund-Issues nachholen (Workflow)")
+    p.set_defaults(run=answer_open)
 
     p = commands.add_parser("check-data", help="Quelldateien prüfen")
     p.set_defaults(run=check_data)
