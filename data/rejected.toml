@@ -206,3 +206,43 @@ name = "Westcoast Swing Festival"
 url = "https://www.west-coast-swing-munich.com/de/"
 reason = "Das kommerzielle Workshop-Event wird von der CIRCULO Tanzschulen München GmbH veranstaltet."
 date = "2026-12-22"
+
+[[rejected]]
+id = "person:florian-simon"
+name = "Florian Simon"
+url = "https://www.floriansimon.de/"
+reason = "Der Fund ist als site_kind „dancer“ ausgewiesen und erfüllt damit die Aufnahmeregel für Communities nicht."
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCVJHnGpgUkKWdPHfd1hHoYA"
+name = "Mark Hummel - Topic"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCuMyf8q-omo5oInPyBex23A"
+name = "Trap Beats - Topic"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "spreaker.com/show/4746436/episodes/feed"
+name = "West Coast Swing Q&A Series"
+url = "https://www.spreaker.com/show/4746436/episodes/feed"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "anchor.fm/s/ded91fc8/podcast/rss"
+name = "WCS Voices: Conversations on Education and Community"
+url = "https://anchor.fm/s/ded91fc8/podcast/rss"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "anchor.fm/s/2e57480/podcast/rss"
+name = "The Westie Party Presents “Get To Know Your Pro” With Stephen White"
+url = "https://anchor.fm/s/2e57480/podcast/rss"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
