@@ -120,6 +120,9 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
    Preise oder Tickets an, entscheidet immer Copilot; es liest dafür den Anfang der Startseite und die Rechtsform im Impressum.
    Blieb ein Kommentar unbeantwortet, etwa nach einem gescheiterten Lauf, holt ihn der nächste Lauf von *Kandidaten*
    oder *Entdecker* nach.
+   Besteht ein Community-Fund, schreibt Copilot die Beschreibung, aus Startseite, „Über uns“ und bei Tanzenden aus den
+   Ankündigungen (`src/wcsnews/describing.py`, Stilregeln in `DESCRIPTION_STYLE`). Es muss jede Aussage wörtlich belegen; fehlt
+   der Beleg oder klingt der Text nach Werbung, bleibt die alte Beschreibung, und die Karte bittet um Prüfung.
 4. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.
 
 Einmalig nötig: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and
