@@ -84,3 +84,10 @@ name = "West Coast Swing Zürich"
 url = "https://www.wcszh.ch/"
 reason = "kommerzielle tanzschule"
 date = "2026-12-22"
+
+[[rejected]]
+id = "wcs-leipzig.de"
+name = "West Coast Swing Leipzig"
+url = "https://wcs-leipzig.de/"
+reason = "kommerzielle tanzschule"
+date = "2026-12-22"
