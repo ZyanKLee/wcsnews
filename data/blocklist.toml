@@ -1,0 +1,7 @@
+# Plattformen, die vor allem Kurse, Mitgliedschaften oder Rabattcodes verkaufen.
+# Kandidaten dieser Adressen (und ihrer Unterseiten) lehnt der Prüfer ohne Rückfrage ab.
+# Bei einem Treffer zählt die Adresse selbst, nicht, was auf der Seite steht.
+hosts = [
+  "teachable.com", "kajabi.com", "skool.com", "thinkific.com", "udemy.com", "patreon.com",
+  "ko-fi.com", "buymeacoffee.com", "linktr.ee", "amazon.de", "amazon.com", "amzn.to",
+]

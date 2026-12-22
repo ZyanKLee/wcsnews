@@ -14,9 +14,11 @@ import json
 import re
 import subprocess
 import tomllib
-from dataclasses import asdict, dataclass, field, fields
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 import httpx
@@ -43,8 +45,17 @@ YES = re.compile(r"^(ok|okay|ja|yes)\W*$", re.IGNORECASE)
 NO = re.compile(r"^(nein|nee|nö|no)\b[\s,.:;!–—-]*(weil\b[\s,:]*)?(?P<reason>.*)$", re.IGNORECASE | re.DOTALL)
 HINT = (
     "Ich verstehe `ok` (Pull Request anlegen) und `nein` oder `nein, weil …` (ablehnen, für immer). "
-    "Änderungswünsche kann ich noch nicht umsetzen."
+    "Einen Änderungswunsch beschreiben Sie in einem Satz, etwa „Ort ist Linz“."
 )
+
+
+class ReviewerUnavailable(Exception):
+    """Das Sprachmodell antwortet nicht oder unbrauchbar. Der Fund oder der Kommentar wartet."""
+
+
+class Outcome(NamedTuple):
+    status: str  # issue | skipped | rejected | waiting
+    message: str
 
 
 @dataclass(frozen=True)
@@ -270,6 +281,9 @@ class GitHub:
         pulls = self._call("GET", "/pulls", params={"state": "open", "per_page": 100})
         return [p for p in pulls if p["head"]["ref"].startswith("kandidat/")]
 
+    def update_issue(self, number: int, title: str, body: str) -> None:
+        self._call("PATCH", f"/issues/{number}", json={"title": title, "body": body})
+
     def create_issue(self, title: str, body: str) -> dict:
         return self._call("POST", "/issues", json={"title": title, "body": body, "labels": [LABEL]})
 
@@ -333,17 +347,30 @@ def check_budget(slots: int) -> int:
     return min(slots * CHECKS_PER_SLOT, MAX_CHECKS)
 
 
-def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN) -> str:
-    """Legt ein Issue an. Gibt zurück, was geschah (auch, wenn nichts geschah)."""
+def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN, review: Callable | None = None,
+            today: date | None = None) -> Outcome:
+    """Legt ein Issue an. Mit `review` (siehe review.check) prüft der Prüfer den Fund vorher.
+
+    Zuerst die billigen Prüfungen (bekannt, schon als Issue, kein Platz), dann erst die Beiträge des Kandidaten.
+    Ein abgelehnter Fund steht danach in rejected.toml, die Datei muss der Aufrufer noch veröffentlichen.
+    """
     c = validate(c)
     if identities(c) & known_identities(data):
-        return f"Übersprungen, schon bekannt oder abgelehnt: {c.name}"
+        return Outcome("skipped", f"Übersprungen, schon bekannt oder abgelehnt: {c.name}")
     if any(identities(c) & identities(read_marker(i["body"])) for i in gh.open_candidates() if MARKER.search(i["body"] or "")):
-        return f"Übersprungen, liegt schon als Issue vor: {c.name}"
+        return Outcome("skipped", f"Übersprungen, liegt schon als Issue vor: {c.name}")
     if free_slots(gh, limit) == 0:
-        return f"Übersprungen, {limit} Funde warten schon auf eine Antwort oder einen Merge: {c.name}"
+        return Outcome("skipped", f"Übersprungen, {limit} Funde warten schon auf eine Antwort oder einen Merge: {c.name}")
+    if review is not None:
+        result = review(c)
+        if result.verdict == "wait":
+            return Outcome("waiting", f"Wartet auf den nächsten Lauf ({result.reason}): {c.name}")
+        if result.verdict == "reject":
+            add_rejected(data, c, result.reason, today or date.today())
+            return Outcome("rejected", f"Abgelehnt ({result.reason}): {c.name}")
+        c = replace(c, facts={**c.facts, **result.facts}, titles=result.titles or c.titles, note=result.note or c.note)
     issue = gh.create_issue(issue_title(c), issue_body(c))
-    return f"Issue #{issue['number']} angelegt: {c.name}"
+    return Outcome("issue", f"Issue #{issue['number']} angelegt: {c.name}")
 
 
 def _is_candidate(issue: dict) -> bool:
@@ -378,7 +405,36 @@ def reject(gh: GitHub, git: Git, data: Path, issue: dict, reason: str, today: da
     return f"{c.name} abgelehnt"
 
 
-def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, event: dict, today: date) -> str:
+FIELD_NAMES = {"kind": "Art", "name": "Name", "url": "Adresse", "youtube": "Kanal-ID", "region": "Ort", "lang": "Sprache",
+               "description": "Beschreibung", "site_kind": "Art der Seite", "feed": "Feed"}
+
+
+def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser) -> str:
+    """Ein Kommentar, der weder ok noch nein ist: Das Modell übersetzt ihn in Feldänderungen, der Code prüft sie."""
+    number, c = issue["number"], read_marker(issue["body"])
+    try:
+        changes = reviser.revise(c, comment) if reviser else {}
+    except ReviewerUnavailable as error:
+        gh.comment(number, f"Das Sprachmodell ist gerade nicht erreichbar, bitte später noch einmal. {HINT}")
+        return f"Änderung wartet: {error}"
+    if not changes:
+        gh.comment(number, HINT)
+        return "Antwort unklar, Hinweis gegeben"
+    try:
+        new = validate(replace(c, **changes))
+        if (identities(new) - identities(c)) & known_identities(data):
+            raise ValueError("Die neue Adresse ist schon bekannt oder abgelehnt")
+    except (ValueError, TypeError) as error:
+        gh.comment(number, f"Das geht so nicht: {error}")
+        return f"Änderung abgelehnt: {error}"
+    gh.update_issue(number, issue_title(new), issue_body(new))
+    shown = ", ".join(f"{FIELD_NAMES[k]}: {getattr(c, k) or '–'} → {getattr(new, k) or '–'}" for k in changes)
+    gh.comment(number, f"Geändert: {shown}".replace("@", "@\u200b"))
+    return f"Fund geändert: {shown}"
+
+
+def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, event: dict, today: date,
+                 reviser=None) -> str:
     """Reagiert auf einen Kommentar im Issue oder auf dessen Schließen. Nur der Inhaber darf."""
     issue = event.get("issue", {})
     if event.get("sender", {}).get("login", "").lower() != owner.lower():
@@ -394,5 +450,4 @@ def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, 
         return accept(gh, git, data, issue)
     if answer == "nein":
         return reject(gh, git, data, issue, reason, today)
-    gh.comment(issue["number"], HINT)
-    return "Antwort unklar, Hinweis gegeben"
+    return revise(gh, data, issue, event["comment"]["body"], reviser)

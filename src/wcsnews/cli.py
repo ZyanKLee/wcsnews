@@ -11,6 +11,8 @@ from pathlib import Path
 
 from . import candidates as proposals
 from . import community
+from . import review as reviewing
+from .copilot import Copilot
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
 from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
 from .event_types import load_event_types
@@ -168,7 +170,19 @@ def propose(args) -> int:
             kind=args.kind, name=args.name, url=args.url or "", youtube=args.youtube or "", region=args.region or "",
             lang=args.lang, description=args.description or "", site_kind=args.site_kind, feed=args.feed or "",
         )
-    print(proposals.propose(github(), DATA, found))
+    gh, today = github(), datetime.now(UTC).date()
+    if not args.review:
+        print(proposals.propose(gh, DATA, found).message)
+        return 0
+    with make_client() as client:
+        hosts, places = reviewing.load_blocklist(DATA / "blocklist.toml"), reviewing.load_places(DATA / "geocache.json")
+        outcome = proposals.propose(
+            gh, DATA, found, today=today,
+            review=lambda c: reviewing.check(c, client, Copilot().judge, places, hosts, today),
+        )
+    if outcome.status == "rejected":  # rejected.toml ist geändert, jetzt veröffentlichen
+        proposals.Git().publish_main(f"Abgelehnt: {found.name}", gh.default_branch())
+    print(outcome.message)
     return 0
 
 
@@ -183,7 +197,7 @@ def handle_event(args) -> int:
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     result = proposals.handle_event(
         github(), proposals.Git(), DATA, os.environ["GITHUB_REPOSITORY_OWNER"],
-        os.environ["GITHUB_EVENT_NAME"], event, datetime.now(UTC).date(),
+        os.environ["GITHUB_EVENT_NAME"], event, datetime.now(UTC).date(), reviser=Copilot(),
     )
     print(result)
     return 0
@@ -229,6 +243,8 @@ def main() -> None:
     p.add_argument("--description")
     p.add_argument("--site-kind", default="community", choices=sorted(community.KIND_LABELS))
     p.add_argument("--feed")
+    p.add_argument("--review", action="store_true",
+                   help="Prüfer einschalten: Werbung und DACH-Bezug prüfen, Klares lehnt er selbst ab")
     p.set_defaults(run=propose)
 
     p = commands.add_parser("slots", help="Wie viele neue Funde noch Platz haben")

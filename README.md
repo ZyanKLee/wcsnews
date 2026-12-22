@@ -82,8 +82,18 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
    - `ok` legt einen Pull Request mit dem Eintrag an. Gemergt wird von Hand; das Merge schließt das Issue.
    - `nein` oder `nein, weil …` trägt den Fund in `data/rejected.toml` ein und schließt das Issue.
    - Das Issue ohne Kommentar schließen wirkt wie `nein` ohne Grund.
-   - Alles andere beantwortet der Automat mit einem Hinweis und ändert nichts.
-3. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.
+   - Anderer Text ist ein Änderungswunsch („Ort ist Linz“, „nimm den Feed“). Copilot übersetzt ihn in
+     Feldänderungen, der Code prüft sie (https, gültige Werte, nicht schon bekannt) und schreibt die Karte um.
+     Versteht der Automat nichts Änderbares, antwortet er mit einem Hinweis. Ist Copilot nicht erreichbar,
+     bittet er, es später noch einmal zu versuchen.
+3. **Prüfer** (`wcsnews propose --review`, im Workflow „review“): Stufe 1 liest die letzten 20 Beiträge und rechnet den
+   Anteil mit Werbung aus (dieselbe Erkennung wie im Feed, auch in Beschreibungen), prüft die Blocklist
+   (`data/blocklist.toml`), Aktivität (ein Beitrag im letzten Jahr) und einen Beleg für den DACH-Raum (Ort,
+   Landesname, deutsche Sprache). Unter 10 % Werbung mit DACH-Beleg: Issue. Über 40 %, Blocklist oder inaktiv:
+   gleich in `rejected.toml`, ohne Issue. Dazwischen und bei fehlendem Beleg entscheidet Copilot (Stufe 2) mit
+   der Werberegel dieses Projekts; das Issue trägt dann den Hinweis „Grenzfall: …“. Ist Copilot nicht erreichbar,
+   wartet der Fund bis zum nächsten Lauf, er kommt nie ungeprüft durch.
+4. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.
 
 Einmalig nötig: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and
 approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.

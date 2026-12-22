@@ -254,7 +254,8 @@ def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) ->
             continue
         if skipped & {c.lower() for c in categories}:
             continue
-        if ADVERTISING.search(title):  # nur der Titel: aufgenommene Quellen gelten als geprüft
+        review = source.get("review", False)  # Prüfung eines Kandidaten: Werbung bleibt drin und wird gezählt
+        if ADVERTISING.search(title) and not review:  # nur der Titel: aufgenommene Quellen gelten als geprüft
             continue
         summary = plain_text(body)
         if keywords and not any(k in f"{title} {summary}".lower() for k in keywords):
@@ -267,7 +268,7 @@ def parse_feed(xml: bytes, source: dict, links: dict[str, str] | None = None) ->
                 kind=kind,
                 published=published.isoformat(),
                 lang=source.get("lang", ""),
-                summary="" if kind == "video" else summary,
+                summary="" if kind == "video" and not review else summary,
                 thumbnail=thumbnail if thumbnail.startswith("https://") else "",
             )
         )
