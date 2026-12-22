@@ -150,6 +150,8 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
    erwähnen. Wer sein Konto für Suchmaschinen oder Unangemeldete sperrt, bleibt draußen.
 
 Von den fünf Plätzen sind zwei für Tanzende und YouTube-Kanäle reserviert, einer für Medien und zwei für Seiten.
+Tanzende ohne Profil kommen zuletzt. Ihre Karten zählen zu den fünf, belegen aber keinen der zwei reservierten Plätze; eine
+neue entsteht erst, wenn keine mehr offen ist. Der Platz für sie geht von den Seiten ab.
 
 Jeder Fund geht durch den Prüfer und wird, wenn er besteht, ein Issue. Schickt ein Server statt der Seite seine Bot-Abwehr
 („One moment, please…“), umgeht der Lauf sie nicht: Die Karte sagt dann, dass die Seite nicht lesbar war, und nennt Termine
