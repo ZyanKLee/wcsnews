@@ -91,3 +91,10 @@ name = "West Coast Swing Leipzig"
 url = "https://wcs-leipzig.de/"
 reason = "kommerzielle tanzschule"
 date = "2026-12-22"
+
+[[rejected]]
+id = "vhs-tirol.at"
+name = "Volkshochschule Tirol"
+url = "https://www.vhs-tirol.at/"
+reason = "kommerzielle VHS"
+date = "2026-12-22"
