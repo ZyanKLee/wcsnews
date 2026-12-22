@@ -8,6 +8,7 @@ Ist sie nicht erreichbar, wartet der Fund bis zum nächsten Lauf ("wait"), er ko
 Die Werbeerkennung ist dieselbe wie im täglichen Feed (ADVERTISING in feeds.py).
 """
 
+import html
 import json
 import re
 import tomllib
@@ -37,6 +38,9 @@ WCS = re.compile(r"\bwcs\b|west[ -]?coast|westie|swing", re.IGNORECASE)  # Hinwe
 # Er umgeht die Abwehr nicht, sondern sagt auf der Karte, dass er die Seite nicht lesen konnte.
 CHALLENGE = re.compile(r"<title[^>]*>\s*(one moment, please|just a moment|attention required|checking your browser"
                        r"|einen moment,? bitte|bot verification|ddos-guard)", re.IGNORECASE)
+SCHOOL = re.compile(r"tanzschul|tanzstudio|dance ?(school|studio)|\badtv\b", re.IGNORECASE)  # vielleicht eine Tanzschule
+CLUB = re.compile(r".{0,60}(?:\be\. ?V\.|gemeinnützig|Vereinssatzung|Mitgliederversammlung).{0,40}")
+EXCERPT = 2000  # so viele Zeichen der Startseite liest das Modell
 EVENTS_FACT = "Termine, etwa"  # Kartenzeile mit Titeln aus den Kalendern, belegt auch den Tanz
 COUNTRY_WORDS = re.compile(r"deutschland|österreich|schweiz|germany|austria|switzerland|\bdach\b", re.IGNORECASE)
 
@@ -48,6 +52,8 @@ class Review:
     note: str = ""  # Hinweis für die Karte, etwa „Grenzfall: …“
     facts: dict[str, str] = field(default_factory=dict)
     titles: list[str] = field(default_factory=list)
+    excerpt: str = ""  # Anfang der Startseite, nur für das Modell, nicht für die Karte
+    clubs: list[str] = field(default_factory=list)  # Stellen, an denen die Startseite einen Verein nennt, ebenso
 
 
 Judge = Callable[[Candidate, Review], tuple[str, str]]  # (ok | reject, ein Satz Begründung)
@@ -111,7 +117,8 @@ def _page_text(client: httpx.Client, url: str) -> str | None:
     markup = _get(client, url)
     if CHALLENGE.search(markup):
         return None
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup)).strip()
+    markup = re.sub(r"<(script|style)\b.*?</\1\s*>", " ", markup, flags=re.IGNORECASE | re.DOTALL)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup))).strip()
 
 
 def _source(c: Candidate) -> dict | None:
@@ -191,9 +198,23 @@ def _assess_calendar(client: httpx.Client, c: Candidate, places: set[str]) -> Re
     return Review("ok" if evidence else "borderline", facts=facts)
 
 
+def _look_at_site(client: httpx.Client, c: Candidate, review: Review) -> Review:
+    """Kommerzielle Tanzschulen gehören nicht in die Community-Sammlung. Ob eine Seite eine ist, erkennt keine Regel
+    sicher (auch Vereine erwähnen Tanzschulen): Beim kleinsten Hinweis entscheidet das Modell."""
+    try:
+        text = _page_text(client, c.url) or ""
+    except (SourceUnavailable, TemporaryFailure):
+        text = ""  # die Karte nennt schon, was fehlt
+    hint = SCHOOL.search(f"{c.name} {c.url} {c.description} {text}")
+    return replace(review, verdict="borderline" if hint else review.verdict, excerpt=text[:EXCERPT],
+                   clubs=CLUB.findall(text)[:5])
+
+
 def check(c: Candidate, client: httpx.Client, judge: Judge | None, places: set[str], hosts: list[str], today: date) -> Review:
     """Stufe 1, bei Grenzfällen dazu Stufe 2. Ohne erreichbares Modell wartet der Grenzfall."""
     review = assess(client, c, today, places, hosts)
+    if c.kind == "community" and review.verdict in {"ok", "borderline"}:
+        review = _look_at_site(client, c, review)
     if review.verdict != "borderline":
         return review
     try:

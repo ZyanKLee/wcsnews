@@ -20,10 +20,14 @@ Block in `sources.toml` mit dessen Adresse.
 **Keine Werbebanner:** Seiten und Kanäle, die Werbebanner zeigen oder vor allem Rabattcodes,
 Partnerlinks, Mitgliedschaften und Kurse bewerben, nimmt das Projekt nicht auf. Wer nebenbei
 auf eigene Angebote hinweist, aber vor allem inhaltlich etwas bietet, ist willkommen. Das gilt
-auch für Tanzschulen: Es ist ein Geben und Nehmen zwischen Tanzschulen und Tanzenden. Die
+bei Blogs und Kanälen auch für Tanzschulen: Es ist ein Geben und Nehmen zwischen Tanzschulen und Tanzenden. Die
 Prüfung findet bei der Aufnahme einer Quelle statt. Danach fällt nur noch ein Beitrag weg,
 dessen Titel selbst Werbung ist, etwa „20 % Rabatt“ (`ADVERTISING` in `src/wcsnews/feeds.py`).
 Die Beschreibung prüft der Lauf nicht.
+
+**Community-Sammlung:** Willkommen sind Gruppen und Veranstalter, die sich West Coast Swing widmen, und Vereine, die
+ihn anbieten, auch neben anderen Tänzen (etwa ein Rock'n'Roll-Club). Kommerzielle Tanzschulen mit mehreren Tänzen kommen nicht in die Sammlung; ihre
+WCS-Termine erscheinen weiter unter „Termine“.
 
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
 Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze
@@ -92,7 +96,8 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
    Landesname, deutsche Sprache). Unter 10 % Werbung mit DACH-Beleg: Issue. Über 40 %, Blocklist oder inaktiv:
    gleich in `rejected.toml`, ohne Issue. Dazwischen und bei fehlendem Beleg entscheidet Copilot (Stufe 2) mit
    der Werberegel dieses Projekts; das Issue trägt dann den Hinweis „Grenzfall: …“. Ist Copilot nicht erreichbar,
-   wartet der Fund bis zum nächsten Lauf, er kommt nie ungeprüft durch.
+   wartet der Fund bis zum nächsten Lauf, er kommt nie ungeprüft durch. Klingt eine Community-Seite nach
+   Tanzschule, entscheidet immer Copilot; es liest dafür den Anfang der Startseite.
    Blieb ein Kommentar unbeantwortet, etwa nach einem gescheiterten Lauf, holt ihn der nächste Lauf von *Kandidaten*
    oder *Entdecker* nach.
 4. **Zurückholen:** Wer einen abgelehnten Fund doch will, löscht seinen Block in `data/rejected.toml`.

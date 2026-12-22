@@ -256,7 +256,7 @@ def test_bot_protection_page_is_named_as_such_and_never_taken_for_content(data):
 
 
 def test_event_titles_prove_the_dance_when_the_homepage_is_silent():
-    http = client({"https://neu.example/": page(title="Tanzschule", body="Salsa und Tango")})
+    http = client({"https://neu.example/": page(title="Tanzen", body="Salsa und Tango")})
     base = dict(kind="community", name="T", url="https://neu.example/", region="Linz")
     silent = d.check(d.Candidate(**base), http, None, PLACES, [], TODAY)
     proven = d.check(d.Candidate(**base, facts={"Termine, etwa": "WCS Party"}), http, None, PLACES, [], TODAY)
@@ -267,3 +267,33 @@ def test_event_titles_prove_the_dance_when_the_homepage_is_silent():
     (rss(), True), (rss(title="Wanderung {i}"), False), (rss(last=TODAY - timedelta(days=500)), False), (rss(n=0), False)])
 def test_feed_is_only_proposed_when_it_is_alive_and_about_wcs(feed, kept):
     assert bool(d.working_feed(client({"https://x.example/feed": feed}), "https://x.example/feed", "X")) is kept
+
+
+def test_a_possible_dance_school_always_goes_to_the_model_with_the_homepage_text():
+    body = "West Coast Swing, Salsa und Hochzeitskurse in unserer Tanzschule <script>var geheim</script>"
+    http = client({"https://neu.example/": page(title="T", body=body), "https://neu.example/feed": rss()})
+    seen = []
+
+    def judge(cd, review):
+        seen.append(review.excerpt)
+        return "reject", "kommerzielle Tanzschule"
+
+    for feed in ("", "https://neu.example/feed"):  # auch ein tadelloser Feed macht aus ihr keine Community
+        cd = d.Candidate(kind="community", name="T", url="https://neu.example/", region="Linz", feed=feed)
+        assert d.check(cd, http, judge, PLACES, [], TODAY).verdict == "reject"
+        assert d.check(cd, http, None, PLACES, [], TODAY).verdict == "wait"
+    assert "Hochzeitskurse" in seen[0] and "geheim" not in seen[0]
+
+
+def test_a_group_without_school_hints_needs_no_model():
+    http = client({"https://neu.example/": page(title="T", body="West Coast Swing Stammtisch")})
+    assert d.check(d.Candidate(kind="community", name="T", url="https://neu.example/", region="Linz"), http, None, PLACES, [], TODAY).verdict == "ok"
+
+
+def test_the_model_sees_that_a_page_belongs_to_a_club_even_from_the_footer():
+    body = "West Coast Swing, Boogie. Keine Tanzschule. " + "x " * 2000 + "Impressum: RRC Linz e.V., Vorstand"
+    seen = []
+    d.check(d.Candidate(kind="community", name="RRC", url="https://neu.example/", region="Linz"),
+            client({"https://neu.example/": page(title="T", body=body)}),
+            lambda cd, review: seen.append(review) or ("ok", "Verein"), PLACES, [], TODAY)
+    assert "RRC Linz e.V." in seen[0].clubs[0] and "RRC Linz" not in seen[0].excerpt

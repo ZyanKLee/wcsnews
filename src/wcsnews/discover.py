@@ -257,7 +257,7 @@ def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: l
 
 YOUTUBE_QUERIES = ["West Coast Swing Deutschland", "West Coast Swing Tutorial deutsch", "West Coast Swing Österreich",
                    "West Coast Swing Schweiz", "WCS Westie Tanzen Anfänger"]
-WEB_QUERIES = ['"West Coast Swing" Verein Stammtisch', '"West Coast Swing" Tanzschule Kurs Deutschland',
+WEB_QUERIES = ['"West Coast Swing" Verein Stammtisch', '"West Coast Swing" Community Social Deutschland',
                '"West Coast Swing" Österreich', '"West Coast Swing" Schweiz', '"West Coast Swing" Festival Workshop Deutschland']
 GAP_CITIES = 4  # so viele Städte ohne Community sucht ein Lauf gezielt
 
