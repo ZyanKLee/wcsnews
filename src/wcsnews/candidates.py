@@ -75,6 +75,7 @@ class Candidate:
     feed: str = ""  # nur bei kind = community: Feed der Seite
     facts: dict[str, str] = field(default_factory=dict)  # zusätzliche Zeilen der Karte (Fundort, Werbeanteil …)
     titles: list[str] = field(default_factory=list)  # Beispieltitel für die Karte
+    sources: list[str] = field(default_factory=list)  # Ankündigungen einer Person, Stoff für die Beschreibung
     note: str = ""  # Hinweis ganz oben auf der Karte, etwa „Grenzfall: …“
 
     @classmethod
@@ -425,8 +426,9 @@ def check_budget(slots: int) -> int:
 
 
 def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN, review: Callable | None = None,
-            today: date | None = None) -> Outcome:
-    """Legt ein Issue an. Mit `review` (siehe review.check) prüft der Prüfer den Fund vorher.
+            today: date | None = None, describe: Callable[[Candidate], Candidate] | None = None) -> Outcome:
+    """Legt ein Issue an. Mit `review` (siehe review.check) prüft der Prüfer den Fund vorher. Mit `describe`
+    (siehe describing.describe) bekommt er eine neue Beschreibung, aber erst, wenn er bestanden hat.
 
     Zuerst die billigen Prüfungen (bekannt, schon als Issue, kein Platz), dann erst die Beiträge des Kandidaten.
     Ein abgelehnter Fund steht danach in rejected.toml, die Datei muss der Aufrufer noch veröffentlichen.
@@ -446,6 +448,8 @@ def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN, review:
             add_rejected(data, c, result.reason, today or date.today())
             return Outcome("rejected", f"Abgelehnt ({result.reason}): {c.name}")
         c = replace(c, facts={**c.facts, **result.facts}, titles=result.titles or c.titles, note=result.note or c.note)
+    if describe is not None:
+        c = validate(describe(c))
     issue = gh.create_issue(issue_title(c), issue_body(c))
     return Outcome("issue", f"Issue #{issue['number']} angelegt: {c.name}")
 
@@ -507,6 +511,8 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
         return "Keine Änderung verlangt, Auskunft gegeben"
     try:
         new = validate(replace(c, **changes))
+        if "description" in changes:  # der Hinweis „bitte prüfen“ ist erledigt
+            new = replace(new, facts={k: v for k, v in new.facts.items() if k != "Beschreibung"})
         if (identities(new) - identities(c)) & known_identities(data):
             raise ValueError("Die neue Adresse ist schon bekannt oder abgelehnt")
         if probe:

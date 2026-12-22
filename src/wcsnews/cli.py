@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tomllib
+from functools import partial
 from dataclasses import replace
 from datetime import UTC, datetime
 from itertools import chain, islice
@@ -16,6 +17,7 @@ from . import community
 from . import discover as discovering
 from . import review as reviewing
 from .copilot import Copilot
+from .describing import describe
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
 from .feeds import SourceUnavailable, feed_url, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
 from .event_types import load_event_types
@@ -195,6 +197,7 @@ def propose(args) -> int:
         outcome = proposals.propose(
             gh, DATA, found, today=today,
             review=lambda c: reviewing.check(c, client, Copilot().judge, places, hosts, today),
+            describe=None if args.description else partial(describe, client, Copilot().describe),
         )
     if outcome.status == "rejected":  # rejected.toml ist geändert, jetzt veröffentlichen
         proposals.Git().publish_main(f"Abgelehnt: {found.name}", gh.default_branch())
@@ -218,7 +221,8 @@ def discover(args) -> int:
                     break
             return 0
         copilot = Copilot()
-        for line in discovering.run(github(), proposals.Git(), DATA, client, copilot.judge, today, copilot.people):
+        for line in discovering.run(github(), proposals.Git(), DATA, client, copilot.judge, today, copilot.people,
+                                     partial(describe, client, copilot.describe)):
             print(line)
     return 0
 

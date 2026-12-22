@@ -61,7 +61,7 @@ name = "Dance With Us"
 url = "https://www.dancewithus.live/"
 region = "München"
 kind = "club"
-description = "Dance With Us – Workshops, Events & Community für West Coast Swing in München. Entdecke unsere kommenden Events!"
+description = "Verein mit Social an jedem Mittwoch, Basics-Bootcamps und Kursen für mehrere Level. Dazu Workshops mit internationalen Lehrkräften in der Reihe „Connecting Europe“."
 
 [[site]]
 name = "West-Coast-Swing.Net"
@@ -75,7 +75,7 @@ name = "Albatros e.V. Passau"
 url = "https://albatros-passau.de/"
 region = "Passau"
 kind = "club"
-description = "Bietet WCS sowie zwei weitere Swing-/Rock-'n'-Roll-Tanzarten an."
+description = "Tanzsportverein für Boogie Woogie und West Coast Swing: wöchentliches Training für Mitglieder, zweimal im Jahr Kurse für Anfänger und Fortgeschrittene, dazu das Dreiflüsseseminar mit Workshops und Party."
 
 [[site]]
 name = "FOMO.dance"
@@ -103,7 +103,7 @@ name = "PSV Worms e.V. – West Coast Swing"
 url = "https://psv-worms.de/west-coast-swing.html"
 region = "Worms"
 kind = "club"
-description = "Verein in Worms mit WCS-Angeboten und weiteren Sportarten."
+description = "Abteilung eines gemeinnützigen Sportvereins: Training an zwei Abenden pro Woche, in vier Gruppen von Beginner bis Stufe 3."
 
 [[site]]
 name = "West Coast Swing Carinthia"
@@ -174,7 +174,7 @@ name = "Marc Heldt"
 url = "https://www.instagram.com/wcs.marc/"
 region = "Düsseldorf"
 kind = "dancer"
-description = "Unterrichtet West Coast Swing."
+description = "Master Instructor und ADTV-Ausbilder aus Düsseldorf, US-Open-Champion. Gibt Workshops zu Technik, Partnerarbeit und musikalischer Interpretation."
 check = false
 
 [[site]]
@@ -182,7 +182,7 @@ name = "Lea Hörner"
 url = "https://www.instagram.com/lea_hoerner"
 region = "Nürnberg"
 kind = "dancer"
-description = "Unterrichtet West Coast Swing."
+description = "ADTV-Tanzlehrerin aus Nürnberg, tanzt in der WSDC-Division All-Star. Gibt Workshops mit Schwerpunkt auf klarer Kommunikation, Struktur und kreativer Freiheit im Social Dance."
 check = false
 
 [[site]]

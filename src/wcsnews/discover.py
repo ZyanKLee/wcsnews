@@ -32,7 +32,7 @@ from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
 from .review import (
-    ACTIVE_DAYS, CHALLENGE, COUNTRY_WORDS, EVENTS_FACT, GERMAN_SHARE, WCS, check, find_place, german_share, load_blocklist, load_places,
+    ACTIVE_DAYS, CHALLENGE, COUNTRY_WORDS, EVENTS_FACT, GERMAN_SHARE, WCS, _strip, check, find_place, german_share, load_blocklist, load_places,
 )
 
 ICAL_LINK = re.compile(r"^webcals?://|^https://[^#]*(\.ics\b|[?&/]ical\b)", re.IGNORECASE)
@@ -107,7 +107,7 @@ def read_page(client: httpx.Client, url: str) -> Page | None:
     return Page(
         url=base, title=title, site_name=_meta(markup, "og:site_name"),
         description=_meta(markup, "og:description") or _meta(markup, "description"),
-        feed=feed if feed.startswith("https://") else "", lang=lang, text=_plain(markup),
+        feed=feed if feed.startswith("https://") else "", lang=lang, text=_strip(markup),  # ohne Skripte, sonst liest das Modell Programmcode
         links=[(u, t) for u, t in links if u.startswith("https://")],
         calendars=list(dict.fromkeys(re.sub(r"^webcal", "https", u) for u, _ in links if ICAL_LINK.search(u))),
     )
@@ -440,6 +440,7 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
             kind="community", site_kind="dancer", name=name, url=profile, description=ROLES.get(role, ""),
             region=next((n.region for n in where if n.region != "Überregional"), "Überregional"),
             facts={"Fundort": " · ".join(n.origin for n in where[:3]), "Zum Nachsehen": search},
+            sources=list(dict.fromkeys(n.url for n in where))[:4],
             note="" if profile else "Profil nicht gefunden. Nennen Sie es im Kommentar: „Profil ist https://…“")
 
 
@@ -620,7 +621,8 @@ def _pool(c: Candidate) -> str:
     return "media" if c.kind in {"blog", "podcast"} else "sites"
 
 
-def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: People | None = None) -> list[str]:
+def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: People | None = None,
+        describe: Callable[[Candidate], Candidate] | None = None) -> list[str]:
     """Sucht, prüft und schlägt vor, solange Platz und Budget reichen. Gibt Zeilen für das Protokoll zurück."""
     slots = cands.free_slots(gh)
     if slots == 0:
@@ -647,7 +649,7 @@ def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: P
 
     def attempt(found: Candidate) -> Outcome:
         try:
-            return cands.propose(gh, data, found, review=review, today=today)
+            return cands.propose(gh, data, found, review=review, today=today, describe=describe)
         except ValueError as error:  # etwa eine Seite, die auf http umleitet: Ein Fund darf den Lauf nicht abbrechen
             return Outcome("skipped", f"Übersprungen, unbrauchbar ({error}): {found.name}")
 
