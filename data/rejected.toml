@@ -57,3 +57,10 @@ name = "CHAOS SWING"
 url = "https://www.chaosswing.de/"
 reason = "es über FOMO.dance schon in den Terminen ist"
 date = "2026-12-22"
+
+[[rejected]]
+id = "euro-dance-festival.com"
+name = "EURO DANCE festival"
+url = "https://www.euro-dance-festival.com/"
+reason = "Die Angaben belegen nur ein allgemeines Tanzfestival und nennen keinen Bezug zu West Coast Swing."
+date = "2026-12-22"
