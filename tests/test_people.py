@@ -85,6 +85,7 @@ def test_run_keeps_places_for_people_and_media(data):
     write_events(data, [(f"Abend {n}", f"https://wcs{n}.example/e", "Linz", "party") for n in range(6)]
                  + [(f"Workshop mit {n}", "https://fest.example/x", "Linz", "party") for n in ("Anna Muster", "Bernd Beispiel", "Cora Dritte")])
     routes = {f"https://wcs{n}.example/": page(title=f"wcs{n}", body="West Coast Swing in Linz, Österreich") for n in range(6)}
+    routes["https://fest.example/x"] = page(links=ICON.format("annamuster") + ICON.format("berndbeispiel") + ICON.format("coradritte"))
     gh = FakeGitHub()
     log = d.run(gh, FakeGit(), data, client(routes), None, TODAY, names("Anna Muster", "Bernd Beispiel", "Cora Dritte"))
     titles = [i["title"].split(":")[0] for i in gh.issues]
@@ -96,7 +97,7 @@ def test_unavailable_model_leaves_the_other_ways_running(data, capsys):
         raise c.ReviewerUnavailable("weg")
 
     assert list(d.persons(world(data), data, down)) == []
-    assert [p.name for p in d.persons(world(data, routes=sugarpush()), data, down)] == ["Anna Muster", "Jérôme Speck"]  # wer angekündigt ist, zuerst
+    assert [p.name for p in d.persons(world(data, routes=sugarpush()), data, down)] == ["Jérôme Speck", "Anna Muster"]  # ohne Profil zuletzt
     assert "Tanzende aus Ankündigungen warten" in capsys.readouterr().out
 
 
@@ -115,7 +116,7 @@ def sugarpush():
 
 def test_directory_adds_dach_pros_and_enriches_announced_people(data):
     http = world(data, routes=sugarpush())
-    anna, jerome = d.from_people(http, data, names("Anna Muster"))
+    jerome, anna = d.from_people(http, data, names("Anna Muster"))
     assert (anna.name, anna.region, anna.description) == ("Anna Muster", "Überregional", "Trainerin")
     assert "Workshop mit Anna Muster" in anna.facts["Fundort"] and "sugarpush.dance" in anna.facts["Fundort"]
     assert anna.sources == [f"{d.SUGARPUSH}/de/pros/anna-muster/", "https://fest.example/x"]
@@ -181,7 +182,7 @@ def test_posts_and_other_hosts_are_no_profiles(href):
 
 def test_names_from_the_directory_are_found_in_announcements_without_the_model(data):
     http = world(data, routes=sugarpush())
-    anna, _ = d.from_people(http, data, None)
+    _, anna = d.from_people(http, data, None)
     assert "Workshop mit Anna Muster" in anna.facts["Fundort"] and "https://fest.example/x" in anna.sources
 
 
@@ -213,3 +214,36 @@ def test_link_after_a_list_of_people_belongs_to_the_festival(data):
     http = festival(data, f"<p>Mit {', '.join(crew)}</p>" + ICON.format("swingfest"))
     write_events(data, [("Workshop mit " + ", ".join(crew), "https://fest.example/x", "Linz", "workshop"), ("Swing Fest", f"{FEST}/2027", "Linz", "festival")])
     assert not any("Mögliche Profile" in f.facts for f in d.from_people(http, data, names(*crew)))
+
+
+def crew_world(data, *crew, profiles=()):
+    """Alle werden angekündigt, wer in profiles steht, ist auf der Staff-Seite mit eigenem Namen verlinkt."""
+    staff = "".join(f"<h3>{n}</h3>" + ICON.format(n.lower().replace(" ", "")) for n in profiles)
+    http = festival(data, staff)
+    write_events(data, [(f"Workshop mit {n}", "https://fest.example/x", "Linz", "workshop") for n in crew] + [("Swing Fest", f"{FEST}/2027", "Linz", "festival")])
+    return http
+
+
+CREW = ("Anna Muster", "Bernd Beispiel", "Cora Dritte", "Dora Vierte", "Emil Fuenfte")
+
+
+def test_people_with_profile_come_first(data):
+    http = crew_world(data, *CREW[:3], profiles=["Cora Dritte"])
+    assert [p.name for p in d.from_people(http, data, names(*CREW[:3]))] == ["Cora Dritte", "Anna Muster", "Bernd Beispiel"]
+
+
+def test_open_cards_without_profile_do_not_block_people_with_one(data):
+    http = crew_world(data, *CREW, profiles=CREW[2:4])
+    gh = FakeGitHub([issue_for(dancer(name=n, url=""), number=k) | {"title": f"Tanzende: {n}"} for k, n in enumerate(CREW[:2], 1)])
+    log = d.run(gh, FakeGit(), data, http, None, TODAY, names(*CREW))
+    assert [i["title"] for i in gh.issues][2:] == ["Tanzende: Cora Dritte", "Tanzende: Dora Vierte"]
+    assert "davon 2 für Tanzende" in log[-1]
+
+
+def test_only_one_new_card_without_profile_at_a_time(data):
+    gh = FakeGitHub()
+    log = d.run(gh, FakeGit(), data, crew_world(data, *CREW[:3]), None, TODAY, names(*CREW[:3]))
+    assert [i["title"] for i in gh.issues if i["title"].startswith("Tanzende")] == ["Tanzende: Anna Muster"]
+    assert sum("Zurückgestellt" in line for line in log) == 2
+    again = d.run(gh, FakeGit(), data, crew_world(data, *CREW[:3]), None, TODAY, names(*CREW[:3]))
+    assert len([i for i in gh.issues if i["title"].startswith("Tanzende")]) == 1 and "0 Issues" in again[-1]

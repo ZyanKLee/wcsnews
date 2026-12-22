@@ -545,7 +545,7 @@ def _own_channel(client: httpx.Client, name: str, words: list[str]) -> str:
 
 def from_people(client: httpx.Client, data: Path, people: People | None) -> Iterator[Candidate]:
     """Tanzende, die öffentlich angekündigt sind, die mit den meisten Ankündigungen zuerst. Danach die übrigen Profis
-    aus dem Verzeichnis. Ohne Sprachmodell gibt es nur diese."""
+    aus dem Verzeichnis. Wer kein Profil hat, kommt ganz am Ende: Diese Karten machen dem Inhaber Arbeit."""
     texts = notices(client, data)
     try:
         found = people([n.text for n in texts]) if texts and people else []
@@ -560,6 +560,7 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
         where = by_name.setdefault(ident, (pro.name, "", []))[2]  # Namen aus dem Verzeichnis findet der Code selbst in den Texten
         where += [n for n in texts if fold(pro.name) in fold(n.text) and n not in where]
     staff: list[ProfileLink] | None = None
+    without_profile = []
     for ident, (name, role, where) in sorted(by_name.items(), key=lambda item: -len(item[1][2])):
         if ident in known:
             continue
@@ -570,7 +571,7 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
         origin = [n.origin for n in where[:3]] + (["Steckbrief auf sugarpush.dance"] if pro else [])
         region = next((n.region for n in where if n.region != "Überregional"), "Überregional")
         search = "https://www.google.com/search?q=" + quote(f'"{name}" "West Coast Swing" instagram')
-        yield Candidate(
+        person = Candidate(
             kind="community", site_kind="dancer", name=name, url=profile,
             description=pro.tagline if pro and pro.tagline else ROLES.get(role, ""),
             region=pro.region if pro and pro.region != "Überregional" else region,
@@ -579,6 +580,11 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
             sources=([pro.url] if pro else []) + list(dict.fromkeys(n.url for n in where))[:4],
             note="" if profile else ("Profil nicht sicher, mögliche stehen unten." if maybe else "Profil nicht gefunden.")
             + " Nennen Sie das richtige im Kommentar: „Profil ist https://…“")
+        if profile:
+            yield person
+        else:
+            without_profile.append(person)
+    yield from without_profile
 
 
 # --- Medien -----------------------------------------------------------------------------------
@@ -749,10 +755,18 @@ def _all_ways(client: httpx.Client, data: Path) -> Iterator[Candidate]:
 
 
 # So viele der MAX_OPEN Plätze bleiben Tanzenden und YouTube-Kanälen, so viele den Medien. Der Rest gehört den Seiten.
-PERSON_SLOTS, MEDIA_SLOTS = 2, 1
+# Tanzende ohne Profil warten oft lange auf Antwort. Sie belegen keinen reservierten Platz, dafür entsteht eine neue
+# solche Karte nur, wenn keine mehr offen ist. Sonst füllten sie nach und nach alle Plätze.
+PERSON_SLOTS, MEDIA_SLOTS, WITHOUT_PROFILE = 2, 1, 1
+
+
+def _lacks_profile(c: Candidate) -> bool:
+    return is_person(c) and not c.url
 
 
 def _pool(c: Candidate) -> str:
+    if _lacks_profile(c):
+        return "without_profile"
     if is_person(c) or c.kind == "youtube":
         return "persons"
     return "media" if c.kind in {"blog", "podcast"} else "sites"
@@ -785,8 +799,12 @@ def run(gh, git, data: Path, client: httpx.Client, judge, today: date, people: P
             issues += outcome.status == "issue"
 
     def attempt(found: Candidate) -> Outcome:
+        if _lacks_profile(found) and taken["without_profile"] >= WITHOUT_PROFILE:
+            return Outcome("skipped", f"Zurückgestellt, kein Profil gefunden und noch eine solche Karte offen: {found.name}")
         try:
-            return cands.propose(gh, data, found, review=review, today=today, describe=describe)
+            outcome = cands.propose(gh, data, found, review=review, today=today, describe=describe)
+            taken["without_profile"] += outcome.status == "issue" and _lacks_profile(found)
+            return outcome
         except ValueError as error:  # etwa eine Seite, die auf http umleitet: Ein Fund darf den Lauf nicht abbrechen
             return Outcome("skipped", f"Übersprungen, unbrauchbar ({error}): {found.name}")
 
