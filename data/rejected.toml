@@ -98,3 +98,16 @@ name = "Volkshochschule Tirol"
 url = "https://www.vhs-tirol.at/"
 reason = "kommerzielle VHS"
 date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCp2jV_BlV_HTNJXdUuBzTXg"
+name = "WCS Germany"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "karlsruhe.tanz-loft.de"
+name = "Tanzloft Karlsruhe"
+url = "https://karlsruhe.tanz-loft.de/"
+reason = "Das Tanzloft ist eine kommerzielle Tanzschule mit mehreren Tanzrichtungen, darunter West Coast Swing."
+date = "2026-12-22"
