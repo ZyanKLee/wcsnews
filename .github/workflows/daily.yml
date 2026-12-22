@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "data/sources.toml", "data/community.toml", "data/manual.toml", "data/event-types.toml", "data/calendars.toml", "pyproject.toml", "uv.lock", ".github/workflows/daily.yml"]
+    paths: ["src/**", "data/sources.toml", "data/community.toml", "data/manual.toml", "data/event-types.toml", "data/calendars.toml"]
 
 env:
   # Besucherzählung auf dem eigenen Plausible-Server, ohne Cookies
