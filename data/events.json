@@ -1,20 +1,6 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "events": [
-  {
-   "title": "WCS Practice Lounge Montag",
-   "day": "2026-12-21",
-   "time": "19:30",
-   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
-   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Braunschweig",
-   "lat": 52.2647,
-   "lon": 10.5236,
-   "end_day": ""
-  },
   {
    "title": "A Merry Caro Christmas Workshop: Freestyling Your West Coast Swing",
    "day": "2026-12-22",
@@ -4451,6 +4437,48 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-04-21",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hamburg",
+   "lat": 53.5502,
+   "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-04-21",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Braunschweig",
+   "lat": 52.2647,
+   "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Night",
+   "day": "2027-04-21",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-04-21",
+   "source": "West Coast Swing Stuttgart",
+   "region": "Stuttgart",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
    "end_day": ""
   }
  ]
