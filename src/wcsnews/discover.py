@@ -1,0 +1,378 @@
+"""Der Entdecker: findet neue Quellen und schlägt sie als Issue vor.
+
+Drei Wege, alle ohne Zugangsschlüssel und ohne Sprachmodell:
+  Lücke      Städte mit Terminen, aber ohne Community-Eintrag: die Seite des Veranstalters aus den Terminen
+  Graph      Links auf den Seiten der bekannten Quellen (Partner, Empfehlungen, Kanäle auf YouTube)
+  Verzeichnis die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender)
+Jeder Weg liefert Kandidaten einzeln und erst, wenn der Lauf nach dem nächsten verlangt. Ein Lauf sucht nur,
+wenn Platz für ein neues Issue ist, und gibt auf, wenn das Prüfbudget aufgebraucht ist (siehe candidates.py).
+"""
+
+import base64
+import html
+import json
+import re
+import tomllib
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from urllib.parse import parse_qs, quote, urljoin, urlsplit
+
+import httpx
+
+from . import candidates as cands
+from . import community
+from .candidates import Candidate, Outcome
+from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
+from .geo import normalize_city
+from .review import WCS, check, find_place, german_share, load_blocklist, load_places
+
+PAGE_LIMIT = 400_000  # Zeichen einer Seite, mehr liest der Entdecker nicht
+GENERIC_TITLES = {"home", "startseite", "willkommen", "welcome", "start", "index", "herzlich willkommen"}
+YOUTUBE_CHANNEL = re.compile(r"https?://(?:www\.|m\.)?youtube\.com/(?:@[\w.-]+|channel/UC[\w-]{22})", re.IGNORECASE)
+LINK = re.compile(r"<a\s[^>]*?href=[\"']([^\"'#][^\"']*)[\"'][^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+META = r"<meta[^>]+(?:property|name)=[\"']{key}[\"'][^>]+content=[\"']([^\"']*)[\"']"
+
+
+@dataclass
+class Page:
+    url: str
+    title: str = ""
+    site_name: str = ""
+    description: str = ""
+    feed: str = ""
+    lang: str = ""
+    text: str = ""
+    links: list[tuple[str, str]] = field(default_factory=list)  # (Adresse, Linktext)
+
+
+def host_of(url: str) -> str:
+    host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+    try:
+        return host.encode("idna").decode()  # tanzschule-münchen.de und die xn--Form sind dieselbe Adresse
+    except UnicodeError:
+        return host
+
+
+def site_root(url: str) -> str:
+    return f"https://{host_of(url)}/"
+
+
+def is_skipped(url: str, skip_hosts: list[str]) -> bool:
+    host = host_of(url)
+    return any(host == h or host.endswith("." + h) for h in skip_hosts)
+
+
+def _meta(markup: str, key: str) -> str:
+    found = re.search(META.format(key=key), markup, re.IGNORECASE)
+    return html.unescape(found.group(1)).strip() if found else ""
+
+
+def _plain(markup: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup))).strip()
+
+
+def read_page(client: httpx.Client, url: str) -> Page | None:
+    """Liest eine Seite. Antwortet sie nicht oder ist sie kein HTML, gibt es None."""
+    try:
+        response = client.get(url)
+        response.raise_for_status()
+    except (httpx.HTTPError, TemporaryFailure):
+        return None
+    if "html" not in response.headers.get("content-type", "html").lower():
+        return None
+    markup = response.text[:PAGE_LIMIT]
+    base = str(response.url)
+    title = _plain(m.group(1)) if (m := re.search(r"<title[^>]*>(.*?)</title>", markup, re.I | re.S)) else ""
+    feed = ""
+    for tag in re.findall(r"<link\s[^>]*>", markup, re.IGNORECASE):
+        if re.search(r"rel=[\"']alternate[\"']", tag, re.I) and re.search(r"type=[\"']application/(rss|atom)\+xml", tag, re.I):
+            if href := re.search(r"href=[\"']([^\"']+)[\"']", tag, re.I):
+                feed = urljoin(base, html.unescape(href.group(1)))
+                break
+    lang = m.group(1)[:2].lower() if (m := re.search(r"<html[^>]+lang=[\"']([A-Za-z-]+)", markup, re.I)) else ""
+    links = [(urljoin(base, html.unescape(href)), _plain(label)) for href, label in LINK.findall(markup)]
+    return Page(
+        url=base, title=title, site_name=_meta(markup, "og:site_name"),
+        description=_meta(markup, "og:description") or _meta(markup, "description"),
+        feed=feed if feed.startswith("https://") else "", lang=lang, text=_plain(markup),
+        links=[(u, t) for u, t in links if u.startswith("https://")],
+    )
+
+
+def _generic(name: str) -> bool:
+    return name.lower().strip(" !.") in GENERIC_TITLES
+
+
+def site_name(page: Page) -> str:
+    if page.site_name and not _generic(page.site_name):
+        return page.site_name
+    parts = [p.strip() for p in re.split(r"\s+[|–—-]\s+|\s*[|–—]\s*", page.title) if p.strip()]
+    useful = [p for p in parts if not _generic(p)]
+    return (useful or [host_of(page.url)])[0]
+
+
+def working_feed(client: httpx.Client, feed: str, name: str) -> str:
+    """Der Feed, wenn der Lauf ihn lesen kann, sonst leer: Ein kaputter Feed würde täglich warnen."""
+    if not feed:
+        return ""
+    try:
+        fetch_source(client, {"name": name, "url": feed})
+    except (SourceUnavailable, TemporaryFailure, httpx.HTTPError):
+        return ""
+    return feed
+
+
+def site_candidate(client: httpx.Client, url: str, places: set[str], origin: str, region: str = "",
+                   site_kind: str = "community", label: str = "") -> Candidate | None:
+    """Macht aus einer Adresse einen Kandidaten. Meist zählt die Startseite des Hosts. Liegt die Gruppe aber auf
+    der Unterseite eines fremden Hosts (Volkshochschule, Verein), bleibt die Unterseite die Adresse, der Linktext
+    der Name, und der Feed des Hosts entfällt. Ohne Ort wird es ein Blog, sofern die Seite einen Feed hat; sonst
+    fehlt zum Vorschlag der Ort, und der Fund entfällt."""
+    shared = not WCS.search(host_of(url)) and urlsplit(url).path.strip("/") != "" and bool(label)
+    target = url.split("#")[0].split("?")[0] if shared else site_root(url)
+    page = read_page(client, target)
+    if page is None:
+        return None
+    region = region or find_place(f"{page.title} {page.description} {page.text[:5000]}", places)
+    page.feed = "" if shared else working_feed(client, page.feed, site_name(page))
+    base = dict(name=(label if shared else site_name(page))[:80], lang=page.lang or "de",
+                description=page.description[:200], facts={"Fundort": origin})
+    if region:
+        return Candidate(kind="community", url=page.url, region=region, site_kind=site_kind, feed=page.feed, **base)
+    if page.feed:
+        return Candidate(kind="blog", url=page.feed, **base)
+    return None
+
+
+def youtube_candidate(client: httpx.Client, url: str, origin: str) -> Candidate | None:
+    try:
+        response = client.get(url)
+        response.raise_for_status()
+        markup = response.text  # YouTube setzt die Meta-Angaben weit hinter sehr viel Skript: nicht kürzen
+    except (httpx.HTTPError, TemporaryFailure):
+        return None
+    channel = re.search(r"/channel/(UC[\w-]{22})", url) or re.search(r"channel_id=(UC[\w-]{22})", markup) \
+        or re.search(r"/channel/(UC[\w-]{22})", markup)
+    if not channel:
+        return None
+    name = _meta(markup, "og:title") or _meta(markup, "title")
+    description = _meta(markup, "og:description")
+    lang = "de" if german_share(f"{name} {description}") >= 0.15 else "en"
+    if not name:
+        return None
+    return Candidate(kind="youtube", name=name[:80], youtube=channel.group(1), lang=lang,
+                     description=description[:200], facts={"Fundort": origin})
+
+
+# --- Die drei Wege ----------------------------------------------------------------------------
+
+
+def known_hosts(data: Path) -> set[str]:
+    """Adressen, die schon in den Quellen stehen oder abgelehnt wurden (nur der Host-Teil)."""
+    return {i.split("/")[0].split("?")[0] for i in cands.known_identities(data) if not i.startswith("youtube:")}
+
+
+def event_hosts(events: list[dict], skip_hosts: list[str]) -> dict[str, dict]:
+    """Veranstalter aus den Terminen: Host -> Anzahl, häufigste Stadt, ob Festivals darunter sind."""
+    found: dict[str, dict] = {}
+    for e in events:
+        url = e.get("url", "")
+        if not url.startswith("https://") or is_skipped(url, skip_hosts):
+            continue
+        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festival": False, "title": e["title"]})
+        entry["count"] += 1
+        entry["festival"] |= e.get("type") == "festival"
+        if e.get("city"):
+            entry["cities"][normalize_city(e["city"])] += 1
+    return found
+
+
+def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str], gaps: bool) -> Iterator[Candidate]:
+    """Veranstalter aus den Terminen. gaps=True: nur solche in Städten ohne Community-Eintrag."""
+    events = json.loads((data / "events.json").read_text(encoding="utf-8"))["events"] if (data / "events.json").exists() else []
+    covered = {normalize_city(s["region"]) for s in community.load_sites(data / "community.toml")}
+    hosts, known = event_hosts(events, skip_hosts), known_hosts(data)
+    ranked = sorted(hosts.items(), key=lambda item: -item[1]["count"])
+    for host, entry in ranked:
+        city = entry["cities"].most_common(1)[0][0] if entry["cities"] else ""
+        is_gap = bool(city) and city not in covered
+        if host in known or is_gap != gaps:
+            continue
+        origin = f"{entry['count']} Termine in den Kalendern" + (f", in {city} noch keine Community" if is_gap else "")
+        found = site_candidate(client, f"https://{host}/", places, origin, region=city,
+                               site_kind="event" if entry["festival"] else "community")
+        if found:
+            yield found
+
+
+def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str]) -> Iterator[Candidate]:
+    """Links auf den Seiten der bekannten Quellen: YouTube-Kanäle und Seiten, die nach West Coast Swing aussehen."""
+    known = known_hosts(data)
+    pages = [s["url"] for s in community.load_sites(data / "community.toml")]
+    seen_channels, seen_hosts = set(), set()
+    for url in pages:
+        page = read_page(client, url)
+        if page is None:
+            continue
+        for href, label in page.links:
+            if YOUTUBE_CHANNEL.match(href):
+                if href in seen_channels:
+                    continue
+                seen_channels.add(href)
+                if found := youtube_candidate(client, href, f"Verlinkt von {page.site_name or site_name(page)}"):
+                    yield found
+                continue
+            host = host_of(href)
+            if host in known or host in seen_hosts or host == host_of(url) or is_skipped(href, skip_hosts):
+                continue
+            if not WCS.search(f"{host} {label}"):  # nicht die ganze Adresse: Verweise tragen oft den Namen der Quelle
+                continue
+            seen_hosts.add(host)
+            if found := site_candidate(client, href, places, f"Verlinkt von {page.site_name or site_name(page)}", label=label):
+                yield found
+
+
+# --- Suche ------------------------------------------------------------------------------------
+
+YOUTUBE_QUERIES = ["West Coast Swing Deutschland", "West Coast Swing Tutorial deutsch", "West Coast Swing Österreich",
+                   "West Coast Swing Schweiz", "WCS Westie Tanzen Anfänger"]
+WEB_QUERIES = ['"West Coast Swing" Verein Stammtisch', '"West Coast Swing" Tanzschule Kurs Deutschland',
+               '"West Coast Swing" Österreich', '"West Coast Swing" Schweiz', '"West Coast Swing" Festival Workshop Deutschland']
+GAP_CITIES = 4  # so viele Städte ohne Community sucht ein Lauf gezielt
+
+
+def search_youtube(client: httpx.Client, query: str) -> list[str]:
+    """Kanäle der YouTube-Suche (nur Kanäle, ohne Zugangsschlüssel). Antwortet die Seite nicht, bleibt die Liste leer."""
+    try:
+        response = client.get("https://www.youtube.com/results", headers={"Cookie": "CONSENT=YES+cb"},
+                              params={"search_query": query, "sp": "EgIQAg=="})  # Filter: Kanäle
+        response.raise_for_status()
+    except (httpx.HTTPError, TemporaryFailure):
+        return []
+    ids = re.findall(r'"channelRenderer":\{"channelId":"(UC[\w-]{22})"', response.text)
+    return [f"https://www.youtube.com/channel/{i}" for i in dict.fromkeys(ids)]
+
+
+def _bing_target(href: str) -> str:
+    """Bing verpackt die Zieladresse im Parameter u (base64, Vorsatz a1)."""
+    href = html.unescape(href)
+    if "bing.com/ck/a" in href:
+        u = parse_qs(urlsplit(href).query).get("u", [""])[0]
+        if u.startswith("a1"):
+            try:
+                return base64.urlsafe_b64decode(u[2:] + "=" * (-len(u[2:]) % 4)).decode()
+            except ValueError:
+                return ""
+    return href
+
+
+def search_web(client: httpx.Client, query: str) -> list[tuple[str, str]]:
+    """Treffer einer Websuche als (Adresse, Titel), ohne Zugangsschlüssel über die Bing-Webseite.
+
+    Das ist die schwächste Quelle: Die Seite kann Programmen andere Treffer zeigen als Menschen. Darum nimmt der
+    Entdecker nur Treffer, deren Adresse oder Titel nach West Coast Swing aussehen. Fehler gelten als kein Treffer.
+    """
+    try:
+        response = client.get("https://www.bing.com/search", params={"q": query, "setlang": "de", "cc": "DE"})
+        response.raise_for_status()
+    except (httpx.HTTPError, TemporaryFailure):
+        return []
+    found = re.findall(r'<h2[^>]*><a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', response.text, re.DOTALL)
+    return [(url, _plain(title)) for href, title in found if (url := _bing_target(href)).startswith("https://")]
+
+
+def from_search(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str], gap_cities: list[str],
+                gaps: bool) -> Iterator[Candidate]:
+    """gaps=True: Websuche nach Städten ohne Community. Sonst: YouTube-Suche, dann allgemeine Websuche."""
+    known, ids = known_hosts(data), {i for i in cands.known_identities(data) if i.startswith("youtube:")}
+    seen: set[str] = set()
+
+    def sites(query: str, region: str, origin: str) -> Iterator[Candidate]:
+        for url, title in search_web(client, query):
+            host = host_of(url)
+            if host in known or host in seen or is_skipped(url, skip_hosts) or not WCS.search(f"{host} {title}"):
+                continue
+            seen.add(host)
+            if found := site_candidate(client, url, places, origin, region=region, label=title):
+                yield found
+
+    if gaps:
+        for city in gap_cities[:GAP_CITIES]:
+            yield from sites(f'"West Coast Swing" {city}', city, f"Websuche nach {city}, dort noch keine Community")
+        return
+    for query in YOUTUBE_QUERIES:
+        for url in search_youtube(client, query):
+            channel = "youtube:" + url.rsplit("/", 1)[1]
+            if channel in ids or channel in seen:
+                continue
+            seen.add(channel)
+            if found := youtube_candidate(client, url, f"YouTube-Suche „{query}“"):
+                yield found
+    for query in WEB_QUERIES:
+        yield from sites(query, "", f"Websuche „{query}“")
+
+
+def gap_cities(data: Path, skip_hosts: list[str]) -> list[str]:
+    """Städte mit Terminen, aber ohne Community-Eintrag, die mit den meisten Terminen zuerst."""
+    path = data / "events.json"
+    events = json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []
+    covered = {normalize_city(s["region"]) for s in community.load_sites(data / "community.toml")}
+    counts = Counter(normalize_city(e["city"]) for e in events if e.get("city"))
+    return [city for city, _ in counts.most_common() if city not in covered]
+
+
+def candidates(client: httpx.Client, data: Path) -> Iterator[Candidate]:
+    """Alle Wege in der Reihenfolge ihres Nutzens, jeder Fund nur einmal, auch wenn mehrere Wege ihn kennen."""
+    seen: set[str] = set()
+    for found in _all_ways(client, data):
+        ids = cands.identities(found) | {host_of(u) for u in (found.url, found.feed) if u}
+        if ids & seen:
+            continue
+        seen |= ids
+        yield found
+
+
+def _all_ways(client: httpx.Client, data: Path) -> Iterator[Candidate]:
+    """Lücken schließen (Termine, dann Suche), dann Graph, dann der Rest der Veranstalter, zuletzt die offene Suche."""
+    places = load_places(data / "geocache.json")
+    skip = load_blocklist(data / "blocklist.toml", "skip_hosts")
+    cities = gap_cities(data, skip)
+    yield from from_events(client, data, places, skip, gaps=True)
+    yield from from_search(client, data, places, skip, cities, gaps=True)
+    yield from from_links(client, data, places, skip)
+    yield from from_events(client, data, places, skip, gaps=False)
+    yield from from_search(client, data, places, skip, cities, gaps=False)
+
+
+# --- Der Lauf ---------------------------------------------------------------------------------
+
+
+def run(gh, git, data: Path, client: httpx.Client, judge, today: date) -> list[str]:
+    """Sucht, prüft und schlägt vor, solange Platz und Budget reichen. Gibt Zeilen für das Protokoll zurück."""
+    slots = cands.free_slots(gh)
+    if slots == 0:
+        return [f"Kein Platz für neue Funde ({cands.MAX_OPEN} warten schon), die Suche entfällt."]
+    budget = cands.check_budget(slots)
+    places, hosts = load_places(data / "geocache.json"), load_blocklist(data / "blocklist.toml")
+    review = lambda c: check(c, client, judge, places, hosts, today)  # noqa: E731
+    counts: Counter = Counter()
+    log, checked, issues = [], 0, 0
+    for found in candidates(client, data):
+        outcome: Outcome = cands.propose(gh, data, found, review=review, today=today)
+        counts[outcome.status] += 1
+        log.append(outcome.message)
+        if outcome.status != "skipped":
+            checked += 1
+        issues += outcome.status == "issue"
+        if issues >= slots or checked >= budget:
+            break
+    if counts["rejected"]:
+        git.publish_main(f"Abgelehnt: {counts['rejected']} neue Funde", gh.default_branch())
+    log.append(
+        f"Geprüft {checked} von höchstens {budget}: {counts['issue']} Issues, {counts['rejected']} abgelehnt, "
+        f"{counts['waiting']} wartend, {counts['skipped']} übersprungen (Platz für {slots})."
+    )
+    return log

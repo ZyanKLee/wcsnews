@@ -1,4 +1,4 @@
-"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | slots | handle-event | check-data"""
+"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | discover | slots | handle-event | check-data"""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import candidates as proposals
 from . import community
+from . import discover as discovering
 from . import review as reviewing
 from .copilot import Copilot
 from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
@@ -186,6 +187,24 @@ def propose(args) -> int:
     return 0
 
 
+def discover(args) -> int:
+    """Neue Quellen suchen, prüfen und als Issues vorschlagen. --dry-run: nur ansehen, nichts anlegen."""
+    today = datetime.now(UTC).date()
+    with make_client() as client:
+        if args.dry_run:
+            hosts, places = reviewing.load_blocklist(DATA / "blocklist.toml"), reviewing.load_places(DATA / "geocache.json")
+            for n, found in enumerate(discovering.candidates(client, DATA), 1):
+                verdict = reviewing.check(found, client, None, places, hosts, today)
+                print(f"{verdict.verdict:10} {found.kind:9} {found.name[:40]:40} {found.url or found.youtube} | "
+                      f"{found.facts.get('Fundort', '')} | {verdict.reason}")
+                if n >= args.limit:
+                    break
+            return 0
+        for line in discovering.run(github(), proposals.Git(), DATA, client, Copilot().judge, today):
+            print(line)
+    return 0
+
+
 def slots(args) -> int:
     """Gibt aus, wie viele neue Funde Platz haben (0 = die Suche kann entfallen)."""
     print(proposals.free_slots(github()))
@@ -246,6 +265,11 @@ def main() -> None:
     p.add_argument("--review", action="store_true",
                    help="Prüfer einschalten: Werbung und DACH-Bezug prüfen, Klares lehnt er selbst ab")
     p.set_defaults(run=propose)
+
+    p = commands.add_parser("discover", help="Neue Quellen suchen und als Issues vorschlagen")
+    p.add_argument("--dry-run", action="store_true", help="Nur ansehen: Kandidaten und Urteile ausgeben, nichts anlegen")
+    p.add_argument("--limit", type=int, default=15, help="bei --dry-run: so viele Kandidaten ansehen")
+    p.set_defaults(run=discover)
 
     p = commands.add_parser("slots", help="Wie viele neue Funde noch Platz haben")
     p.set_defaults(run=slots)

@@ -98,6 +98,22 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
 Einmalig nötig: *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and
 approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 
+### Der Entdecker
+
+`.github/workflows/discover.yml` läuft dienstags früh (und auf Knopfdruck) und sucht neue Quellen, ohne Zugangsschlüssel:
+
+1. **Lücken:** Veranstalter aus den Terminen in Städten ohne Community-Eintrag, dann eine Websuche („West Coast Swing“ + Stadt).
+2. **Graph:** Links auf den Seiten der Community-Sammlung, vor allem YouTube-Kanäle und Seiten, die nach West Coast Swing aussehen.
+3. **Verzeichnisse:** die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender).
+4. **Suche:** YouTube-Kanäle und allgemeine Websuche. Die Websuche ist die schwächste Quelle (Bing-Webseite, ohne Schlüssel); nur Treffer, die nach West Coast Swing aussehen, kommen weiter.
+
+Jeder Fund geht durch den Prüfer und wird, wenn er besteht, ein Issue. Der Lauf sucht nur, wenn Platz ist
+(`uv run wcsnews slots`), und prüft höchstens 5 Funde je freiem Platz, insgesamt höchstens 30. Das Protokoll
+nennt am Ende, wie viele er geprüft, vorgeschlagen, abgelehnt und zurückgestellt hat; nach den ersten Läufen lassen
+sich `CHECKS_PER_SLOT` und `MAX_CHECKS` in `candidates.py` danach einstellen. Soziale Netze und Ticketdienste
+(`skip_hosts` in `data/blocklist.toml`) schlägt er nie vor. `uv run wcsnews discover --dry-run` zeigt ohne Folgen,
+was er fände.
+
 ## Lokal ausprobieren
 
 ```
