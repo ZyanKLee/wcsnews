@@ -14,6 +14,7 @@ import json
 import re
 import subprocess
 import tomllib
+import unicodedata
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import date
@@ -80,6 +81,27 @@ class Candidate:
         return cls(**{k: v for k, v in data.items() if k in {f.name for f in fields(cls)}})
 
 
+def is_person(c: Candidate) -> bool:
+    return c.kind == "community" and c.site_kind == "dancer"
+
+
+def label(c: Candidate) -> str:
+    return community.KIND_LABELS["dancer"] if is_person(c) else KINDS[c.kind][1]
+
+
+def fold(text: str) -> str:
+    """Kleinschreibung ohne Akzente und Umlautpunkte, zum Vergleichen von Namen."""
+    return "".join(ch for ch in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(ch))
+
+
+def person_ids(name: str) -> set[str]:
+    """Kennungen der Personen in einem Namen. „Philipp & Ekaterina Wolff (Instagram)“ sind zwei."""
+    name = re.sub(r"\(.*?\)", " ", fold(name))
+    parts = [re.findall(r"[a-z0-9]+", part) for part in re.split(r"\s(?:&|\+|und|and)\s", name)]
+    parts = [words for words in parts if words]
+    return {"person:" + "-".join(words if len(words) > 1 else words + parts[-1][-1:]) for words in parts}
+
+
 def one_line(text: str, limit: int = 300) -> str:
     return re.sub(r"\s+", " ", str(text or "")).strip()[:limit]
 
@@ -98,7 +120,7 @@ def validate(c: Candidate) -> Candidate:
     if c.kind == "youtube":
         if not YOUTUBE_ID.fullmatch(c.youtube):
             raise ValueError("Die YouTube-Kanal-ID fehlt oder ist ungültig (UC…, 24 Zeichen)")
-    elif not c.url:
+    elif not c.url and not is_person(c):  # bei Tanzenden darf sie im Issue noch fehlen, siehe accept
         raise ValueError("Die Adresse fehlt")
     if c.kind in {"community", "calendar"} and not c.region:
         raise ValueError("Der Ort fehlt")
@@ -119,6 +141,8 @@ def normalize_url(url: str) -> str:
 def identities(c: Candidate) -> set[str]:
     """Woran man einen Kandidaten wiedererkennt: Kanal-ID oder normalisierte Adresse."""
     found = {f"youtube:{c.youtube}"} if c.youtube else set()
+    if is_person(c):
+        found |= person_ids(c.name)
     return found | {normalize_url(u) for u in (c.url, c.feed) if u}
 
 
@@ -140,6 +164,8 @@ def known_identities(data: Path) -> set[str]:
     for s in community.load_sites(data / "community.toml"):
         for url in (s["url"], s.get("feed")):
             found |= _url_identities(url) if url else set()
+        if s["kind"] == "dancer":
+            found |= person_ids(s["name"])
     for c in load_calendars(data / "calendars.toml"):
         found |= _url_identities(c["url"])
     for r in load_rejected(data / "rejected.toml"):
@@ -168,6 +194,8 @@ def entry_block(c: Candidate) -> tuple[str, str]:
         head, rows = "calendar", [("name", c.name), ("role", "local"), ("format", "ical"), ("url", c.url),
                                   ("region", c.region)]
     body = "\n".join(f"{key} = {_q(value)}" for key, value in rows if value)
+    if c.kind == "community" and (urlsplit(c.url).hostname or "").removeprefix("www.") == "instagram.com":
+        body += "\ncheck = false"  # Instagram leitet Programme auf die Anmeldeseite um
     return KINDS[c.kind][0], f"[[{head}]]\n{body}\n"
 
 
@@ -206,7 +234,7 @@ def add_rejected(data: Path, c: Candidate, reason: str, today: date) -> None:
     path = data / "rejected.toml"
     if not path.exists():
         path.write_text("# Abgelehnte Funde. Der Lauf schlägt sie nie wieder vor.\n", encoding="utf-8")
-    ident = f"youtube:{c.youtube}" if c.youtube else normalize_url(c.url)
+    ident = f"youtube:{c.youtube}" if c.youtube else min(person_ids(c.name)) if is_person(c) else normalize_url(c.url)
     rows = [("id", ident), ("name", c.name), ("url", c.url), ("reason", one_line(reason)), ("date", today.isoformat())]
     _append(path, "[[rejected]]\n" + "\n".join(f"{k} = {_q(v)}" for k, v in rows if v) + "\n")
 
@@ -241,12 +269,12 @@ def read_marker(body: str) -> Candidate:
 
 
 def issue_title(c: Candidate) -> str:
-    return f"{KINDS[c.kind][1]}: {one_line(c.name, 80)}"
+    return f"{label(c)}: {one_line(c.name, 80)}"
 
 
 def issue_body(c: Candidate) -> str:
-    where = c.url or f"https://www.youtube.com/channel/{c.youtube}"
-    rows = [("Art", KINDS[c.kind][1]), ("Adresse", where), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
+    where = c.url or (f"https://www.youtube.com/channel/{c.youtube}" if c.youtube else "fehlt noch")
+    rows = [("Art", label(c)), ("Adresse", where), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
     lines = [marker(c), ""]
     if c.note:
         lines += [f"> **{_cell(c.note)}**", ""]
@@ -508,6 +536,10 @@ def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, 
     answer, reason = parse_reply(event["comment"]["body"])
     if answer == "ok":
         c = read_marker(issue["body"])
+        if is_person(c) and not c.url:
+            gh.comment(issue["number"], "Es fehlt noch die Adresse. Nennen Sie das Profil in einem Kommentar, etwa "
+                                        "„Profil ist https://www.instagram.com/…“, danach genügt `ok`.")
+            return "Aufnahme wartet auf die Adresse"
         if probe and c.kind == "calendar":  # ein kaputter Kalender würde in jedem Lauf warnen
             try:
                 probe.verify(c, {"url"})

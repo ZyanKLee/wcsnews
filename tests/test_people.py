@@ -1,0 +1,99 @@
+import json
+
+import pytest
+
+from tests.test_candidates import FakeGit, FakeGitHub, TODAY, cand, data, issue_for  # noqa: F401
+from tests.test_discover import UC, client, page, rss, tmp_sites, write_events
+from tests.test_review import FakeReviser, comment_event, fake_run
+from wcsnews import candidates as c
+from wcsnews import discover as d
+from wcsnews.copilot import Copilot
+
+INSTA = "https://www.instagram.com/annamuster.wcs/"
+
+
+def dancer(**kw):
+    return cand(**{"kind": "community", "site_kind": "dancer", "name": "Anna Muster", "url": INSTA, "region": "Überregional", **kw})
+
+
+@pytest.mark.parametrize("name,ids", [
+    ("Philipp & Ekaterina Wolff (Instagram)", {"person:philipp-wolff", "person:ekaterina-wolff"}),
+    ("Lea Hörner", {"person:lea-horner"}), ("Raphaël Pile", {"person:raphael-pile"}),
+    ("Jo Alt und Mia Neu", {"person:jo-alt", "person:mia-neu"})])
+def test_person_ids(name, ids):
+    assert c.person_ids(name) == ids
+
+
+def test_listed_and_rejected_people_are_known(data):
+    assert "person:ekaterina-wolff" in c.known_identities(data)
+    c.add_rejected(data, dancer(url=""), "nein", TODAY)
+    assert "person:anna-muster" in c.known_identities(data)
+
+
+def test_copilot_names_must_stand_in_the_text():
+    people = [{"name": "Anna Muster", "source": 0, "role": "teacher"}, {"name": "Erfunden Person", "source": 0}, {"name": "Anna", "source": 0},
+              {"name": "Anna Muster", "source": 9}, "x"]
+    assert Copilot(fake_run(json.dumps({"people": people}))).people(["Workshop mit Anna Muster"]) == [("Anna Muster", 0, "teacher")]
+
+
+def world(data, links="", routes=None):
+    tmp_sites(data, "https://wcs-start.example/")
+    write_events(data, [("Workshop mit Anna Muster", "https://fest.example/x", "Linz", "workshop")])
+    return client({"https://wcs-start.example/": page(title="Start"), "https://fest.example/x": page(links=links), **(routes or {})})
+
+
+def names(*found):
+    return lambda texts: [(n, next(i for i, t in enumerate(texts) if n in t), "teacher") for n in found]
+
+
+def test_profile_comes_from_a_link_that_carries_the_name(data):
+    links = f'<a href="https://www.instagram.com/festival/">Fest</a><a href="{INSTA}?hl=de">Insta</a>'
+    [found] = d.from_people(world(data, links), data, names("Anna Muster"))
+    assert (found.url, found.site_kind, found.region) == (INSTA, "dancer", "Überregional")
+    assert "Workshop mit Anna Muster" in found.facts["Fundort"] and found.description.startswith("Unterrichtet")
+
+
+@pytest.mark.parametrize("title,posts,hit", [("Anna Muster", "West Coast Swing {i}", True), ("Anna Muster", "Kochen {i}", False),
+                                             ("Anna Meier", "West Coast Swing {i}", False)])
+def test_youtube_needs_the_exact_name_and_the_dance(data, title, posts, hit):
+    channel = f"https://www.youtube.com/channel/{UC}"
+    routes = {"https://www.youtube.com/results": f'"channelRenderer":{{"channelId":"{UC}"'.encode(),
+              channel: f'<meta property="og:title" content="{title}">'.encode(),
+              "https://www.youtube.com/feeds/": rss(title=posts)}
+    [found] = d.from_people(world(data, routes=routes), data, names("Anna Muster"))
+    assert found.url == (channel if hit else "")
+
+
+def test_card_without_profile_asks_for_it_and_ok_waits_for_it(data):
+    [found] = d.from_people(world(data), data, names("Anna Muster"))
+    gh = FakeGitHub()
+    assert c.propose(gh, data, found).status == "issue"
+    body = gh.issues[0]["body"]
+    assert gh.issues[0]["title"] == "Tanzende: Anna Muster" and "fehlt noch" in body and "google.com/search" in body
+    gh, _ = comment_event(issue_for(c.read_marker(body)), "ok", None, data)
+    assert [x[0] for x in gh.log] == ["comment"] and "Es fehlt noch die Adresse" in gh.log[0][2]
+    probe = d.Probe(client({}), data)  # Instagram antwortet Programmen nicht, die Adresse gilt trotzdem
+    gh, _ = comment_event(issue_for(c.read_marker(body)), f"Profil ist {INSTA}", FakeReviser({"url": INSTA}), data, probe=probe)
+    new = c.read_marker(gh.updated[0][2])
+    assert new.url == INSTA and "check = false" in c.entry_block(new)[1]
+    gh, _ = comment_event(issue_for(new), "ok", None, data, probe=probe)
+    assert "pr" in [x[0] for x in gh.log]
+    c.check_data(data)
+
+
+def test_run_keeps_two_places_for_people_and_channels(data):
+    write_events(data, [(f"Abend {n}", f"https://wcs{n}.example/e", "Linz", "party") for n in range(6)]
+                 + [(f"Workshop mit {n}", "https://fest.example/x", "Linz", "party") for n in ("Anna Muster", "Bernd Beispiel", "Cora Dritte")])
+    routes = {f"https://wcs{n}.example/": page(title=f"wcs{n}", body="West Coast Swing in Linz, Österreich") for n in range(6)}
+    gh = FakeGitHub()
+    log = d.run(gh, FakeGit(), data, client(routes), None, TODAY, names("Anna Muster", "Bernd Beispiel", "Cora Dritte"))
+    titles = [i["title"].split(":")[0] for i in gh.issues]
+    assert titles == ["Tanzende"] * 2 + ["Community-Seite"] * 3 and "5 Issues" in log[-1]
+
+
+def test_unavailable_model_leaves_the_other_ways_running(data, capsys):
+    def down(texts):
+        raise c.ReviewerUnavailable("weg")
+
+    assert list(d.persons(world(data), data, down)) == []
+    assert "Tanzende warten" in capsys.readouterr().out

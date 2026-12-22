@@ -133,6 +133,14 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 3. **Verzeichnisse:** die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender).
 4. **Suche:** YouTube-Kanäle und allgemeine Websuche. Die Websuche ist die schwächste Quelle (Bing-Webseite, ohne Schlüssel); nur Treffer, die nach West Coast Swing aussehen, kommen weiter.
 
+5. **Tanzende:** Copilot liest Namen aus den Titeln der Termine und von den Team-Seiten der Gruppen und Vereine in der
+   Sammlung, nur von Personen, die dort öffentlich als Lehrkraft, DJ oder Judge angekündigt sind. Das Profil sucht der Lauf
+   in den Links dieser Seiten und auf YouTube (genau dieser Name, Videos zu West Coast Swing). Findet er keines, legt
+   er das Issue trotzdem an, mit einem Suchlink; Sie nennen das Profil im Kommentar („Profil ist https://…“). Ob es
+   die richtige Person ist und ob sie im DACH-Raum tanzt, sehen Sie selbst nach. Wer schon in der Sammlung steht oder abgelehnt ist, kommt nicht wieder.
+
+Zwei der fünf Plätze sind für Tanzende und YouTube-Kanäle reserviert, die übrigen drei für Seiten.
+
 Jeder Fund geht durch den Prüfer und wird, wenn er besteht, ein Issue. Schickt ein Server statt der Seite seine Bot-Abwehr
 („One moment, please…“), umgeht der Lauf sie nicht: Die Karte sagt dann, dass die Seite nicht lesbar war, und nennt Termine
 aus den Kalendern. Einen Feed schlägt er nur vor, wenn er im letzten Jahr benutzt wurde und mindestens zur Hälfte von
