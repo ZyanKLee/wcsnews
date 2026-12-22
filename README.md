@@ -54,6 +54,24 @@ Seite „Termine“ zeigt die nächsten 120 Tage. Kurse zeigt sie nicht (`exclud
   Titel) erscheinen einmal. Es gewinnt der Kalender, der in `calendars.toml` weiter oben
   steht.
 - Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen.
+- **Von Hand:** Steht ein Termin in keinem Kalender, kommt er in `data/termine.ics`, ein `VEVENT` je Termin, vor
+  `END:VCALENDAR`. Er erscheint immer, gewinnt gegen Doppelte und verdrängt keine anderen Termine der Gegend.
+  Einträge aus heruntergeladenen `.ics`-Dateien lassen sich hineinkopieren.
+
+  ```
+  BEGIN:VEVENT
+  SUMMARY:Beispiel-Weekender
+  DTSTART;VALUE=DATE:20270122
+  DTEND;VALUE=DATE:20270125
+  LOCATION:Tanzsaal\, Beispielstraße 1\, 01156 Dresden
+  URL:https://www.example.org/
+  CATEGORIES:festival
+  END:VEVENT
+  ```
+
+  Bei ganztägigen Terminen ist `DTEND` der Tag danach. Mit Uhrzeit: `DTSTART:20270122T200000` (deutsche Zeit).
+  `CATEGORIES` (party, workshop, festival, stammtisch) und `DTEND` sind freiwillig. `uv run wcsnews check-data`
+  prüft die Datei. Vergangene Termine stören nicht und dürfen stehen bleiben.
 
 Die Seite filtert nach Zeitraum (Standard 30 Tage), Stadt mit Umkreis, Art und Freitext.
 Der Zustand steht in der Adresse, gefilterte Ansichten lassen sich also teilen
@@ -88,7 +106,8 @@ Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. De
    - Das Issue ohne Kommentar schließen wirkt wie `nein` ohne Grund.
    - Anderer Text ist ein Änderungswunsch („Ort ist Linz“, „nimm den Feed“). Copilot übersetzt ihn in
      Feldänderungen, der Code prüft sie (https, gültige Werte, nicht schon bekannt) und schreibt die Karte um.
-     Versteht der Automat nichts Änderbares, antwortet er mit einem Hinweis. Ist Copilot nicht erreichbar,
+     Neue Adressen ruft er vorher ab: Ein Kalender muss iCal sein, ein Feed lesbar. Auf Fragen antwortet er mit dem,
+     was er weiß: welche Termine schon erscheinen und ob die Startseite Kalender, Feed oder YouTube verlinkt. Ist Copilot nicht erreichbar,
      bittet er, es später noch einmal zu versuchen.
 3. **Prüfer** (`wcsnews propose --review`, im Workflow „review“): Stufe 1 liest die letzten 20 Beiträge und rechnet den
    Anteil mit Werbung aus (dieselbe Erkennung wie im Feed, auch in Beschreibungen), prüft die Blocklist

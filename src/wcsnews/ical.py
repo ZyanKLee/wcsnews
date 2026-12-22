@@ -68,6 +68,18 @@ def _when(params: str, value: str) -> tuple[datetime | None, bool]:
     return moment.replace(tzinfo=zone).astimezone(LOCAL), False
 
 
+def _last_day(start: datetime, dtend: tuple[str, str]) -> str:
+    """Letzter Tag eines mehrtägigen Termins, sonst leer. Eine Party bis nach Mitternacht ist nicht zweitägig."""
+    end, whole_day = _when(*dtend)
+    if end is None:
+        return ""
+    if whole_day:
+        end -= timedelta(days=1)  # iCal nennt bei ganztägigen Terminen den Tag danach
+    elif end - start < timedelta(hours=18):
+        return ""
+    return end.date().isoformat() if end.date() > start.date() else ""
+
+
 WEEKDAY_CODES = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
 
 
@@ -111,8 +123,10 @@ def parse_ical(
     event_url: str,
     types: EventTypes,
     today: date | None = None,
+    spans: bool = False,
 ) -> list[Event]:
-    """event_url darf {uid} enthalten, zum Beispiel https://…/calendar/#event={uid}."""
+    """event_url darf {uid} enthalten, zum Beispiel https://…/calendar/#event={uid}.
+    spans: DTEND lesen und mehrtägige Termine als solche führen."""
     last = (today or date.today()) + timedelta(days=HORIZON_DAYS)
     events, current = [], None
     for line in _unfold(text):
@@ -129,6 +143,7 @@ def parse_ical(
                 rule = current.get("RRULE", ("", ""))[1]
                 title = _unescape(current["SUMMARY"][1])
                 kind = types.classify(title, _unescape(current.get("CATEGORIES", ("", ""))[1]))
+                end_day = _last_day(start, current.get("DTEND", ("", ""))) if spans and not rule else ""
                 for moment in _occurrences(start, rule, excluded, last) if rule else [start]:
                     events.append(
                         Event(
@@ -140,6 +155,7 @@ def parse_ical(
                             source=source,
                             region=region,
                             type=kind,
+                            end_day=end_day,
                         )
                     )
             current = None

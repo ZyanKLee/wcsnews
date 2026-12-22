@@ -25,6 +25,8 @@ import httpx
 
 from . import community
 from .calendars import load_calendars
+from .event_types import load_event_types
+from .own_events import load_own_events
 
 MAX_OPEN = 5
 # Wie viele Kandidaten ein Lauf je freiem Platz prüfen darf, bevor er aufgibt, und wie viele insgesamt.
@@ -215,6 +217,8 @@ def check_data(data: Path) -> None:
         if s["kind"] not in SOURCE_KINDS or not (s.get("url") or s.get("youtube")):
             raise ValueError(f"Quelle unbrauchbar: {s.get('name')}")
     known_identities(data)  # lädt community.toml, calendars.toml und rejected.toml
+    if (data / "termine.ics").exists():
+        load_own_events(data / "termine.ics", load_event_types(data / "event-types.toml"), date.today())
 
 
 # --- Karte im Issue ---------------------------------------------------------------------------
@@ -453,8 +457,15 @@ FIELD_NAMES = {"kind": "Art", "name": "Name", "url": "Adresse", "youtube": "Kana
                "description": "Beschreibung", "site_kind": "Art der Seite", "feed": "Feed"}
 
 
-def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser) -> str:
-    """Ein Kommentar, der weder ok noch nein ist: Das Modell übersetzt ihn in Feldänderungen, der Code prüft sie."""
+def known_facts(c: Candidate, probe) -> str:
+    """Was der Automat über den Fund weiß, als Liste für einen Kommentar."""
+    lines = probe.facts(c) if probe else []
+    return "".join(f"\n- {one_line(line, 400)}" for line in lines).replace("@", "@\u200b")
+
+
+def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=None) -> str:
+    """Ein Kommentar, der weder ok noch nein ist: Das Modell übersetzt ihn in Feldänderungen, der Code prüft sie.
+    Verlangt er keine Änderung, etwa weil er eine Frage ist, antwortet der Code mit dem, was er über den Fund weiß."""
     number, c = issue["number"], read_marker(issue["body"])
     try:
         changes = reviser.revise(c, comment) if reviser else {}
@@ -462,14 +473,19 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser) -> str:
         gh.comment(number, f"Das Sprachmodell ist gerade nicht erreichbar, bitte später noch einmal. {HINT}")
         return f"Änderung wartet: {error}"
     if not changes:
-        gh.comment(number, HINT)
-        return "Antwort unklar, Hinweis gegeben"
+        facts = known_facts(c, probe)
+        gh.comment(number, f"Das weiß ich über den Fund:{facts}\n\n{HINT}" if facts else HINT)
+        return "Keine Änderung verlangt, Auskunft gegeben"
     try:
         new = validate(replace(c, **changes))
         if (identities(new) - identities(c)) & known_identities(data):
             raise ValueError("Die neue Adresse ist schon bekannt oder abgelehnt")
+        if probe:
+            probe.verify(new, changes.keys())
     except (ValueError, TypeError) as error:
-        gh.comment(number, f"Das geht so nicht: {error}")
+        facts = known_facts(c, probe)
+        gh.comment(number, f"Das geht so nicht: {error}. Die Karte bleibt, wie sie war."
+                   + (f"\n\nDas weiß ich über den Fund:{facts}" if facts else ""))
         return f"Änderung abgelehnt: {error}"
     gh.update_issue(number, issue_title(new), issue_body(new))
     shown = ", ".join(f"{FIELD_NAMES[k]}: {getattr(c, k) or '–'} → {getattr(new, k) or '–'}" for k in changes)
@@ -478,7 +494,7 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser) -> str:
 
 
 def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, event: dict, today: date,
-                 reviser=None) -> str:
+                 reviser=None, probe=None) -> str:
     """Reagiert auf einen Kommentar im Issue oder auf dessen Schließen. Nur der Inhaber darf."""
     issue = event.get("issue", {})
     if event.get("sender", {}).get("login", "").lower() != owner.lower():
@@ -491,13 +507,20 @@ def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, 
         return "Ignoriert: kein neuer Kommentar"
     answer, reason = parse_reply(event["comment"]["body"])
     if answer == "ok":
+        c = read_marker(issue["body"])
+        if probe and c.kind == "calendar":  # ein kaputter Kalender würde in jedem Lauf warnen
+            try:
+                probe.verify(c, {"url"})
+            except ValueError as error:
+                gh.comment(issue["number"], f"Ich lege keinen Pull Request an: {error}.")
+                return f"Aufnahme abgelehnt: {error}"
         return accept(gh, git, data, issue)
     if answer == "nein":
         return reject(gh, git, data, issue, reason, today)
-    return revise(gh, data, issue, event["comment"]["body"], reviser)
+    return revise(gh, data, issue, event["comment"]["body"], reviser, probe)
 
 
-def answer_all(gh: GitHub, git: Git, data: Path, owner: str, today: date, reviser=None) -> tuple[list[str], bool]:
+def answer_all(gh: GitHub, git: Git, data: Path, owner: str, today: date, reviser=None, probe=None) -> tuple[list[str], bool]:
     """Beantwortet jeden offenen Fund, in dem der Inhaber das letzte Wort hat. Gibt Protokoll und Erfolg zurück.
 
     Der Automat antwortet auf jeden Kommentar. Steht dort noch keiner von ihm, ist der Kommentar unbeantwortet, etwa
@@ -513,7 +536,7 @@ def answer_all(gh: GitHub, git: Git, data: Path, owner: str, today: date, revise
         git.reset_to(main)  # jeder Fund beginnt beim veröffentlichten Stand
         event = {"action": "created", "issue": issue, "comment": comments[-1], "sender": comments[-1]["user"]}
         try:
-            log.append(f"#{issue['number']}: " + handle_event(gh, git, data, owner, "issue_comment", event, today, reviser))
+            log.append(f"#{issue['number']}: " + handle_event(gh, git, data, owner, "issue_comment", event, today, reviser, probe))
         except (ValueError, httpx.HTTPError, subprocess.CalledProcessError) as error:
             ok = False
             log.append(f"::error::#{issue['number']} gescheitert: {one_line(str(error))}")

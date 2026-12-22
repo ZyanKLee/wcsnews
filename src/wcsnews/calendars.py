@@ -164,11 +164,12 @@ def _without_duplicates(events: list[Event]) -> list[Event]:
     return kept
 
 
-def merge(local: list[Event], fallback: list[Event], cover_km: dict[str, float]) -> list[Event]:
+def merge(local: list[Event], fallback: list[Event], cover_km: dict[str, float], own: list[Event] = ()) -> list[Event]:
     """Lokale Termine plus die Termine der Sammelquellen, die in keiner abgedeckten Gegend liegen.
     Doppelte Termine aus mehreren Quellen erscheinen einmal, der Kalender weiter oben in
     calendars.toml gewinnt.
 
+    own: von Hand eingetragene Termine. Sie gewinnen gegen Doppelte, decken aber keine Gegend ab.
     cover_km: Umkreis je lokalem Kalender (Name der Quelle). Termine ohne Koordinaten können
     nicht verglichen werden: Sie bleiben nur, wenn ihre Stadt in keinem lokalen Termin vorkommt.
     """
@@ -186,7 +187,7 @@ def merge(local: list[Event], fallback: list[Event], cover_km: dict[str, float])
             return False
         return any(distance_km((e.lat, e.lon), (lat, lon)) <= km for lat, lon, km in covered)
 
-    return _without_duplicates(local + [e for e in fallback if not is_covered(e)])
+    return _without_duplicates([*own] + local + [e for e in fallback if not is_covered(e)])
 
 
 __all__ = ["LOCAL", "load_calendars", "merge", "parse", "same_event"]

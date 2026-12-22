@@ -29,6 +29,7 @@ from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
 from .review import ACTIVE_DAYS, CHALLENGE, EVENTS_FACT, WCS, check, find_place, german_share, load_blocklist, load_places
 
+ICAL_LINK = re.compile(r"^webcals?://|^https://[^#]*(\.ics\b|[?&/]ical\b)", re.IGNORECASE)
 PAGE_LIMIT = 400_000  # Zeichen einer Seite, mehr liest der Entdecker nicht
 GENERIC_TITLES = {"home", "startseite", "willkommen", "welcome", "start", "index", "herzlich willkommen"}
 YOUTUBE_CHANNEL = re.compile(r"https?://(?:www\.|m\.)?youtube\.com/(?:@[\w.-]+|channel/UC[\w-]{22})", re.IGNORECASE)
@@ -46,6 +47,7 @@ class Page:
     lang: str = ""
     text: str = ""
     links: list[tuple[str, str]] = field(default_factory=list)  # (Adresse, Linktext)
+    calendars: list[str] = field(default_factory=list)  # verlinkte iCal-Adressen
 
 
 def host_of(url: str) -> str:
@@ -101,6 +103,7 @@ def read_page(client: httpx.Client, url: str) -> Page | None:
         description=_meta(markup, "og:description") or _meta(markup, "description"),
         feed=feed if feed.startswith("https://") else "", lang=lang, text=_plain(markup),
         links=[(u, t) for u, t in links if u.startswith("https://")],
+        calendars=list(dict.fromkeys(re.sub(r"^webcal", "https", u) for u, _ in links if ICAL_LINK.search(u))),
     )
 
 
@@ -405,3 +408,50 @@ def run(gh, git, data: Path, client: httpx.Client, judge, today: date) -> list[s
         f"{counts['waiting']} wartend, {counts['skipped']} übersprungen (Platz für {slots})."
     )
     return log
+
+
+class Probe:
+    """Sieht für die Antworten im Issue nach: Stimmt eine geänderte Adresse, und was ist über den Fund bekannt?"""
+
+    def __init__(self, client: httpx.Client, data: Path):
+        self.client, self.data = client, data
+
+    def verify(self, c: Candidate, changed) -> None:
+        """Wirft ValueError, wenn die Adresse nicht hält, was die Art des Funds verspricht."""
+        changed = set(changed)
+        try:
+            if c.kind == "calendar" and changed & {"kind", "url"}:
+                response = self.client.get(c.url)
+                response.raise_for_status()
+                if "BEGIN:VCALENDAR" not in response.text:
+                    raise ValueError(f"Unter {c.url} liegt kein Kalender (iCal)")
+            elif c.kind in {"blog", "youtube"} and changed & {"kind", "url", "youtube"}:
+                fetch_source(self.client, {"name": c.name, "youtube": c.youtube} if c.kind == "youtube"
+                             else {"name": c.name, "url": c.url, "kind": "news"})
+            elif c.kind == "community":
+                if changed & {"kind", "url"}:
+                    self.client.get(c.url).raise_for_status()
+                if "feed" in changed and c.feed:
+                    fetch_source(self.client, {"name": c.name, "url": c.feed, "kind": "news"})
+        except (httpx.HTTPError, SourceUnavailable, TemporaryFailure) as error:
+            raise ValueError(f"Die Adresse lässt sich nicht lesen ({error})") from error
+
+    def facts(self, c: Candidate) -> list[str]:
+        if not c.url:
+            return []
+        path = self.data / "events.json"
+        events = json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []
+        mine = [e for e in events if host_of(e["url"]) == host_of(c.url)]
+        if mine:
+            shown = " · ".join(f"{e['title']} ({date.fromisoformat(e['day']):%d.%m.%Y}, über {e['source']})" for e in mine[:3])
+            lines = [f"Unter „Termine“ {'steht 1 Termin' if len(mine) == 1 else f'stehen {len(mine)} Termine'} mit Link auf diese Seite: {shown}"]
+        else:
+            lines = ["Unter „Termine“ steht in den nächsten Monaten kein Termin mit Link auf diese Seite. "
+                     "Von Hand eintragen lässt er sich in `data/termine.ics`"]
+        page = read_page(self.client, site_root(c.url))
+        if page is None or not page.text:
+            return [*lines, "Die Startseite konnte ich nicht lesen"]
+        videos = [u for u, _ in page.links if host_of(u) in {"youtube.com", "youtu.be"}]
+        for label, found in (("iCal-Kalender", page.calendars), ("Feed", [page.feed] if page.feed else []), ("YouTube", videos)):
+            lines.append(f"{label}: " + (" · ".join(dict.fromkeys(found[:3])) if found else "auf der Startseite nicht verlinkt"))
+        return lines
