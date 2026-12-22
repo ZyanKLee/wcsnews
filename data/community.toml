@@ -8,6 +8,7 @@
 # mehreren Tänzen kommen nicht hinein; ihre WCS-Termine erscheinen weiter unter "Termine".
 #
 # kind:   community = Gruppe oder Stammtisch, Termine und Neuigkeiten für die Region
+#         club      = eingetragener Verein
 #         dancer    = Tanzende mit eigener Seite oder eigenem Profil
 #         event     = Festival oder Wettbewerb
 #         info      = Kalender oder Verzeichnis für mehrere Orte
@@ -58,7 +59,7 @@ description = "Unabhängige Community-Seite mit Party- und Terminkalender, Kurs�
 name = "Dance With Us"
 url = "https://www.dancewithus.live/"
 region = "München"
-kind = "community"
+kind = "club"
 description = "Dance With Us – Workshops, Events & Community für West Coast Swing in München. Entdecke unsere kommenden Events!"
 
 [[site]]
@@ -72,7 +73,7 @@ description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection,
 name = "Albatros e.V. Passau"
 url = "https://albatros-passau.de/"
 region = "Passau"
-kind = "community"
+kind = "club"
 description = "Bietet WCS sowie zwei weitere Swing-/Rock-'n'-Roll-Tanzarten an."
 
 [[site]]
@@ -100,14 +101,14 @@ description = "Festivals und Weekender weltweit, mit Filtern nach Region und Gr�
 name = "West Coast Swing Carinthia"
 url = "https://www.wcsc.at/"
 region = "Kärnten"
-kind = "community"
+kind = "club"
 description = "Der erste West-Coast-Swing-Verein in Kärnten: Clubabende, Workshops und Veranstaltungen."
 
 [[site]]
 name = "Super Secret Moves e.V."
 url = "https://www.super-secret-moves.com/"
 region = "Nürnberg"
-kind = "community"
+kind = "club"
 description = "Tanzverein für West Coast Swing in Nürnberg, Erlangen und Fürth mit Partys und Workshops."
 
 [[site]]
@@ -129,21 +130,21 @@ check = false
 name = "West Coast Swing Connection e.V."
 url = "https://wcs-connection.de/de"
 region = "Berlin"
-kind = "community"
+kind = "club"
 description = "Gemeinnütziger Tanzverein in Berlin mit Practice Sessions, Socials und Workshops."
 
 [[site]]
 name = "West Coast Swing Karlsruhe e.V."
 url = "https://www.wcs-ka.de/"
 region = "Karlsruhe"
-kind = "community"
+kind = "club"
 description = "Gemeinnütziger Verein, der der Karlsruher Szene ein tanzschulübergreifendes Zuhause gibt."
 
 [[site]]
 name = "Schwarz-Silber e.V. – West Coast Swing"
 url = "https://schwarz-silber.de/westcoast-swing/"
 region = "Frankfurt"
-kind = "community"
+kind = "club"
 description = "Trainingsgruppen und Veranstaltungen der West-Coast-Swing-Abteilung eines Frankfurter Tanzsportvereins."
 
 [[site]]

@@ -124,6 +124,12 @@ def site_name(page: Page) -> str:
     return (useful or [shown_host(page.url)])[0]
 
 
+def is_club(page: Page, name: str) -> bool:
+    """Nennt sich die Seite selbst einen eingetragenen Verein? Ein „e.V.“ allein genügt nicht, es kann ein fremder sein."""
+    own = re.escape(re.sub(r"\s*\be\. ?V\..*", "", name).strip())
+    return bool(own) and bool(re.search(rf"{own}\s+e\. ?V\.", f"{name} {page.title} {page.description} {page.text}"))
+
+
 def working_feed(client: httpx.Client, feed: str, name: str) -> str:
     """Der Feed, wenn er für die News taugt, sonst leer: lesbar, im letzten Jahr benutzt und mindestens zur Hälfte
     über West Coast Swing. Sonst kämen die Wanderungen eines Tanzvereins in die News."""
@@ -155,6 +161,8 @@ def site_candidate(client: httpx.Client, url: str, places: set[str], origin: str
     base = dict(name=(label if shared else site_name(page))[:80], lang=page.lang or "de",
                 description=page.description[:200],
                 facts={"Fundort": origin} | ({EVENTS_FACT: events} if events else {}))
+    if site_kind == "community" and is_club(page, base["name"]):
+        site_kind = "club"
     if region:
         return Candidate(kind="community", url=page.url, region=region, site_kind=site_kind, feed=page.feed, **base)
     if page.feed:

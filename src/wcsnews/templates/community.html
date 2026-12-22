@@ -4,9 +4,16 @@
 {% block content %}
 <h1 class="page-title">Community</h1>
 <p>Seiten rund um die deutschsprachige West-Coast-Swing-Szene.</p>
+{% if groups | length > 1 %}
+<nav class="subnav" aria-label="Bereiche der Community">
+  {% for kind, label in labels.items() if groups.get(kind) %}
+  <a href="#{{ kind }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
 {% for kind, label in labels.items() %}
 {% if groups.get(kind) %}
-<section>
+<section id="{{ kind }}">
   <h2>{{ label }}</h2>
   <ul class="sites">
   {% for site in groups[kind] %}

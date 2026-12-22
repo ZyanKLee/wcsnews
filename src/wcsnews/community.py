@@ -5,7 +5,8 @@ import tomllib
 from datetime import date
 from pathlib import Path
 
-KIND_LABELS = {"community": "Gruppen & Stammtische", "dancer": "Tanzende", "event": "Festivals", "info": "Kalender & Verzeichnisse"}
+KIND_LABELS = {"community": "Gruppen & Stammtische", "club": "Vereine", "dancer": "Tanzende", "event": "Festivals",
+               "info": "Kalender & Verzeichnisse"}  # Reihenfolge der Überschriften
 
 
 def load_sites(path: Path) -> list[dict]:
