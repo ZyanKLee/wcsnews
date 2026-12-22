@@ -111,3 +111,10 @@ name = "Tanzloft Karlsruhe"
 url = "https://karlsruhe.tanz-loft.de/"
 reason = "Das Tanzloft ist eine kommerzielle Tanzschule mit mehreren Tanzrichtungen, darunter West Coast Swing."
 date = "2026-12-22"
+
+[[rejected]]
+id = "colognecallingwcs.com"
+name = "COLOGNE CALLING WCS"
+url = "https://colognecallingwcs.com/"
+reason = "es ein Event ist"
+date = "2026-12-22"
