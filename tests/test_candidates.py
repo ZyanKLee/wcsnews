@@ -171,19 +171,20 @@ def test_parse_reply(text, expected):
 
 def test_propose_creates_issue(data):
     gh = FakeGitHub()
-    assert "Issue #" in c.propose(gh, data, cand())
+    assert c.propose(gh, data, cand()).status == "issue"
     assert gh.log == [("issue", "Blog oder Newsletter: Neuer Blog")]
 
 
 def test_propose_skips_known_rejected_open_and_over_limit(data):
     gh = FakeGitHub()
-    assert "schon bekannt" in c.propose(gh, data, cand(url="https://wcsstuttgart.dance/feed.xml"))
+    assert "schon bekannt" in c.propose(gh, data, cand(url="https://wcsstuttgart.dance/feed.xml")).message
     c.add_rejected(data, cand(), "Werbung", TODAY)
-    assert "schon bekannt" in c.propose(gh, data, cand())
+    assert "schon bekannt" in c.propose(gh, data, cand()).message
     other = cand(name="Anderer", url="https://anders.example.org/")
-    assert "Issue #" in c.propose(gh, data, other)
-    assert "schon als Issue" in c.propose(gh, data, other)
-    assert "warten schon" in c.propose(gh, data, cand(name="Dritter", url="https://dritter.example.org/"), limit=1)
+    assert c.propose(gh, data, other).status == "issue"
+    assert "schon als Issue" in c.propose(gh, data, other).message
+    third = c.propose(gh, data, cand(name="Dritter", url="https://dritter.example.org/"), limit=1)
+    assert third.status == "skipped" and "warten schon" in third.message
     assert len(gh.issues) == 1
 
 
@@ -208,7 +209,7 @@ def test_check_budget_scales_with_slots_and_is_capped():
 def test_propose_stops_when_prs_fill_the_slots(data):
     gh = FakeGitHub()
     gh.prs = [pr(n) for n in range(10, 15)]
-    assert "warten schon" in c.propose(gh, data, cand())
+    assert "warten schon" in c.propose(gh, data, cand()).message
 
 
 # --- Antwort ---

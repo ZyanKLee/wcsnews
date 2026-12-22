@@ -2,7 +2,9 @@
 #   Kommentar "ok" im Issue          -> Pull Request mit dem Eintrag (gemergt wird von Hand)
 #   Kommentar "nein, weil ..."       -> Eintrag in data/rejected.toml, Issue wird geschlossen
 #   Issue ohne Kommentar schließen   -> wie "nein" ohne Grund
+#   Anderer Kommentar               -> Copilot übersetzt ihn in Änderungen an der Karte ("Ort ist Linz")
 #   Von Hand: Actions -> Kandidaten -> Run workflow, um einen Fund vorzuschlagen.
+#   Copilot braucht das Copilot-Abo des Inhabers (wie bei explore-gh); fällt es aus, wartet der Kommentar.
 # Einmalig nötig: Settings -> Actions -> General -> Workflow permissions ->
 #   "Allow GitHub Actions to create and approve pull requests".
 # Nur der Inhaber des Repositories löst etwas aus; der Code prüft das noch einmal.
@@ -31,11 +33,16 @@ on:
       region:
         description: "Ort (Pflicht bei community und calendar)"
         required: false
+      review:
+        description: "Prüfer einschalten (Werbung, DACH-Bezug; Klares lehnt er selbst ab)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
+  copilot-requests: write   # die Copilot-CLI beurteilt Grenzfälle und liest Änderungswünsche
 
 concurrency:
   group: candidates
@@ -51,6 +58,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run pytest -q
+      # Scheitert die Installation, wartet alles, was Copilot braucht, bis zum nächsten Mal.
+      - name: Copilot-CLI installieren
+        continue-on-error: true
+        run: npm install -g @github/copilot
       - name: Absender für Commits
         run: |
           git config user.name "github-actions[bot]"
@@ -65,12 +76,16 @@ jobs:
           URL: ${{ inputs.url }}
           YOUTUBE: ${{ inputs.youtube }}
           REGION: ${{ inputs.region }}
+          REVIEW: ${{ inputs.review && '--review' || '' }}
+          # die Copilot-CLI nimmt den eingebauten Token, keinen klassischen Personal Access Token
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
         run: >-
           uv run wcsnews propose --kind "$KIND" --name "$NAME" --url "$URL"
-          --youtube "$YOUTUBE" --region "$REGION"
+          --youtube "$YOUTUBE" --region "$REGION" $REVIEW
 
       - name: Auf Kommentar oder Schließen reagieren
         if: github.event_name != 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
         run: uv run wcsnews handle-event
