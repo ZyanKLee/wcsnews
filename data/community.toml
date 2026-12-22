@@ -55,6 +55,13 @@ kind = "community"
 description = "Unabhängige Community-Seite mit Party- und Terminkalender, Kursübersicht und lokalen Gruppen für Hamburg und Norddeutschland."
 
 [[site]]
+name = "Dance With Us"
+url = "https://www.dancewithus.live/"
+region = "München"
+kind = "community"
+description = "Dance With Us – Workshops, Events & Community für West Coast Swing in München. Entdecke unsere kommenden Events!"
+
+[[site]]
 name = "West-Coast-Swing.Net"
 url = "https://west-coast-swing.net/"
 region = "Überregional"
