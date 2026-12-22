@@ -33,6 +33,11 @@ GERMAN_WORDS = {
     "zur", "als", "nach", "über", "mehr", "noch", "wird", "sind", "dein", "deine", "euch", "unser",
 }  # fmt: skip
 WCS = re.compile(r"\bwcs\b|west[ -]?coast|westie|swing", re.IGNORECASE)  # Hinweis, dass es um diesen Tanz geht
+# Titel der Zwischenseiten, mit denen Server Programme abwehren. Der Inhalt dahinter bleibt dem Lauf verborgen.
+# Er umgeht die Abwehr nicht, sondern sagt auf der Karte, dass er die Seite nicht lesen konnte.
+CHALLENGE = re.compile(r"<title[^>]*>\s*(one moment, please|just a moment|attention required|checking your browser"
+                       r"|einen moment,? bitte|bot verification|ddos-guard)", re.IGNORECASE)
+EVENTS_FACT = "Termine, etwa"  # Kartenzeile mit Titeln aus den Kalendern, belegt auch den Tanz
 COUNTRY_WORDS = re.compile(r"deutschland|österreich|schweiz|germany|austria|switzerland|\bdach\b", re.IGNORECASE)
 
 
@@ -101,8 +106,12 @@ def _get(client: httpx.Client, url: str) -> str:
     return response.text
 
 
-def _page_text(client: httpx.Client, url: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _get(client, url))).strip()
+def _page_text(client: httpx.Client, url: str) -> str | None:
+    """Der Text der Seite, oder None, wenn der Server statt der Seite seine Bot-Abwehr schickt."""
+    markup = _get(client, url)
+    if CHALLENGE.search(markup):
+        return None
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", markup)).strip()
 
 
 def _source(c: Candidate) -> dict | None:
@@ -144,7 +153,7 @@ def assess(client: httpx.Client, c: Candidate, today: date, places: set[str], ho
         "DACH-Beleg": evidence or "keiner gefunden",
         "Prüfung": "Regeln",
     }
-    about_wcs = bool(WCS.search(text))
+    about_wcs = bool(WCS.search(f"{text} {c.facts.get(EVENTS_FACT, '')}"))
     if not about_wcs:
         facts["West Coast Swing"] = "kein Beitrag nennt ihn"
     if flagged:
@@ -159,11 +168,14 @@ def assess(client: httpx.Client, c: Candidate, today: date, places: set[str], ho
 def _assess_page(client: httpx.Client, c: Candidate, places: set[str]) -> Review:
     """Seite ohne Feed: nur der Text der Startseite lässt sich auf Werbung prüfen."""
     text = _page_text(client, c.url)
+    if text is None:
+        return Review("borderline", facts={"Startseite": "nicht lesbar (Bot-Abwehr), bitte selbst ansehen",
+                                           "DACH-Beleg": dach_evidence(c, c.description, places) or "keiner gefunden", "Prüfung": "Regeln"})
     hits = ADVERTISING.findall(text)
     evidence = dach_evidence(c, f"{text} {c.description}", places)
     facts = {"Werbebegriffe auf der Startseite": str(len(hits)), "DACH-Beleg": evidence or "keiner gefunden",
              "Prüfung": "Regeln"}
-    about_wcs = bool(WCS.search(text))
+    about_wcs = bool(WCS.search(f"{text} {c.facts.get(EVENTS_FACT, '')}"))
     if not about_wcs:
         facts["West Coast Swing"] = "die Startseite nennt ihn nicht"
     return Review("ok" if not hits and evidence and about_wcs else "borderline", facts=facts)

@@ -233,3 +233,10 @@ def test_no_change_or_no_model_gives_hint_and_unavailable_model_says_so(data):
     assert gh.log == [("comment", 5, c.HINT)]
     gh, out = comment_event(issue_for(cand()), "Ort Linz", FakeReviser(error=c.ReviewerUnavailable("down")), data)
     assert "später" in gh.log[0][2] and gh.updated == []
+
+
+def test_copilot_judge_sees_facts_of_the_find_too():
+    run = fake_run('{"verdict": "ok", "reason": "hat Partys"}')
+    Copilot(run).judge(cand(facts={"Termine, etwa": "WCS Party"}), r.Review("borderline", facts={"Feed": "still"}))
+    prompt = run.calls[0][0][2]
+    assert "WCS Party" in prompt and "still" in prompt

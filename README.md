@@ -107,7 +107,10 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 3. **Verzeichnisse:** die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender).
 4. **Suche:** YouTube-Kanäle und allgemeine Websuche. Die Websuche ist die schwächste Quelle (Bing-Webseite, ohne Schlüssel); nur Treffer, die nach West Coast Swing aussehen, kommen weiter.
 
-Jeder Fund geht durch den Prüfer und wird, wenn er besteht, ein Issue. Der Lauf sucht nur, wenn Platz ist
+Jeder Fund geht durch den Prüfer und wird, wenn er besteht, ein Issue. Schickt ein Server statt der Seite seine Bot-Abwehr
+(„One moment, please…“), umgeht der Lauf sie nicht: Die Karte sagt dann, dass die Seite nicht lesbar war, und nennt Termine
+aus den Kalendern. Einen Feed schlägt er nur vor, wenn er im letzten Jahr benutzt wurde und mindestens zur Hälfte von
+West Coast Swing handelt. Der Lauf sucht nur, wenn Platz ist
 (`uv run wcsnews slots`), und prüft höchstens 5 Funde je freiem Platz, insgesamt höchstens 30. Das Protokoll
 nennt am Ende, wie viele er geprüft, vorgeschlagen, abgelehnt und zurückgestellt hat; nach den ersten Läufen lassen
 sich `CHECKS_PER_SLOT` und `MAX_CHECKS` in `candidates.py` danach einstellen. Soziale Netze und Ticketdienste
