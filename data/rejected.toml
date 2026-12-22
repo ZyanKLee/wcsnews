@@ -77,3 +77,10 @@ name = "Swingtzerland"
 url = "https://swingtzerland.com/en/"
 reason = "kommerzielles event"
 date = "2026-12-22"
+
+[[rejected]]
+id = "wcszh.ch"
+name = "West Coast Swing Zürich"
+url = "https://www.wcszh.ch/"
+reason = "kommerzielle tanzschule"
+date = "2026-12-22"
