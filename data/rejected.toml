@@ -132,3 +132,77 @@ name = "osterSwingDing"
 url = "https://osterswingding.de/"
 reason = "es ein Event ist"
 date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCRElpuB2VfVnFLcDivAmwtw"
+name = "dancehopper"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCr8N2cd04J524IfVU3woZdw"
+name = "elbcoastswing"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCNB8ZOloPwbFkiUKDEN9QQw"
+name = "Gillian Kespohl"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCpVysOIgT3EJMyqQAxE4O5w"
+name = "CSWLinedance"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCSapjSK863tyZWzpAPcEHrQ"
+name = "Shelisa76"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCI1tfBoay07eXgk6XfQ7jLA"
+name = "1. Dresdner RRC e.V."
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCL4z181r3MgV7iR7BzqS9Zw"
+name = "einfach besser tanzen"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCshtcr1aLFfVsQ9CiVV4iog"
+name = "Jana Janoviĉ"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCWtZi01sOr84_fbTcudhs9g"
+name = "marco moretto"
+reason = "Der Kanal bietet laut Beschreibung und geprüften Beiträgen Musik statt West Coast Swing und hat keinen DACH-Bezug."
+date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UCEfO2jLNTQHsx8f_2Fcy1AA"
+name = "Jussoff Khadjeh-Nouri"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "anchor.fm/s/107909928/podcast/rss"
+name = "Swing Content - A West Coast Swing podcast"
+url = "https://anchor.fm/s/107909928/podcast/rss"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-22"
+
+[[rejected]]
+id = "west-coast-swing-munich.com/de"
+name = "Westcoast Swing Festival"
+url = "https://www.west-coast-swing-munich.com/de/"
+reason = "Das kommerzielle Workshop-Event wird von der CIRCULO Tanzschulen München GmbH veranstaltet."
+date = "2026-12-22"
