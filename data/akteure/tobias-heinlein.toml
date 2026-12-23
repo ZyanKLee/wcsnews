@@ -1,0 +1,15 @@
+name = "Tobias Heinlein"
+listed = true
+region = "Überregional"
+kind = "dancer"
+description = "Tänzer und Tanzlehrer für West Coast Swing mit Schwerpunkten auf Technik-Deep-Dives, Kreativität, Musical Styling und entspannter Verbindung im Paar."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/tobi_wcs/"
+
+[[address]]
+key = "facebook"
+type = "profile"
+url = "https://www.facebook.com/p/Tobias-Heinlein-100078652264297/"
