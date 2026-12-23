@@ -341,7 +341,9 @@ def test_answer_all_goes_on_after_a_failure(data):
     assert not ok and log[0].startswith("::error::#1") and log[1].startswith("#2: PR #77")
 
 
-def test_simultaneous_finds_merge_without_conflict_and_a_retry_may_push_again(data, tmp_path_factory, monkeypatch):
+@pytest.fixture
+def checkout(data, tmp_path_factory, monkeypatch):
+    """Ein echtes Repository mit unseren Daten als Arbeitsverzeichnis: (Pfad, git-Befehl)."""
     root = tmp_path_factory.mktemp("git")
 
     def git(*args, cwd=None):
@@ -358,6 +360,11 @@ def test_simultaneous_finds_merge_without_conflict_and_a_retry_may_push_again(da
     git("commit", "-qm", "start", cwd=work)
     git("push", "-q", "-u", "origin", "main", cwd=work)
     monkeypatch.chdir(work)
+    return work, git
+
+
+def test_simultaneous_finds_merge_without_conflict_and_a_retry_may_push_again(checkout):
+    work, git = checkout
     repo = c.Git()
     for number in (24, 25, 26, 25):  # die zweite 25 ist der neue Versuch nach einem Fehler
         repo.reset_to("main")
@@ -368,6 +375,35 @@ def test_simultaneous_finds_merge_without_conflict_and_a_retry_may_push_again(da
         git("merge", "-q", "--no-edit", f"origin/kandidat/{number}", cwd=work)
     c.check_data(work / "data")
     assert {"S24", "S25", "S26"} <= {s["name"] for s in Actors(work / "data").collection()}
+
+
+def test_a_rejection_that_collides_is_made_up_for_in_the_same_run(checkout):
+    work, git = checkout
+    repo, gh = c.Git(), FakeGitHub()
+    c.reject(gh, repo, work / "data", issue_for(cand(name="Entdecker", url="https://a.example.org/")), "Werbung", TODAY)
+    git("reset", "-q", "--hard", "HEAD~1", cwd=work)  # der andere Lauf kennt diese Ablehnung noch nicht
+    waiting = issue_for(cand(name="Wartend", url="https://b.example.org/"), number=6)
+    with pytest.raises(subprocess.CalledProcessError):
+        c.reject(gh, repo, work / "data", waiting, "aus Lille", TODAY)
+    repo.reset_to("main")  # so beginnt answer_all
+    c.reject(gh, repo, work / "data", waiting, "aus Lille", TODAY)
+    c.check_data(work / "data")
+    assert [r["name"] for r in Memory(work / "data").rejections()][-2:] == ["Entdecker", "Wartend"]
+    assert git("rev-parse", "HEAD", "origin/main", cwd=work).split()[0] == git("ls-remote", "origin", "main", cwd=work).split()[0]
+
+
+@pytest.mark.parametrize("status", [204, 403])
+def test_own_pull_request_starts_its_tests(status, capsys):
+    seen = []
+
+    def handler(request):
+        seen.append((request.url.path, json.loads(request.content)))
+        return httpx.Response(201, json={"number": 9}) if request.url.path.endswith("/pulls") else httpx.Response(status)
+
+    gh = c.GitHub("o/r", "t", httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(handler)))
+    assert gh.create_pr("kandidat/9", "main", "T", "B") == {"number": 9}
+    assert seen[1] == ("/repos/o/r/actions/workflows/tests.yml/dispatches", {"ref": "kandidat/9"})
+    assert ("::warning::" in capsys.readouterr().out) == (status == 403)  # der Pull Request steht trotzdem
 
 
 # --- Funde zu bekannten Akteuren ---

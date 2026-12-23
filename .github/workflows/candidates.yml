@@ -41,6 +41,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write   # Tests für die eigenen Pull Requests starten
   pull-requests: write
   copilot-requests: write   # die Copilot-CLI beurteilt Grenzfälle und liest Änderungswünsche
 
@@ -55,9 +56,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # der neueste Stand, nicht der beim Auslösen: Der Lauf hat vielleicht auf einen anderen gewartet
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
-      # Keine Tests hier: Sie laufen bei jedem Pull Request. Eine Antwort soll nicht an ihnen hängen; die Quelldateien
+      # Keine Tests hier: Sie laufen für jeden Pull Request. Eine Antwort soll nicht an ihnen hängen; die Quelldateien
       # prüft der Code vor jedem Push selbst.
       # Scheitert die Installation, wartet alles, was Copilot braucht, bis zum nächsten Mal.
       - name: Copilot-CLI installieren

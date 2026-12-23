@@ -1,8 +1,13 @@
-# Tests bei jedem Pull Request, mit demselben Aufruf wie in den anderen Workflows.
+# Tests für jeden Pull Request, mit demselben Aufruf wie in den anderen Workflows.
+# Nicht über pull_request: Bei Pull Requests des Automaten wartet GitHub dann auf „Approve workflows to run“, und wer ohne
+# diesen Klick mergt, bekommt einen fehlgeschlagenen Lauf. Deshalb startet der Automat die Tests selbst
+# (workflow_dispatch, siehe GitHub.create_pr); für alle anderen Branches genügt der Push.
 name: Tests
 
 on:
-  pull_request:
+  push:
+    branches-ignore: [main]  # dort testet der Workflow „Feed“
+  workflow_dispatch:
 
 permissions:
   contents: read
