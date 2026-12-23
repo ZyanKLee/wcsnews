@@ -86,6 +86,14 @@ description = "ADTV-Tanzlehrer aus Köln auf Advanced-/All-Star-Niveau. Unterric
 check = false
 
 [[site]]
+name = "Florian Simon"
+url = "https://instagram.com/flo_wcs"
+region = "Düsseldorf"
+kind = "dancer"
+description = "All-Star-Turniertänzer, ADTV-Tanzlehrer und zertifizierter Master Instructor mit musikalischem Hintergrund. Unterrichtet fest an der Tanzschule Dresen sowie deutschland- und europaweit auf Workshops und Festivals."
+check = false
+
+[[site]]
 name = "Joscha Brick"
 url = "https://joschabrick.de/"
 region = "Nürnberg"
