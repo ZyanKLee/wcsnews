@@ -94,7 +94,7 @@ def test_copilot_returns_text_and_quotes_or_is_unavailable():
 def test_revise_prompt_carries_the_style():
     run = fake_run('{"changes": {}}')
     Copilot(run).revise(site(), "Beschreibung ist dürftig")
-    assert '{"changes": {"feldname": "neuer Wert"}}' in run.calls[0][0][2] and "So klingt eine gute Beschreibung" in run.calls[0][0][2]
+    assert '{"changes": {"feldname": "neuer Wert", "more": ["https://…"]}}' in run.calls[0][0][2] and "So klingt eine gute Beschreibung" in run.calls[0][0][2]
 
 
 def test_new_description_by_comment_clears_the_hint(data):

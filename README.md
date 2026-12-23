@@ -151,6 +151,8 @@ genügt ein Kommentar („gehört zu WCS Linz“, „eigener Eintrag“). Der Ab
    - `ok` legt einen Pull Request mit dem Eintrag an. Gemergt wird von Hand; das Merge schließt das Issue.
    - `nein` oder `nein, weil …` trägt den Fund in `data/rejected.toml` ein und schließt das Issue.
    - Das Issue ohne Kommentar schließen wirkt wie `nein` ohne Grund.
+   - Mehrere Profile oder eine Website dazu nennen Sie einfach alle im Kommentar; jede wird eine eigene Adresse. Übersieht
+     der Automat eine, sagt er es in der Antwort.
    - Anderer Text ist ein Änderungswunsch („Ort ist Linz“, „nimm den Feed“). Copilot übersetzt ihn in
      Feldänderungen, der Code prüft sie (https, gültige Werte, nicht schon bekannt) und schreibt die Karte um.
      Neue Adressen ruft er vorher ab: Ein Kalender muss iCal sein, ein Feed lesbar. Auf Fragen antwortet er mit dem,

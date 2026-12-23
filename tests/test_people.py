@@ -7,6 +7,7 @@ from tests.test_discover import UC, client, page, rss, tmp_sites, write_events
 from tests.test_review import FakeReviser, comment_event, fake_run
 from wcsnews import candidates as c
 from wcsnews import discover as d
+from wcsnews.actors import Actors
 from wcsnews.copilot import Copilot
 
 INSTA = "https://www.instagram.com/annamuster.wcs/"
@@ -264,3 +265,41 @@ def test_mentions_reads_capitals_and_couples_with_one_surname(text, name, expect
 def test_copilot_keeps_couples_with_a_shared_surname():
     run = fake_run(json.dumps({"people": [{"name": "Erika Labude", "role": "teacher"}, {"name": "Tom Labude", "role": "teacher"}]}))
     assert Copilot(run).people(["ERIKA UND TOM LABUDE Trainer"]) == [("Erika Labude", 0, "teacher"), ("Tom Labude", 0, "teacher")]
+
+
+# --- Mehrere Profile ---
+
+FACEBOOK, CHANNEL, SITE = "https://www.facebook.com/share/1ACd/", "https://youtube.com/@annamuster", "https://annamuster.example/"
+
+
+def revised(data, comment, changes, routes=(SITE, CHANNEL), **kw):
+    probe = d.Probe(client({u: page() for u in routes}), data)
+    return comment_event(issue_for(dancer(description="Tanzt.", **kw)), comment, FakeReviser(changes), data, probe=probe)[0]
+
+
+def test_all_profiles_of_a_comment_reach_the_file(data):
+    gh = revised(data, f"Profile sind\n{INSTA}\n{FACEBOOK}\n{CHANNEL}", {"more": [INSTA, FACEBOOK, CHANNEL, CHANNEL]}, url=SITE)
+    body = gh.updated[0][2]
+    assert f"| Weitere Adressen | {INSTA} · {FACEBOOK} · {CHANNEL} |" in body  # auch das @ in der Adresse bleibt heil
+    assert "Nicht auf der Karte" not in gh.log[0][2]
+    comment_event(issue_for(c.read_marker(body)), "ok", None, data)
+    actor = Actors(data).get("anna-muster")
+    assert [(a.key, a.url) for a in actor.addresses] == [("seite", SITE), ("instagram", INSTA), ("facebook", FACEBOOK), ("profil", CHANNEL)]
+    assert actor.link == SITE and [label for label, _ in actor.more_links] == ["Instagram", "Facebook", "YouTube"]
+
+
+def test_an_overlooked_address_is_named(data):
+    gh = revised(data, f"Profile sind {INSTA} und {FACEBOOK}.", {"url": INSTA}, url="")
+    assert f"Nicht auf der Karte steht: {FACEBOOK}." in gh.log[0][2]
+
+
+@pytest.mark.parametrize("more,message", [(["http://x.example/"], "https"), (["https://www.instagram.com/"], "kein Profil"),
+                                          (["https://weg.example/"], "nicht lesen"), (["https://www.instagram.com/wcs.marc"], "schon bekannt")])
+def test_unusable_further_address_is_refused(data, more, message):
+    gh = revised(data, "noch eins", {"more": more})
+    assert gh.updated == [] and message in gh.log[0][2]
+
+
+def test_model_may_only_return_a_list_of_texts():
+    for answer, expected in [([FACEBOOK], {"more": [FACEBOOK]}), (FACEBOOK, {}), ([1], {}), ([], {})]:
+        assert Copilot(fake_run(json.dumps({"changes": {"more": answer}}))).revise(dancer(), "x") == expected
