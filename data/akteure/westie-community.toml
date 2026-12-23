@@ -1,8 +1,8 @@
 name = "Westie Community"
 listed = true
-region = "Köln"
-kind = "event"
-description = "Eventkalender mit Filtern nach Städten und Stichworten; gelistet sind Bootcamps für Anfänger:innen, Partys, Workshops und mehrtägige Festivals mit internationalen Pros."
+region = "Nordrhein-Westfalen"
+kind = "info"
+description = "Kalender für Partys, Übungsabende, Workshops und Kurse, filterbar nach Stadt. Dazu Ratgeber für den Einstieg und die Termine der Woche per E-Mail."
 
 [[address]]
 key = "seite"
