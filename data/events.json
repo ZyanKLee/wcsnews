@@ -156,6 +156,20 @@
    "end_day": ""
   },
   {
+   "title": "Dancing Week - WCS Practice Night",
+   "day": "2026-12-28",
+   "time": "19:00",
+   "location": "Adalbertsteinweg 208, 52066 Aachen, DE",
+   "url": "https://westiecommunity.de/event/dancing-week-wcs-practice-night/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Aachen",
+   "lat": 50.7764,
+   "lon": 6.0839,
+   "end_day": ""
+  },
+  {
    "title": "WCS Practice Lounge Montag",
    "day": "2026-12-28",
    "time": "19:30",
@@ -240,20 +254,6 @@
    "end_day": ""
   },
   {
-   "title": "Soirée West New Year Swing",
-   "day": "2026-12-31",
-   "time": "20:30",
-   "location": "Maison des Habitants de Mérignac Arlac, 6 place de la Chapelle Sainte-Bernadette, 33700 Mérignac",
-   "url": "https://www.wcs-hannover.de/events/2026-12-31-soiree-west-new-year-swing-bordeaux-fr-1fz9d7/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
-   "end_day": ""
-  },
-  {
    "title": "Silvester Party Trier",
    "day": "2026-12-31",
    "time": "21:00",
@@ -296,6 +296,20 @@
    "end_day": "2027-01-03"
   },
   {
+   "title": "W̶C̶S̶ ̶P̶r̶a̶c̶t̶i̶c̶e̶ ̶N̶i̶g̶h̶t̶",
+   "day": "2027-01-01",
+   "time": "19:00",
+   "location": "Adalbertsteinweg 208, 52066 Aachen, DE",
+   "url": "https://westiecommunity.de/event/wcs-und-zouk-practice-night-2-areas-3/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Aachen",
+   "lat": 50.7764,
+   "lon": 6.0839,
+   "end_day": ""
+  },
+  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-01-01",
    "time": "20:00",
@@ -324,20 +338,6 @@
    "end_day": ""
   },
   {
-   "title": "Push Ton West – 100% West Coast Swing",
-   "day": "2027-01-02",
-   "time": "20:00",
-   "location": "Encas-Danses Studio (L'Annexe), 1 impasse de Lisieux, 31300 Toulouse",
-   "url": "https://www.wcs-hannover.de/events/2027-01-02-push-ton-west-100-west-coast-swing-toulouse-j4f5wm/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
-   "end_day": ""
-  },
-  {
    "title": "WCS Party",
    "day": "2027-01-02",
    "time": "20:00",
@@ -349,6 +349,34 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "Schnupperworkshop \"First Steps\"",
+   "day": "2027-01-03",
+   "time": "10:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/schnupperworkshop-first-steps-19/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "Cologne Westie Brunch im Tor28",
+   "day": "2027-01-03",
+   "time": "12:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/cologne-westie-brunch-im-tor28/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -436,6 +464,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-01-06",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-01-06/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-01-07",
    "time": "20:15",
@@ -450,6 +492,34 @@
    "end_day": ""
   },
   {
+   "title": "Weekly Social Night",
+   "day": "2027-01-07",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-01-07/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-01-07",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-01-07/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
+   "end_day": ""
+  },
+  {
    "title": "Open Floor West Coast Swing Friday",
    "day": "2027-01-08",
    "time": "19:00",
@@ -461,20 +531,6 @@
    "city": "Halle",
    "lat": 51.4824,
    "lon": 11.9713,
-   "end_day": ""
-  },
-  {
-   "title": "Initiation gratuite & Soirée West Coast Swing",
-   "day": "2027-01-08",
-   "time": "20:00",
-   "location": "Maison des Habitants de Mérignac Arlac, 6 place de la Chapelle Sainte-Bernadette, 33700 Mérignac",
-   "url": "https://www.wcs-hannover.de/events/2027-01-08-initiation-gratuite-soiree-west-coast-swing-bordeaux-fr-13v0sn/",
-   "source": "WCS Hannover",
-   "region": "Hannover",
-   "type": "party",
-   "city": "Hannover",
-   "lat": 52.3745,
-   "lon": 9.7386,
    "end_day": ""
   },
   {
@@ -590,6 +646,20 @@
    "end_day": ""
   },
   {
+   "title": "WCS Intensive mit Hanna & Jérôme | Rock & Run 🎸",
+   "day": "2027-01-09",
+   "time": "18:45",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-8/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
    "title": "Berlin loves WCS Social",
    "day": "2027-01-09",
    "time": "20:00",
@@ -615,6 +685,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Intensive mit Hanna & Jérôme | Dynamics & Contrasts 🧨",
+   "day": "2027-01-09",
+   "time": "20:15",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-7/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -646,6 +730,62 @@
    "end_day": ""
   },
   {
+   "title": "WCS Special mit Hanna & Jérôme | Rides Fundamentals 🎠",
+   "day": "2027-01-10",
+   "time": "11:00",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome-8/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "WCS [Beginner Bootcamp]",
+   "day": "2027-01-10",
+   "time": "12:00",
+   "location": "Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Special mit Hanna & Jérôme | Drops Fundamentals 💧",
+   "day": "2027-01-10",
+   "time": "13:30",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome-4/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "Competition Special mit Hanna & Jérôme |  Newcomer / Novice 📚",
+   "day": "2027-01-10",
+   "time": "16:30",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/competition-special-mit-hanna-jerome-newcomer-novice-%f0%9f%93%9a/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
    "title": "WBC 1 - 2 Std Beginner Bootcamp",
    "day": "2027-01-10",
    "time": "17:00",
@@ -657,6 +797,20 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "Sonntag Tanzabend",
+   "day": "2027-01-10",
+   "time": "20:00",
+   "location": "Kaiserstraße 42, 60329 Frankfurt am Main, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Frankfurt",
+   "lat": 50.1106,
+   "lon": 8.6821,
    "end_day": ""
   },
   {
@@ -800,6 +954,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-01-13",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-01-13/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Cologne Calling WCS",
    "day": "2027-01-14",
    "time": "",
@@ -825,6 +993,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-01-14",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-01-14/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-01-14",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-01-14/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -1262,6 +1458,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-01-20",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-01-20/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-01-21",
    "time": "20:15",
@@ -1273,6 +1483,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-01-21",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-01-21/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-01-21",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-01-21/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -1416,6 +1654,20 @@
    "end_day": ""
   },
   {
+   "title": "Intensive: \"Connection\" mit Carsten und Bianca",
+   "day": "2027-01-23",
+   "time": "16:30",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/intensive-connection-mit-carsten-und-bianca-2/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
+   "end_day": ""
+  },
+  {
    "title": "[Beginner] Bootcamp West Coast Swing @weRK36",
    "day": "2027-01-23",
    "time": "17:15",
@@ -1469,6 +1721,20 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "Saturday Swing Party",
+   "day": "2027-01-23",
+   "time": "19:30",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/saturday-swing-party-13/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -1668,6 +1934,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-01-27",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-01-27/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-01-28",
    "time": "20:15",
@@ -1679,6 +1959,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-01-28",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-01-28/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-01-28",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-01-28/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -1864,6 +2172,20 @@
    "end_day": ""
   },
   {
+   "title": "West Coast Swing mit Patricia & Markus",
+   "day": "2027-01-30",
+   "time": "18:30",
+   "location": "Maxstraße 7, 53111 Bonn, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-mit-patricia-markus/2027-01-30/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Bonn",
+   "lat": 50.7353,
+   "lon": 7.1025,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Party",
    "day": "2027-01-30",
    "time": "19:00",
@@ -1990,6 +2312,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-02-03",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-02-03/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-02-04",
    "time": "20:15",
@@ -2001,6 +2337,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-02-04",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-02-04/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -2046,6 +2396,34 @@
    "end_day": ""
   },
   {
+   "title": "WCS Intensive mit Hanna & Jérôme | Close Encounters 🫂",
+   "day": "2027-02-05",
+   "time": "18:45",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-6/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Night",
+   "day": "2027-02-05",
+   "time": "19:00",
+   "location": "Adalbertsteinweg 208, 52066 Aachen, DE",
+   "url": "https://westiecommunity.de/event/wcs-und-zouk-practice-night-2-areas/2027-02-05/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Aachen",
+   "lat": 50.7764,
+   "lon": 6.0839,
+   "end_day": ""
+  },
+  {
    "title": "WCS Tanzkurs für Beginner Start 15.01.27",
    "day": "2027-02-05",
    "time": "19:00",
@@ -2071,6 +2449,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Intensive mit Hanna & Jérôme | Tripple Trouble ☘️3️⃣",
+   "day": "2027-02-05",
+   "time": "20:15",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-3/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -2144,6 +2536,20 @@
    "end_day": ""
   },
   {
+   "title": "Schnupperworkshop \"First Steps\"",
+   "day": "2027-02-06",
+   "time": "10:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/schnupperworkshop-first-steps-11/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
    "title": "Berlin loves WCS Social",
    "day": "2027-02-06",
    "time": "20:00",
@@ -2169,6 +2575,34 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Special mit Hanna & Jérôme | One Foot Spins Variations 🌪️",
+   "day": "2027-02-07",
+   "time": "11:00",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome-7/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Special mit Hanna & Jérôme | Blues Fundamentals 🎼",
+   "day": "2027-02-07",
+   "time": "13:30",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome-3/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -2270,6 +2704,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-02-10",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-02-10/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-02-11",
    "time": "20:15",
@@ -2281,6 +2729,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-02-11",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-02-11/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -2606,6 +3068,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-02-17",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-02-17/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Basics- / Auffrischungsbootcamp | Dance With Us",
    "day": "2027-02-18",
    "time": "19:00",
@@ -2634,6 +3110,34 @@
    "end_day": ""
   },
   {
+   "title": "Weekly Social Night",
+   "day": "2027-02-18",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-02-18/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-02-18",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-02-18/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
+   "end_day": ""
+  },
+  {
    "title": "Browly & Inga - Intensive",
    "day": "2027-02-19",
    "time": "",
@@ -2651,9 +3155,9 @@
    "title": "Carnival Swing",
    "day": "2027-02-19",
    "time": "",
-   "location": "Salierring 33, 50677 Köln, Deutschland",
+   "location": "Salierring 33, 50677 Köln, DE",
    "url": "https://www.tickettailor.com/events/tanzschuletanzraum/2060010",
-   "source": "Weekenders",
+   "source": "FOMO.dance",
    "region": "",
    "type": "festival",
    "city": "Köln",
@@ -2900,6 +3404,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-02-24",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-02-24/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-02-25",
    "time": "20:15",
@@ -2911,6 +3429,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-02-25",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-02-25/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-02-25",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-02-25/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -3051,6 +3597,20 @@
    "city": "Waiblingen",
    "lat": 48.8326,
    "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing mit Patricia & Markus",
+   "day": "2027-02-27",
+   "time": "18:30",
+   "location": "Maxstraße 7, 53111 Bonn, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-mit-patricia-markus/2027-02-27/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Bonn",
+   "lat": 50.7353,
+   "lon": 7.1025,
    "end_day": ""
   },
   {
@@ -3236,6 +3796,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-03-03",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-03-03/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-04",
    "time": "20:15",
@@ -3247,6 +3821,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-03-04",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-03-04/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-03-04",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-03-04/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -3278,6 +3880,34 @@
    "end_day": ""
   },
   {
+   "title": "WCS Intensive mit Hanna & Jérôme | Whip it open 🔓",
+   "day": "2027-03-05",
+   "time": "18:45",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-5/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Night",
+   "day": "2027-03-05",
+   "time": "19:00",
+   "location": "Adalbertsteinweg 208, 52066 Aachen, DE",
+   "url": "https://westiecommunity.de/event/wcs-und-zouk-practice-night-2-areas/2027-03-05/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Aachen",
+   "lat": 50.7764,
+   "lon": 6.0839,
+   "end_day": ""
+  },
+  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-03-05",
    "time": "20:00",
@@ -3289,6 +3919,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Intensive mit Hanna & Jérôme | Handy Moves 📱",
+   "day": "2027-03-05",
+   "time": "20:15",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-2/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -3346,6 +3990,20 @@
    "lat": 48.1371,
    "lon": 11.5754,
    "end_day": "2027-03-07"
+  },
+  {
+   "title": "Competition Special mit Hanna & Jérôme |  Newcomer / Novice 📚",
+   "day": "2027-03-06",
+   "time": "10:00",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome-6/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
   },
   {
    "title": "Workshop-Wochenende West Coast Swing – Frühjahr 2027 (Save the Date)",
@@ -3558,6 +4216,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-03-10",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-03-10/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-11",
    "time": "20:15",
@@ -3569,6 +4241,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-03-11",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-03-11/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-03-11",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-03-11/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -3639,6 +4339,34 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "WCS [Beginner Bootcamp]",
+   "day": "2027-03-13",
+   "time": "12:00",
+   "location": "Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
+   "title": "Saturday Swing Party",
+   "day": "2027-03-13",
+   "time": "19:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/saturday-swing-party-14/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -3740,6 +4468,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-03-17",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-03-17/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-18",
    "time": "20:15",
@@ -3752,6 +4494,48 @@
    "lat": 52.0191,
    "lon": 8.531,
    "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-03-18",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-03-18/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-03-18",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-03-18/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
+   "end_day": ""
+  },
+  {
+   "title": "Workshop-Wochenende mit Semion & Maria",
+   "day": "2027-03-19",
+   "time": "",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/workshop-wochenende-mit-semion-maria-2/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "festival",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": "2027-03-20"
   },
   {
    "title": "Friday Special: Inner Game of WCS",
@@ -3978,6 +4762,34 @@
    "end_day": ""
   },
   {
+   "title": "Schnupperworkshop \"First Steps\"",
+   "day": "2027-03-21",
+   "time": "15:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/schnupperworkshop-first-steps-10/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "Tea Dance",
+   "day": "2027-03-21",
+   "time": "17:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/tea-dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
    "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
    "day": "2027-03-21",
    "time": "20:00",
@@ -4076,6 +4888,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-03-24",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-03-24/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-03-25",
    "time": "20:15",
@@ -4087,6 +4913,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-03-25",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-03-25/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -4258,6 +5098,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-03-31",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-03-31/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-04-01",
    "time": "20:15",
@@ -4269,6 +5123,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-04-01",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-04-01/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-04-01",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-04-01/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -4300,6 +5182,34 @@
    "end_day": ""
   },
   {
+   "title": "WCS Intensive mit Hanna & Jérôme |",
+   "day": "2027-04-02",
+   "time": "18:45",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome-4/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Night",
+   "day": "2027-04-02",
+   "time": "19:00",
+   "location": "Adalbertsteinweg 208, 52066 Aachen, DE",
+   "url": "https://westiecommunity.de/event/wcs-und-zouk-practice-night-2-areas/2027-04-02/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Aachen",
+   "lat": 50.7764,
+   "lon": 6.0839,
+   "end_day": ""
+  },
+  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-04-02",
    "time": "20:00",
@@ -4311,6 +5221,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Intensive mit Hanna & Jérôme |",
+   "day": "2027-04-02",
+   "time": "20:15",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-intensive-mit-hanna-jerome/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -4356,6 +5280,20 @@
    "end_day": ""
   },
   {
+   "title": "Cologne Westie Brunch im Tor28",
+   "day": "2027-04-03",
+   "time": "12:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/cologne-westie-brunch-im-tor28-5/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
    "title": "Open Level Workshop mit Jason und Wiltrud",
    "day": "2027-04-03",
    "time": "18:00",
@@ -4367,6 +5305,20 @@
    "city": "Waiblingen",
    "lat": 48.8326,
    "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing mit Patricia",
+   "day": "2027-04-03",
+   "time": "18:30",
+   "location": "53111 Bonn, 53111 Bonn, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-mit-patricia/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Bonn",
+   "lat": 50.7353,
+   "lon": 7.1025,
    "end_day": ""
   },
   {
@@ -4409,6 +5361,34 @@
    "city": "Waiblingen",
    "lat": 48.8326,
    "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Special mit Hanna & Jérôme |",
+   "day": "2027-04-04",
+   "time": "11:00",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome-5/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Special mit Hanna & Jérôme |",
+   "day": "2027-04-04",
+   "time": "13:30",
+   "location": "Heliosstr. 6a, 50825 Köln, DE",
+   "url": "https://westiecommunity.de/event/wcs-special-mit-hanna-jerome/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -4482,6 +5462,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-04-07",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-04-07/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Franconian Swing Project",
    "day": "2027-04-08",
    "time": "",
@@ -4507,6 +5501,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-04-08",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-04-08/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-04-08",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-04-08/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -4692,6 +5714,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-04-14",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-04-14/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2027-04-15",
    "time": "20:15",
@@ -4703,6 +5739,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-04-15",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-04-15/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-04-15",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-04-15/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   },
   {
@@ -4843,6 +5907,20 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "Cologne Westie Night - Workshop & Social",
+   "day": "2027-04-17",
+   "time": "19:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/cologne-westie-night-workshop-social-12/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
@@ -5014,6 +6092,20 @@
    "end_day": ""
   },
   {
+   "title": "Mini Social",
+   "day": "2027-04-21",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-04-21/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
+   "end_day": ""
+  },
+  {
    "title": "SwingIn Festival",
    "day": "2027-04-22",
    "time": "",
@@ -5039,6 +6131,34 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-04-22",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-04-22/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-04-22",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-04-22/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   }
  ]
