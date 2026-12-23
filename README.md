@@ -40,6 +40,9 @@ von der Seite.
 In der Sammlung stehen die Akteure mit `listed = true`. Der Lauf prüft bei jedem Durchgang, ob ihre Seiten antworten, und
 vermerkt in `data/status.json`, welche seit wann nicht antworten, und meldet sie als Warnung im Lauf. Auf der Website erscheint davon nichts.
 
+Unter jeder Beschreibung verlinkt die Sammlung die übrigen Adressen des Akteurs: YouTube, Blog, Feed, Podcast und
+iCal-Kalender. Schnittstellen, die nur Programme lesen (`fomo`, `weekenders`), lässt sie weg.
+
 ## Termine
 
 Kalender sind Adressen der Akteure. `wcsnews collect-events` liest sie bei jedem Durchgang, die
@@ -137,7 +140,7 @@ Warum wir so speichern, steht in [ADR 1](docs/adr/0001-quellen-nach-akteur-speic
 ## Neue Quellen vorschlagen und aufnehmen
 
 Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. Passt ein Fund nach Name oder Domain zu einem
-bekannten Akteur, nennt ihn die Karte unter „Gehört zu“, und `ok` ergänzt nur dessen Adresse. Stimmt die Zuordnung nicht,
+bekannten Akteur, nennt ihn die Karte unter „Gehört zu“, und `ok` ergänzt nur dessen Adresse. Was Sie bei ihm früher abgelehnt haben, steht unter „Schon abgelehnt“. Stimmt die Zuordnung nicht,
 genügt ein Kommentar („gehört zu WCS Linz“, „eigener Eintrag“). Der Ablauf:
 
 1. **Vorschlag:** Ein Fund wird als Issue mit Etikett `kandidat` angelegt, mit Karte (Art, Adresse, Ort,

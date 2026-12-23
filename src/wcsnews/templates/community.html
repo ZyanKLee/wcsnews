@@ -21,6 +21,13 @@
       <a class="title" href="{{ site.url }}" target="_blank" rel="noopener noreferrer">{{ site.name }}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
       <span class="meta">{{ site.region }}</span>
       <p>{{ site.description }}</p>
+      {% if site.links %}
+      <p class="links">
+        {% for label, url in site.links %}
+        <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}<span class="sr-only"> von {{ site.name }} (öffnet in neuem Tab)</span></a>
+        {% endfor %}
+      </p>
+      {% endif %}
     </li>
   {% endfor %}
   </ul>

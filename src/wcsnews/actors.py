@@ -33,7 +33,8 @@ FIELDS = {
 }
 LISTS, NUMBERS = {*FILTERS, "countries", "exclude_cities"}, {"rank", "covers_km"}
 KEYS = {"page": "seite", "feed": "blog", "youtube": "youtube", "calendar": "kalender"}  # Kürzel neuer Adressen
-SOCIAL = {"instagram.com", "facebook.com", "tiktok.com", "youtube.com"}  # Adressen dort sind Profile, keine Seiten
+PLATFORMS = {"instagram.com": "Instagram", "facebook.com": "Facebook", "tiktok.com": "TikTok", "youtube.com": "YouTube"}
+SOCIAL = set(PLATFORMS)  # Adressen dort sind Profile, keine Seiten
 LOGIN_WALL = SOCIAL - {"youtube.com"}  # leiten Programme auf die Anmeldeseite um, die Prüfung sagt dort nichts
 
 
@@ -113,6 +114,12 @@ class Actor:
         """Wohin die Sammlung verlinkt: die eigene Seite, sonst ein Profil."""
         return next((a.url for kind in ("page", "profile") for a in self.addresses if a.type == kind), "")
 
+    @property
+    def more_links(self) -> list[tuple[str, str]]:
+        """Die übrigen Adressen für Besucher, als (Beschriftung, Adresse). Schnittstellen, die nur Programme lesen, fehlen."""
+        found = [(link_label(a), a.url) for a in self.addresses if a.url != self.link]
+        return [(label, url) for label, url in found if label]
+
     def render(self) -> str:
         """Der Inhalt der Datei."""
         rows = [("name", self.name), ("listed", self.listed), ("region", self.region), ("kind", self.kind),
@@ -129,6 +136,19 @@ def render_address(address: Address) -> str:
     order = [name for group in FIELDS[address.type] for name in group]
     rows = [("key", address.key), ("type", address.type), *((n, address.fields[n]) for n in order if n in address.fields)]
     return "[[address]]\n" + "\n".join(f"{k} = {_toml(v)}" for k, v in rows)
+
+
+def link_label(address: Address) -> str:
+    """Wie die Sammlung eine Adresse nennt, leer, wenn sie Besuchern nichts nützt."""
+    if address.type == "calendar":
+        return "Kalender (iCal)" if address.fields["format"] == "ical" else ""
+    if address.type == "feed":
+        if address.fields["kind"] == "podcast":
+            return "Podcast (RSS)"
+        return "Blog" if address.fields.get("scrape") else "Feed (RSS)"  # scrape: url ist eine lesbare Seite
+    if address.type == "profile":
+        return PLATFORMS.get(host_of(address.url), host_of(address.url))
+    return "YouTube" if address.type == "youtube" else host_of(address.url)
 
 
 def address_for(url: str) -> Address:
@@ -252,7 +272,8 @@ class Actors:
 
     def collection(self) -> list[dict]:
         """Die Sammlung, nach Ort und Name."""
-        found = [{"id": a.id, "name": a.name, "url": a.link, "region": a.region, "kind": a.kind, "description": a.description}
+        found = [{"id": a.id, "name": a.name, "url": a.link, "region": a.region, "kind": a.kind, "description": a.description,
+                  "links": a.more_links}
                  for a in self if a.listed]
         return sorted(found, key=lambda s: (s["region"], s["name"]))
 

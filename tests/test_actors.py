@@ -101,3 +101,12 @@ def test_shipped_files_survive_being_rewritten(tmp_path):
     for actor in Actors(Path(__file__).parent.parent / "data"):
         actors = Actors(folder(tmp_path, **{actor.id: actor.render()}))
         assert actors.get(actor.id) == actor
+
+
+def test_collection_links_what_visitors_can_use(tmp_path):
+    calendar = '\n[[address]]\nkey = "{0}"\ntype = "calendar"\nurl = "https://wcs-linz.example/{0}"\nrole = "fallback"\nformat = "{1}"\n'
+    video = f'\n[[address]]\nkey = "youtube"\ntype = "youtube"\nyoutube = "{UC}"\n'
+    text = SITE + FEED + video + calendar.format("ics", "ical") + calendar.format("api", "fomo")
+    [entry] = Actors(folder(tmp_path, wcs_linz=text)).collection()
+    assert entry["links"] == [("Feed (RSS)", "https://wcs-linz.example/feed"), ("YouTube", f"https://www.youtube.com/channel/{UC}"),
+                              ("Kalender (iCal)", "https://wcs-linz.example/ics")]  # die Schnittstelle für Programme fehlt
