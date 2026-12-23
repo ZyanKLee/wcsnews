@@ -93,6 +93,13 @@ kind = "dancer"
 description = "All-Star-Tänzer & Trainer aus Nürnberg mit starkem Fokus auf Social Dancing & Connection"
 
 [[site]]
+name = "Sarah Latton"
+url = "https://youtube.com/@sarahlatton"
+region = "Überregional"
+kind = "dancer"
+description = "Profitänzerin („Let's Dance“), dreifache Latein-Showdance-Meisterin & WCS-Trainerin"
+
+[[site]]
 name = "Albatros e.V. Passau"
 url = "https://albatros-passau.de/"
 region = "Passau"
