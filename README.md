@@ -9,13 +9,13 @@ Pages mit Atom-Feed.
 
 | Abschnitt | Quelle | Automatisch? |
 |---|---|---|
-| News & Blogs | RSS-/Atom-Feeds aus `data/sources.toml`, dazu die Feeds der Community-Seiten | ja |
+| News & Blogs | RSS-/Atom-Feeds der Akteure (`data/akteure/`) | ja |
 | Videos | YouTube-Kanäle (Feed ohne API-Schlüssel) | ja |
 | Shorts & Reels | YouTube Shorts (der Lauf erkennt sie selbst), Reels von Hand aus `data/manual.toml` | Shorts ja, Reels nein |
 
 **Instagram** lässt sich nicht verlässlich automatisch lesen. Wer ein gutes Reel sieht, trägt
 es in `data/manual.toml` ein. Betreibt jemand einen RSS-Bridge für Instagram, genügt ein
-Block in `sources.toml` mit dessen Adresse.
+`[[address]]`-Block mit dessen Adresse beim Akteur.
 
 **Keine Werbebanner:** Seiten und Kanäle, die Werbebanner zeigen oder vor allem Rabattcodes,
 Partnerlinks, Mitgliedschaften und Kurse bewerben, nimmt das Projekt nicht auf. Wer nebenbei
@@ -32,17 +32,17 @@ WCS-Termine erscheinen weiter unter „Termine“.
 
 Jeder Beitrag kommt genau einmal in den Feed, beim ersten Lauf, der ihn findet. Ältere
 Beiträge als 365 Tage nimmt der Lauf nicht mehr auf, damit eine neue Quelle nicht ihre ganze
-Geschichte mitbringt. Die Seiten zeigen alle Beiträge des letzten Jahres, nach Monaten gegliedert: Videos auf der Startseite, Blogs & News unter `blogs/`. Wird eine Quelle aus `sources.toml` entfernt, verschwinden auch ihre Beiträge
+Geschichte mitbringt. Die Seiten zeigen alle Beiträge des letzten Jahres, nach Monaten gegliedert: Videos auf der Startseite, Blogs & News unter `blogs/`. Wird die Adresse eines Akteurs entfernt, verschwinden auch ihre Beiträge
 von der Seite.
 
 ## Community-Sammlung
 
-`data/community.toml` listet die Seiten. Der Lauf prüft bei jedem Durchgang, ob sie antworten, und
+In der Sammlung stehen die Akteure mit `listed = true`. Der Lauf prüft bei jedem Durchgang, ob ihre Seiten antworten, und
 schreibt das Ergebnis in `data/community-status.json` und meldet Seiten, die nicht antworten, als Warnung im Lauf. Auf der Website erscheint davon nichts.
 
 ## Termine
 
-`data/calendars.toml` listet die Kalender. `wcsnews collect-events` liest sie bei jedem Durchgang, die
+Kalender sind Adressen der Akteure. `wcsnews collect-events` liest sie bei jedem Durchgang, die
 Seite „Termine“ zeigt die nächsten 120 Tage. Kurse zeigt sie nicht (`exclude = true` in `data/event-types.toml`).
 
 - **Lokale Kalender** (WCS Stuttgart, WCS Hannover) gelten immer.
@@ -50,10 +50,10 @@ Seite „Termine“ zeigt die nächsten 120 Tage. Kurse zeigt sie nicht (`exclud
   wenn sie im Umkreis von 25 km (einstellbar mit `covers_km`) um eine Stadt liegen, für die
   ein lokaler Kalender Termine führt.
   Sie gelten für Deutschland, Österreich und die deutschsprachige Schweiz (`countries` und
-  `exclude_cities` in `data/calendars.toml`; französisch- und italienischsprachige Orte sind ausgenommen).
+  `exclude_cities` am Kalender; französisch- und italienischsprachige Orte sind ausgenommen).
 - **Doppelte Termine** (gleiche Stadt, gleiche Tage, ein gemeinsames bezeichnendes Wort im
-  Titel) erscheinen einmal. Es gewinnt der Kalender, der in `calendars.toml` weiter oben
-  steht.
+  Titel) erscheinen einmal. Lokale Kalender gewinnen gegen Sammelquellen, sonst der mit
+  dem kleineren `rank`.
 - Antwortet ein Kalender einmal nicht, bleiben seine alten Termine stehen.
 - **Von Hand:** Steht ein Termin in keinem Kalender, kommt er in `data/termine.ics`, ein `VEVENT` je Termin, vor
   `END:VCALENDAR`. Er erscheint immer, gewinnt gegen Doppelte und verdrängt keine anderen Termine der Gegend.
@@ -86,16 +86,58 @@ wenn man sie öffnet.
   Lauf einmalig bei Nominatim (OpenStreetMap) und speichert sie in `data/geocache.json`.
   Eine falsch platzierte Stadt korrigiert man dort von Hand.
 
-## Quellen ergänzen
+## Akteure
 
-- Blog oder Newsletter mit Feed: Block `[[source]]` mit `kind = "news"` und `url`.
-- YouTube-Kanal: `uv run wcsnews youtube-id @kanalname`, das Ergebnis als `youtube = "UC…"`
-  eintragen.
-- Community-Seite: Block `[[site]]` in `community.toml`.
+Wer etwas veröffentlicht, ob Person, Paar oder Gruppe, hat eine Datei in `data/akteure/`. Darin stehen alle seine
+Adressen. Der Dateiname ist die Kennung. `uv run wcsnews actors` listet alle auf, `uv run wcsnews check-data` prüft sie.
+
+```toml
+name = "WCS Linz"
+listed = true                # erscheint in der Sammlung; ohne dieses Feld liefert er nur Beiträge oder Termine
+region = "Linz"
+kind = "community"           # community, club, dancer, event, info
+description = "Stammtisch an jedem Mittwoch."
+note = "Interne Bemerkung"   # freiwillig
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://wcs-linz.example/"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UC…"
+lang = "de"
+```
+
+**Kennung und `key` nie ändern:** Beiträge und Termine verweisen darauf. Name und Adresse dürfen sich ändern. Bemerkungen
+gehören in `note`, denn der Automat schreibt die Datei bei Änderungen neu und verwirft Kommentare.
+
+Pflicht sind der Name und eine Adresse. Mit `listed = true` kommen Ort, Art, Beschreibung und eine Seite oder ein Profil
+dazu, ein lokaler Kalender braucht ebenfalls einen Ort.
+
+| `type` | Pflicht | Freiwillig |
+|---|---|---|
+| `page`, `profile` | `url`; die Sammlung verlinkt die erste Seite, sonst das erste Profil | |
+| `feed` | `url`, `kind` (`news`, `podcast`, `video`, `reel`) | `lang`, Filter, `scrape`, `episode_page`, `episode_url` |
+| `youtube` | `youtube`: die Kanal-ID, `uv run wcsnews youtube-id @kanalname` findet sie | `lang`, Filter |
+| `calendar` | `url`, `role` (`local`, `fallback`), `format` (`ical`, `fomo`, `weekenders`) | `rank`, `event_url`, `covers_km`, `countries`, `exclude_cities` |
+
+- **Filter:** `keywords` behält nur Beiträge mit einem dieser Wörter in Titel oder Text. `skip_categories` und `skip_urls`
+  lassen Beiträge dieser Kategorien oder mit diesen Stücken in der Adresse weg.
+- **`scrape = "articles"`:** Die Seite hat keinen Feed; der Lauf liest die `<article>`-Blöcke unter `url`.
+- **`episode_page`, `episode_url`:** für Podcasts, deren Folgen keinen Link haben: die Archivseite eines Verzeichnisses und
+  eine Vorlage mit `{guid}`.
+- **`event_url`:** wohin ein Termin ohne eigene Adresse verlinkt, mit `{uid}`.
+
+Warum wir so speichern, steht in [ADR 1](docs/adr/0001-quellen-nach-akteur-speichern.md), die Begriffe in [CONTEXT.md](CONTEXT.md).
 
 ## Neue Quellen vorschlagen und aufnehmen
 
-Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. Der Ablauf:
+Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. Passt ein Fund nach Name oder Domain zu einem
+bekannten Akteur, nennt ihn die Karte unter „Gehört zu“, und `ok` ergänzt nur dessen Adresse. Stimmt die Zuordnung nicht,
+genügt ein Kommentar („gehört zu WCS Linz“, „eigener Eintrag“). Der Ablauf:
 
 1. **Vorschlag:** Ein Fund wird als Issue mit Etikett `kandidat` angelegt, mit Karte (Art, Adresse, Ort,
    Beispieltitel) und dem fertigen Eintrag. Von Hand geht das unter *Actions → Kandidaten → Run workflow*
@@ -165,12 +207,13 @@ was er fände.
 
 ### Der Aufräumer
 
-`.github/workflows/cleanup.yml` läuft mittwochs früh (und auf Knopfdruck) und schlägt Quellen zum Entfernen vor, je
-Quelle ein Pull Request, höchstens 3 gleichzeitig. Gründe: seit 30 Tagen nicht erreichbar, seit einem Jahr kein
+`.github/workflows/cleanup.yml` läuft mittwochs früh (und auf Knopfdruck) und schlägt Adressen zum Entfernen vor, je
+Adresse ein Pull Request, höchstens 3 gleichzeitig und je Akteur nur einer. Gründe: seit 30 Tagen nicht erreichbar, seit einem Jahr kein
 Beitrag, über 40 % Werbung in den letzten 20 Beiträgen, Kalender ohne kommende Termine.
 
-- **Merge** entfernt den Eintrag. Ist nur der Feed einer Community-Seite still, bleibt die Seite in der Sammlung.
-- **Schließen ohne Merge** behält die Quelle. Der Aufräumer fragt frühestens nach 180 Tagen wieder.
+- **Merge** entfernt die Adresse und ihre Beiträge, die übrigen bleiben. Ohne Seite und Profil verlässt der Akteur die
+  Sammlung, ohne jede Adresse wird er gelöscht. Der Pull Request nennt die Folge.
+- **Schließen ohne Merge** behält die Adresse. Der Aufräumer fragt frühestens nach 180 Tagen wieder.
 
 Antwortet eine Quelle nur vorübergehend nicht, geschieht nichts. Seit wann sie stumm ist, vermerkt der tägliche Lauf
 in `data/source-status.json`. `uv run wcsnews cleanup --dry-run` zeigt ohne Folgen, was auffällt.
@@ -182,6 +225,7 @@ uv sync
 uv run wcsnews collect          # neue Beiträge an den Feed anhängen
 uv run wcsnews check-community
 uv run wcsnews site             # baut _site/, index.html im Browser öffnen
+uv run wcsnews actors           # alle Akteure auf einen Blick
 uv run pytest
 ```
 
