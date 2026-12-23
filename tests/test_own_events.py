@@ -87,7 +87,7 @@ def test_a_question_is_answered_with_what_is_known(data):
     gh, _ = comment_event(issue_for(fund), "ist das Event schon da?", FakeReviser({}), data,
                           probe=probe(data, {"https://chaos.example/": page(body="Hallo", links=links)}, [known]))
     text = gh.log[0][2]
-    assert "22.01.2027, über FOMO.dance" in text and "https://chaos.example/t.ics" in text and "@chaos" not in text.replace("@\u200b", "")
+    assert "22.01.2027, über FOMO.dance" in text and "https://chaos.example/t.ics" in text and "https://www.youtube.com/@chaos" in text and "Chaos @\u200bSwing" in text
     assert "Feed: auf der Startseite nicht verlinkt" in text and c.HINT in text
 
 

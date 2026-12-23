@@ -33,6 +33,7 @@ MAX_OPEN = 5
 # Wie viele Kandidaten ein Lauf je freiem Platz prüfen darf, bevor er aufgibt, und wie viele insgesamt.
 # Schätzung: Von etwa fünf geprüften Funden besteht einer. Nach den ersten Läufen anhand der Zahlen anpassen.
 CHECKS_PER_SLOT, MAX_CHECKS = 5, 30
+MAX_MORE = 10  # weitere Adressen je Fund
 LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
 # Art des Kandidaten -> Anzeigename
 KINDS = {"youtube": "YouTube-Kanal", "blog": "Blog oder Microblog", "podcast": "Podcast", "community": "Community-Seite",
@@ -66,6 +67,7 @@ class Candidate:
     description: str = ""
     site_kind: str = "community"  # nur bei kind = community: community, club, dancer, event, info
     feed: str = ""  # nur bei kind = community: Feed der Seite
+    more: list[str] = field(default_factory=list)  # weitere Seiten und Profile desselben Akteurs
     facts: dict[str, str] = field(default_factory=dict)  # zusätzliche Zeilen der Karte (Fundort, Werbeanteil …)
     titles: list[str] = field(default_factory=list)  # Beispieltitel für die Karte
     sources: list[str] = field(default_factory=list)  # Ankündigungen einer Person, Stoff für die Beschreibung
@@ -107,7 +109,10 @@ def validate(c: Candidate) -> Candidate:
                      "description": one_line(c.description), "lang": one_line(c.lang, 5).lower() or "de"})
     if not c.name:
         raise ValueError("Der Name fehlt")
-    for url in (c.url, c.feed):
+    seen = {normalize_url(c.url)}
+    more = [u.strip() for u in c.more if u.strip()]
+    c = replace(c, more=[u for u in more if not (normalize_url(u) in seen or seen.add(normalize_url(u)))][:MAX_MORE])
+    for url in (c.url, c.feed, *c.more):
         if url and not url.startswith("https://"):
             raise ValueError(f"Nur https-Adressen sind erlaubt: {url}")
     if c.kind == "youtube":
@@ -130,7 +135,7 @@ def identities(c: Candidate) -> set[str]:
     found = {f"youtube:{c.youtube}"} if c.youtube else set()
     if is_person(c):
         found |= person_ids(c.name)
-    return found | {normalize_url(u) for u in (c.url, c.feed) if u}
+    return found | {normalize_url(u) for u in (c.url, c.feed, *c.more) if u}
 
 
 def known_identities(data: Path) -> set[str]:
@@ -142,6 +147,11 @@ def known_identities(data: Path) -> set[str]:
 
 
 def addresses_of(c: Candidate) -> list[Address]:
+    """Die Adressen des Funds, als letzte die weiteren Seiten und Profile."""
+    return _main_addresses(c) + [address_for(url) for url in c.more]
+
+
+def _main_addresses(c: Candidate) -> list[Address]:
     if c.kind == "youtube":
         return [Address("youtube", "youtube", {"youtube": c.youtube, "lang": c.lang})]
     if c.kind in {"blog", "podcast"}:
@@ -180,7 +190,7 @@ def entry_block(c: Candidate, actor: Actor | None = None) -> tuple[str, str]:
 
 def with_actor(actors: Actors, c: Candidate) -> Candidate:
     """Der Fund mit dem Akteur, zu dem er vermutlich gehört, sofern das noch niemand entschieden hat."""
-    return replace(c, actor=actors.owner(c.name, c.url, c.feed)) if c.actor is None else c
+    return replace(c, actor=actors.owner(c.name, c.url, c.feed, *c.more)) if c.actor is None else c
 
 
 def add_entry(data: Path, c: Candidate) -> Actor:
@@ -210,8 +220,14 @@ def check_data(data: Path) -> None:
 # --- Karte im Issue ---------------------------------------------------------------------------
 
 
-def _cell(text: str) -> str:
-    return one_line(text).replace("|", "\\|").replace("@", "@\u200b")  # keine Erwähnungen, kein Tabellenbruch
+def no_mentions(text: str) -> str:
+    """Niemand soll eine Nachricht bekommen, weil ein fremder Text ein @ enthält. Adressen bleiben ganz, sonst führte
+    ein Klick auf youtube.com/@name ins Leere; GitHub liest darin keine Erwähnung."""
+    return re.sub(r"https://[^\s<>|]+|@", lambda m: "@\u200b" if m[0] == "@" else m[0], text)
+
+
+def _cell(text: str, limit: int = 300) -> str:
+    return no_mentions(one_line(text, limit).replace("|", "\\|"))  # kein Tabellenbruch
 
 
 def marker(c: Candidate) -> str:
@@ -233,13 +249,13 @@ def issue_title(c: Candidate) -> str:
 def issue_body(c: Candidate, actor: Actor | None = None) -> str:
     """actor: der bekannte Akteur, zu dem der Fund gehört."""
     where = c.url or (f"https://www.youtube.com/channel/{c.youtube}" if c.youtube else "fehlt noch")
-    rows = [("Art", label(c)), ("Gehört zu", f"{actor.name} (`{actor.id}`)" if actor else ""), ("Adresse", where), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
+    rows = [("Art", label(c)), ("Gehört zu", f"{actor.name} (`{actor.id}`)" if actor else ""), ("Adresse", where), ("Weitere Adressen", " · ".join(c.more)), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
     lines = [marker(c), ""]
     if c.note:
         lines += [f"> **{_cell(c.note)}**", ""]
     if c.description:
         lines += [_cell(c.description), ""]
-    lines += ["| | |", "|---|---|", *(f"| {_cell(k)} | {_cell(v)} |" for k, v in rows if v), ""]
+    lines += ["| | |", "|---|---|", *(f"| {_cell(k)} | {_cell(v, 2000)} |" for k, v in rows if v), ""]
     if c.titles:
         lines += ["**Beispieltitel**", *(f"- {_cell(t)}" for t in c.titles), ""]
     filename, block = entry_block(c, actor)
@@ -456,13 +472,19 @@ def reject(gh: GitHub, git: Git, data: Path, issue: dict, reason: str, today: da
 
 
 FIELD_NAMES = {"kind": "Art", "name": "Name", "url": "Adresse", "youtube": "Kanal-ID", "region": "Ort", "lang": "Sprache",
-               "description": "Beschreibung", "site_kind": "Art der Seite", "feed": "Feed", "actor": "Akteur"}
+               "description": "Beschreibung", "site_kind": "Art der Seite", "feed": "Feed", "actor": "Akteur", "more": "Weitere Adressen"}
 
 
 def known_facts(c: Candidate, probe) -> str:
     """Was der Automat über den Fund weiß, als Liste für einen Kommentar."""
     lines = probe.facts(c) if probe else []
-    return "".join(f"\n- {one_line(line, 400)}" for line in lines).replace("@", "@\u200b")
+    return "".join(f"\n- {no_mentions(one_line(line, 400))}" for line in lines)
+
+
+def missing_urls(comment: str, c: Candidate) -> list[str]:
+    """Adressen aus dem Kommentar, die der Fund nicht trägt: Das Modell kann eine übersehen, der Inhaber soll es erfahren."""
+    named = [u.rstrip(".,;:!?)]“”\"'") for u in re.findall(r"https?://[^\s<>]+", comment)]
+    return [u for u in dict.fromkeys(named) if normalize_url(u) not in identities(c) and not (c.youtube and c.youtube in u)]
 
 
 def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=None) -> str:
@@ -484,7 +506,7 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
             if not (found := actors.find(wanted)):
                 raise ValueError(f"Den Akteur „{one_line(wanted, 80)}“ kenne ich nicht")
             changes = {**changes, "actor": found}
-        elif "actor" not in changes and not c.actor and changes.keys() & {"name", "url", "feed"}:
+        elif "actor" not in changes and not c.actor and changes.keys() & {"name", "url", "feed", "more"}:
             if found := with_actor(actors, replace(c, **changes, actor=None)).actor:
                 changes = {**changes, "actor": found}
         new = validate(replace(c, **changes))
@@ -500,8 +522,14 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
                    + (f"\n\nDas weiß ich über den Fund:{facts}" if facts else ""))
         return f"Änderung abgelehnt: {error}"
     gh.update_issue(number, issue_title(new), issue_body(new, actors.get(new.actor or "")))
-    shown = ", ".join(f"{FIELD_NAMES[k]}: {getattr(c, k) or '–'} → {getattr(new, k) or '–'}" for k in changes)
-    gh.comment(number, f"Geändert: {shown}. Passt es so, antworten Sie mit `ok`.".replace("@", "@\u200b"))
+    def value(find: Candidate, name: str) -> str:
+        found = getattr(find, name)
+        return (" · ".join(found) if isinstance(found, list) else found) or "–"
+
+    shown = ", ".join(f"{FIELD_NAMES[k]}: {value(c, k)} → {value(new, k)}" for k in changes)
+    missing = missing_urls(comment, new)
+    gh.comment(number, no_mentions(f"Geändert: {shown}." + (f"\n\nNicht auf der Karte steht: {' · '.join(missing)}." if missing else "")
+                                   + " Passt es so, antworten Sie mit `ok`."))
     return f"Fund geändert: {shown}"
 
 

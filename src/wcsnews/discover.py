@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, quote, urljoin, urlsplit
 import httpx
 
 from . import candidates as cands
-from .actors import Actors, host_of
+from .actors import LOGIN_WALL, Actors, host_of
 from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, mentions, one_line, person_ids
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
@@ -819,10 +819,11 @@ class Probe:
     def verify(self, c: Candidate, changed) -> None:
         """Wirft ValueError, wenn die Adresse nicht hält, was die Art des Funds verspricht."""
         changed = set(changed)
-        if is_person(c) and host_of(c.url) == "instagram.com":
-            if not urlsplit(c.url).path.strip("/"):
-                raise ValueError("Die Adresse nennt kein Profil")
-            return  # Instagram zeigt Programmen nur die Anmeldeseite
+        for url in c.more if "more" in changed else []:
+            self._readable(url)
+        if is_person(c) and host_of(c.url) in LOGIN_WALL:
+            self._readable(c.url)
+            return
         try:
             if c.kind == "calendar" and changed & {"kind", "url"}:
                 response = self.client.get(c.url)
@@ -839,6 +840,16 @@ class Probe:
                     fetch_source(self.client, {"name": c.name, "url": c.feed, "kind": "news"})
         except (httpx.HTTPError, SourceUnavailable, TemporaryFailure) as error:
             raise ValueError(f"Die Adresse lässt sich nicht lesen ({error})") from error
+
+    def _readable(self, url: str) -> None:
+        if host_of(url) in LOGIN_WALL:  # zeigen Programmen nur die Anmeldeseite
+            if not urlsplit(url).path.strip("/"):
+                raise ValueError(f"Die Adresse nennt kein Profil: {url}")
+            return
+        try:
+            self.client.get(url).raise_for_status()
+        except (httpx.HTTPError, TemporaryFailure) as error:
+            raise ValueError(f"Die Adresse {url} lässt sich nicht lesen ({error})") from error
 
     def facts(self, c: Candidate) -> list[str]:
         if not c.url or is_person(c):
