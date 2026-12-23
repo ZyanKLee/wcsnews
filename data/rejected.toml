@@ -329,3 +329,10 @@ id = "person:michelle-welter"
 name = "Michelle Welter"
 reason = "keine Profile, Websites etc gefunden"
 date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCR4YQunhbQr_xnvhikWiTaw"
+name = "Mia Primavera"
+url = "https://www.instagram.com/mia_primavera_wcs/"
+reason = "ist aus den USA"
+date = "2026-12-23"
