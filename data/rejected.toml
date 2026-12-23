@@ -287,3 +287,39 @@ id = "person:raphael-pile"
 name = "Raphaël Pile"
 reason = "er ist Franzose aus Lille"
 date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCRLLLPj_ZQU5mRUJogVj40w"
+name = "Better West Coast Swing Reno"
+reason = "Der Kanal ist auf Reno ausgerichtet und ein Bezug zur deutschsprachigen Region ist nicht belegt."
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCi_OeDFQQZzL_keM2OL_djg"
+name = "Ben Morris"
+reason = "Der Kanal zeigt West Coast Swing, aber ein Bezug zu Tanzenden oder Veranstaltungen im deutschsprachigen Raum ist nicht belegt."
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCQ9pFXid6I-KepzkcmeBqqQ"
+name = "Tim Wilson - Passion for West Coast Swing"
+reason = "Die geprüften Angaben belegen keinen Bezug zu Veranstaltungen, Tanzenden oder Gruppen im deutschsprachigen Raum."
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCfWCqu0rrK20dKe78Ya8ZEw"
+name = "MaïGy - Lady Styling West Coast Swing"
+reason = "Ein Bezug zu Tanzenden, Gruppen oder Veranstaltungen im deutschsprachigen Raum ist nicht belegt."
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCzQvYz5ciHXzgQkkjV3FClA"
+name = "Keerigan Rudd"
+reason = "Es gibt keinen Beleg für einen Bezug zum deutschsprachigen Raum oder für einen klaren West-Coast-Swing-Schwerpunkt."
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UC4pOBX31Cnc8_wFHeoqvoEw"
+name = "Skylar Pritchard"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-23"
