@@ -1,20 +1,6 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "events": [
-  {
-   "title": "WCS Übungsabend - Let’s Move",
-   "day": "2026-12-22",
-   "time": "20:00",
-   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
-   "url": "https://fomo.dance/",
-   "source": "FOMO.dance",
-   "region": "",
-   "type": "party",
-   "city": "Denzlingen",
-   "lat": 48.0669,
-   "lon": 7.8863,
-   "end_day": ""
-  },
   {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2026-12-23",
@@ -114,6 +100,34 @@
    "end_day": ""
   },
   {
+   "title": "[Beginner] Bootcamp West Coast Swing @weRK36",
+   "day": "2026-12-27",
+   "time": "15:00",
+   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
+   "title": "After X-Mas West Coast Swing Party @weRK36",
+   "day": "2026-12-27",
+   "time": "18:00",
+   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
    "day": "2026-12-27",
    "time": "20:00",
@@ -153,6 +167,20 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2026-12-29",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -209,6 +237,20 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "Soirée West New Year Swing",
+   "day": "2026-12-31",
+   "time": "20:30",
+   "location": "Maison des Habitants de Mérignac Arlac, 6 place de la Chapelle Sainte-Bernadette, 33700 Mérignac",
+   "url": "https://www.wcs-hannover.de/events/2026-12-31-soiree-west-new-year-swing-bordeaux-fr-1fz9d7/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
    "end_day": ""
   },
   {
@@ -282,6 +324,20 @@
    "end_day": ""
   },
   {
+   "title": "Push Ton West – 100% West Coast Swing",
+   "day": "2027-01-02",
+   "time": "20:00",
+   "location": "Encas-Danses Studio (L'Annexe), 1 impasse de Lisieux, 31300 Toulouse",
+   "url": "https://www.wcs-hannover.de/events/2027-01-02-push-ton-west-100-west-coast-swing-toulouse-j4f5wm/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
+   "end_day": ""
+  },
+  {
    "title": "WCS Party",
    "day": "2027-01-02",
    "time": "20:00",
@@ -324,6 +380,20 @@
    "end_day": ""
   },
   {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-01-05",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2027-01-06",
    "time": "18:30",
@@ -335,6 +405,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Potsdam Social @ Freiland",
+   "day": "2027-01-06",
+   "time": "19:00",
+   "location": "Friedrich-Engels-Straße 22, 14473 Potsdam, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Potsdam",
+   "lat": 52.4009,
+   "lon": 13.0591,
    "end_day": ""
   },
   {
@@ -380,6 +464,20 @@
    "end_day": ""
   },
   {
+   "title": "Initiation gratuite & Soirée West Coast Swing",
+   "day": "2027-01-08",
+   "time": "20:00",
+   "location": "Maison des Habitants de Mérignac Arlac, 6 place de la Chapelle Sainte-Bernadette, 33700 Mérignac",
+   "url": "https://www.wcs-hannover.de/events/2027-01-08-initiation-gratuite-soiree-west-coast-swing-bordeaux-fr-13v0sn/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
+   "end_day": ""
+  },
+  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-01-08",
    "time": "20:00",
@@ -419,6 +517,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Social am Freitag – West Coast Swing Übungsparty",
+   "day": "2027-01-08",
+   "time": "20:45",
+   "location": "Tanzschule Stüwe-Weissenberg, Neuhäuser Straße 28–30, 33102 Paderborn",
+   "url": "https://www.wcs-hannover.de/events/2027-01-08-wcs-social-am-freitag-west-coast-swing-uebungspa-paderborn-185mqa/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Paderborn",
+   "lat": 51.7177,
+   "lon": 8.7527,
    "end_day": ""
   },
   {
@@ -475,6 +587,20 @@
    "city": "Stuttgart",
    "lat": 48.7784,
    "lon": 9.18,
+   "end_day": ""
+  },
+  {
+   "title": "Berlin loves WCS Social",
+   "day": "2027-01-09",
+   "time": "20:00",
+   "location": "Columbiadamm 8-10, 12101 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -601,6 +727,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-01-12",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -870,6 +1010,20 @@
    "end_day": ""
   },
   {
+   "title": "[Party] Westcoast Swing Party @Keller",
+   "day": "2027-01-16",
+   "time": "19:30",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Pre-Party Workshop",
    "day": "2027-01-16",
    "time": "20:00",
@@ -1038,6 +1192,20 @@
    "end_day": ""
   },
   {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-01-19",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2027-01-20",
    "time": "18:30",
@@ -1120,6 +1288,20 @@
    "lat": 51.0493,
    "lon": 13.7381,
    "end_day": "2027-01-24"
+  },
+  {
+   "title": "Friday Swing Fun",
+   "day": "2027-01-22",
+   "time": "18:00",
+   "location": "Kaiserstraße 42, 60329 Frankfurt am Main, DE",
+   "url": "https://socialdancing-frankfurt.com/friday-swing-fun/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Frankfurt",
+   "lat": 50.1106,
+   "lon": 8.6821,
+   "end_day": ""
   },
   {
    "title": "WCS Tanzkurs für Beginner Start 15.01.27",
@@ -1234,6 +1416,20 @@
    "end_day": ""
   },
   {
+   "title": "[Beginner] Bootcamp West Coast Swing @weRK36",
+   "day": "2027-01-23",
+   "time": "17:15",
+   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Open Level Workshop mit Jason und Wiltrud",
    "day": "2027-01-23",
    "time": "18:00",
@@ -1301,6 +1497,20 @@
    "city": "Waiblingen",
    "lat": 48.8326,
    "lon": 9.3164,
+   "end_day": ""
+  },
+  {
+   "title": "36 Grad West Coast Swing Party @weRK36",
+   "day": "2027-01-23",
+   "time": "20:30",
+   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -1385,6 +1595,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-01-26",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -1696,6 +1920,20 @@
    "end_day": ""
   },
   {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-02-02",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2027-02-03",
    "time": "18:30",
@@ -1707,6 +1945,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Potsdam Social @ Freiland",
+   "day": "2027-02-03",
+   "time": "19:00",
+   "location": "Friedrich-Engels-Straße 22, 14473 Potsdam, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Potsdam",
+   "lat": 52.4009,
+   "lon": 13.0591,
    "end_day": ""
   },
   {
@@ -1892,6 +2144,20 @@
    "end_day": ""
   },
   {
+   "title": "Berlin loves WCS Social",
+   "day": "2027-02-06",
+   "time": "20:00",
+   "location": "Columbiadamm 8-10, 12101 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "WCS Party",
    "day": "2027-02-06",
    "time": "20:00",
@@ -1948,6 +2214,20 @@
    "end_day": "2027-02-14"
   },
   {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-02-09",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2027-02-10",
    "time": "18:30",
@@ -2001,6 +2281,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Friday Swing Fun",
+   "day": "2027-02-12",
+   "time": "18:00",
+   "location": "Kaiserstraße 42, 60329 Frankfurt am Main, DE",
+   "url": "https://socialdancing-frankfurt.com/friday-swing-fun/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Frankfurt",
+   "lat": 50.1106,
+   "lon": 8.6821,
    "end_day": ""
   },
   {
@@ -2074,6 +2368,48 @@
    "end_day": ""
   },
   {
+   "title": "J'em Workshop Weekend",
+   "day": "2027-02-13",
+   "time": "",
+   "location": "Pfuelstraße 5, 10997 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "festival",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": "2027-02-14"
+  },
+  {
+   "title": "J'em Open Level Intensive Part I",
+   "day": "2027-02-13",
+   "time": "10:30",
+   "location": "Pfuelstraße 5, 10997 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
+   "title": "J'em Workshop for Movers with Partner Dance Experience",
+   "day": "2027-02-13",
+   "time": "15:00",
+   "location": "Pfuelstraße 5, 10997 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing Party + Schnupper-Workshop",
    "day": "2027-02-13",
    "time": "19:00",
@@ -2102,6 +2438,20 @@
    "end_day": ""
   },
   {
+   "title": "J'em Open Level Intensive Part II",
+   "day": "2027-02-14",
+   "time": "10:30",
+   "location": "Pfuelstraße 5, 10997 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Connecting Europe: Intensive mit Michelle Welter",
    "day": "2027-02-14",
    "time": "13:00",
@@ -2113,6 +2463,20 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "J'em Workshop for Movers with Partner Dance Experience",
+   "day": "2027-02-14",
+   "time": "14:00",
+   "location": "Pfuelstraße 5, 10997 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -2183,6 +2547,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-02-16",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -2368,6 +2746,20 @@
    "end_day": ""
   },
   {
+   "title": "[Party] Westcoast Swing Party @Keller",
+   "day": "2027-02-20",
+   "time": "19:30",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "WCS Party Emotions",
    "day": "2027-02-20",
    "time": "20:00",
@@ -2449,6 +2841,20 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-02-23",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -2620,6 +3026,20 @@
    "end_day": "2027-02-28"
   },
   {
+   "title": "[Beginner] Bootcamp West Coast Swing @weRK36",
+   "day": "2027-02-27",
+   "time": "17:15",
+   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Open Level Workshop mit Jason und Wiltrud",
    "day": "2027-02-27",
    "time": "18:00",
@@ -2690,6 +3110,20 @@
    "end_day": ""
   },
   {
+   "title": "36 Grad West Coast Swing Party @weRK36",
+   "day": "2027-02-27",
+   "time": "20:30",
+   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "West Coast Swing – Basics Workshop",
    "day": "2027-02-28",
    "time": "14:30",
@@ -2732,6 +3166,20 @@
    "end_day": ""
   },
   {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-03-02",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2027-03-03",
    "time": "18:30",
@@ -2743,6 +3191,20 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Potsdam Social @ Freiland",
+   "day": "2027-03-03",
+   "time": "19:00",
+   "location": "Friedrich-Engels-Straße 22, 14473 Potsdam, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Potsdam",
+   "lat": 52.4009,
+   "lon": 13.0591,
    "end_day": ""
   },
   {
@@ -2942,6 +3404,20 @@
    "end_day": ""
   },
   {
+   "title": "Berlin loves WCS Social",
+   "day": "2027-03-06",
+   "time": "20:00",
+   "location": "Columbiadamm 8-10, 12101 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "WCS Party",
    "day": "2027-03-06",
    "time": "20:00",
@@ -3026,6 +3502,20 @@
    "end_day": ""
   },
   {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-03-09",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
+   "end_day": ""
+  },
+  {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
    "day": "2027-03-10",
    "time": "18:30",
@@ -3079,6 +3569,20 @@
    "city": "Bielefeld",
    "lat": 52.0191,
    "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Friday Swing Fun",
+   "day": "2027-03-12",
+   "time": "18:00",
+   "location": "Kaiserstraße 42, 60329 Frankfurt am Main, DE",
+   "url": "https://socialdancing-frankfurt.com/friday-swing-fun/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Frankfurt",
+   "lat": 50.1106,
+   "lon": 8.6821,
    "end_day": ""
   },
   {
@@ -3177,6 +3681,20 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
+   "day": "2027-03-16",
+   "time": "20:45",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "stammtisch",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -3387,6 +3905,20 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "[Party] Westcoast Swing Party @Keller",
+   "day": "2027-03-20",
+   "time": "19:30",
+   "location": "Rheinstraße 44, 12161 Berlin, DE",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "party",
+   "city": "Berlin",
+   "lat": 52.5174,
+   "lon": 13.3951,
    "end_day": ""
   },
   {
@@ -3978,6 +4510,20 @@
    "end_day": ""
   },
   {
+   "title": "Friday Swing Fun",
+   "day": "2027-04-09",
+   "time": "18:00",
+   "location": "Kaiserstraße 42, 60329 Frankfurt am Main, DE",
+   "url": "https://socialdancing-frankfurt.com/friday-swing-fun/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "workshop",
+   "city": "Frankfurt",
+   "lat": 50.1106,
+   "lon": 8.6821,
+   "end_day": ""
+  },
+  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-04-09",
    "time": "20:00",
@@ -4465,6 +5011,34 @@
    "city": "Stuttgart",
    "lat": 48.7784,
    "lon": 9.18,
+   "end_day": ""
+  },
+  {
+   "title": "SwingIn Festival",
+   "day": "2027-04-22",
+   "time": "",
+   "location": "Bonn, NRW, Germany",
+   "url": "https://fomo.dance/",
+   "source": "FOMO.dance",
+   "region": "",
+   "type": "festival",
+   "city": "Bonn",
+   "lat": 50.7353,
+   "lon": 7.1025,
+   "end_day": "2027-04-25"
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-04-22",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "source": "WCS Hannover",
+   "region": "Hannover",
+   "type": "party",
+   "city": "Bielefeld",
+   "lat": 52.0191,
+   "lon": 8.531,
    "end_day": ""
   }
  ]
