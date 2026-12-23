@@ -151,6 +151,9 @@ genügt ein Kommentar („gehört zu WCS Linz“, „eigener Eintrag“). Der Ab
    - `ok` legt einen Pull Request mit dem Eintrag an. Gemergt wird von Hand; das Merge schließt das Issue.
    - `nein` oder `nein, weil …` trägt den Fund in `data/rejected.toml` ein und schließt das Issue.
    - Das Issue ohne Kommentar schließen wirkt wie `nein` ohne Grund.
+   - Ein Slogan gehört nicht in den Namen. Ergeben dessen erste Wörter die Domain, kürzt der Entdecker ihn dort und nennt
+     auf der Karte den vollen Wortlaut. Andere Namen über 40 Zeichen lässt er stehen und bittet um Prüfung. Korrigieren
+     Sie den Namen vor dem `ok`, denn aus ihm entsteht die Kennung.
    - Mehrere Profile oder eine Website dazu nennen Sie einfach alle im Kommentar; jede wird eine eigene Adresse. Übersieht
      der Automat eine, sagt er es in der Antwort.
    - Anderer Text ist ein Änderungswunsch („Ort ist Linz“, „nimm den Feed“). Copilot übersetzt ihn in

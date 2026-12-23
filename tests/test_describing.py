@@ -102,3 +102,13 @@ def test_new_description_by_comment_clears_the_hint(data):
     gh, _ = comment_event(issue_for(found), "schreib es neu", FakeReviser({"description": GOOD}), data)
     new = c.read_marker(gh.updated[0][2])
     assert new.description == GOOD and new.facts == {"Fundort": "x"}
+
+
+def test_long_name_asks_for_a_check_until_it_is_changed(data):
+    gh = FakeGitHub()
+    c.propose(gh, data, site(name="Tanzen am Fluss, komm vorbei und finde deine Leute"))
+    c.propose(gh, data, site(name="Kurzer Name", url="https://kurz.example/"))
+    long, short = (i["body"] for i in gh.issues)
+    assert "| Name | bitte prüfen" in long and "| Name |" not in short
+    after = comment_event(issue_for(c.read_marker(long)), "Name ist Tanzen am Fluss", FakeReviser({"name": "Tanzen am Fluss"}), data)[0]
+    assert "| Name |" not in after.updated[0][2]
