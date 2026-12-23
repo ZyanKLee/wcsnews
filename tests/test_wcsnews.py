@@ -5,7 +5,8 @@ from pathlib import Path
 
 from datetime import date, datetime, timezone
 
-from wcsnews.community import load_sites, update_status
+from wcsnews.actors import Actors
+from wcsnews.community import update_status
 from wcsnews.feeds import RetryClient, TemporaryFailure, episode_links, parse_articles, parse_feed, plain_text, run_queue, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
@@ -107,8 +108,8 @@ def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
     assert feed.count("<entry>") == 4 and "&lt;script&gt;" in feed
 
 
-def test_shipped_community_list_is_valid():
-    assert load_sites("data/community.toml")
+def test_shipped_collection_is_valid():
+    assert Actors("data").collection()
 
 
 ICS = """BEGIN:VCALENDAR
@@ -256,7 +257,7 @@ def test_events_page_has_filters_and_places(tmp_path):
 def ev(title, day, city, source, lat=None, lon=None, end_day=""):
     from wcsnews.ical import Event
 
-    return Event(title, day, "", "", "https://e/", source, "", city=city, lat=lat, lon=lon,
+    return Event(title, day, "", "", "https://e/", region="", source=source, city=city, lat=lat, lon=lon,
                  end_day=end_day)  # fmt: skip
 
 
@@ -271,9 +272,9 @@ def test_merge_keeps_local_and_fills_only_uncovered_regions():
         ev("Party Stuttgart", "2027-01-10", "Stuttgart", "FOMO"),  # ohne Koordinaten
         ev("Ort unbekannt", "2027-01-10", "Irgendwo", "FOMO"),
     ]
-    titles = [e.title for e in merge(local, fallback, {"Stuttgart": 25})]
+    titles = [e.title for e in merge(local, fallback, {("", "Stuttgart"): 25})]
     assert titles == ["WCS Party", "Party Tübingen", "Party München", "Ort unbekannt"]
-    titles = [e.title for e in merge(local, fallback, {"Stuttgart": 40})]
+    titles = [e.title for e in merge(local, fallback, {("", "Stuttgart"): 40})]
     assert "Party Tübingen" not in titles
 
 
@@ -341,9 +342,7 @@ def test_city_names_are_normalized():
 
 
 def test_shipped_calendars_are_valid():
-    from wcsnews.calendars import load_calendars
-
-    calendars = load_calendars("data/calendars.toml")
+    calendars = Actors("data").calendars()
     assert {c["role"] for c in calendars} == {"local", "fallback"}
 
 

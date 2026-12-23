@@ -75,7 +75,7 @@ def test_card_without_profile_asks_for_it_and_ok_waits_for_it(data):
     probe = d.Probe(client({}), data)  # Instagram antwortet Programmen nicht, die Adresse gilt trotzdem
     gh, _ = comment_event(issue_for(c.read_marker(body)), f"Profil ist {INSTA}", FakeReviser({"url": INSTA}), data, probe=probe)
     new = c.read_marker(gh.updated[0][2])
-    assert new.url == INSTA and "check = false" in c.entry_block(new)[1]
+    assert new.url == INSTA and 'type = "profile"' in c.entry_block(new)[1]
     gh, _ = comment_event(issue_for(new), "ok", None, data, probe=probe)
     assert "pr" in [x[0] for x in gh.log]
     c.check_data(data)

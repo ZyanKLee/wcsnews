@@ -1,0 +1,10 @@
+name = "West-Coast-Swing.Net"
+listed = true
+region = "Überregional"
+kind = "info"
+description = "Deutschsprachiges Wissensportal: Grundlagen, Technik, Connection, Musikalität, Playlists und Szene-Links."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://west-coast-swing.net/"

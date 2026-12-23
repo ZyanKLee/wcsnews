@@ -1,10 +1,9 @@
-"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | discover | cleanup | slots | handle-event | check-data"""
+"""Befehle:  wcsnews collect | check-community | collect-events | site | youtube-id | propose | discover | cleanup | slots | handle-event | actors | check-data"""
 
 import argparse
 import json
 import os
 import sys
-import tomllib
 from functools import partial
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -16,9 +15,10 @@ from . import cleanup as cleaning
 from . import community
 from . import discover as discovering
 from . import review as reviewing
+from .actors import Actors
 from .copilot import Copilot
 from .describing import describe
-from .calendars import DEFAULT_COVER_KM, load_calendars, merge, parse, without_cities
+from .calendars import DEFAULT_COVER_KM, merge, parse, without_cities
 from .feeds import SourceUnavailable, feed_url, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
 from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
@@ -32,24 +32,13 @@ from .store import ItemStore, new_items
 DATA = Path("data")
 
 
-def load_sources() -> list[dict]:
-    """Quellen aus sources.toml und die Feeds der Community-Seiten."""
-    sources = tomllib.loads((DATA / "sources.toml").read_text(encoding="utf-8"))["source"]
-    sites = community.load_sites(DATA / "community.toml")
-    return sources + [
-        {"name": s["name"], "kind": "news", "lang": "de", "url": s["feed"]}
-        for s in sites
-        if s.get("feed") and s["feed"] not in {x.get("url") for x in sources}
-    ]
-
-
 def collect(args) -> int:
     """Alle Quellen lesen und neue Beiträge an den Feed anhängen."""
     store = ItemStore(DATA / "items.json")
     known = store.load()
     today = datetime.now(UTC).date()
     candidates, failures, reachable = [], [], {}
-    sources = load_sources()
+    sources = Actors(DATA).feeds()
     with make_client(defer=True) as client, make_client() as patient:
         # Antwortet eine Quelle nicht, kommt sie ans Ende der Warteschlange; die anderen sind inzwischen dran.
         for source, (items, error) in zip(sources, run_queue(sources, lambda s: fetch_source(client, s))):
@@ -74,9 +63,8 @@ def collect(args) -> int:
 
 
 def check_community(args) -> int:
-    sites = community.load_sites(DATA / "community.toml")
     path = DATA / "community-status.json"
-    checked = [s for s in sites if s.get("check", True)]
+    checked = Actors(DATA).pages()
     with make_client(defer=True) as client:
         outcomes = run_queue(checked, lambda s: is_reachable(client, s["url"]))
     reachable = {s["url"]: error is None and ok for s, (ok, error) in zip(checked, outcomes)}
@@ -86,6 +74,11 @@ def check_community(args) -> int:
         if not ok:
             print(f"::warning::{url} antwortet nicht")
     return 0
+
+
+def origin_of(address: dict) -> tuple[str, str]:
+    """Woran Beiträge und Termine ihre Adresse erkennen: Kennung des Akteurs und Kürzel."""
+    return address["actor"], address["address"]
 
 
 def locate(event, geocoder):
@@ -99,13 +92,13 @@ def locate(event, geocoder):
 
 
 def collect_events(args) -> int:
-    """Alle Kalender aus calendars.toml lesen. Fällt einer aus, bleiben seine alten Termine."""
-    calendars = load_calendars(DATA / "calendars.toml")
+    """Alle Kalender der Akteure lesen. Fällt einer aus, bleiben seine alten Termine."""
+    calendars = Actors(DATA).calendars()
     path = DATA / "events.json"
     today = datetime.now(UTC).date()
     kept = load_events(path)
     types = load_event_types(DATA / "event-types.toml")
-    found: dict[str, list] = {}
+    found: dict[tuple[str, str], list] = {}
 
     def read(calendar):
         response = client.get(calendar["url"])
@@ -118,13 +111,13 @@ def collect_events(args) -> int:
         reachable = {c["url"]: error is None for c, (_, error) in zip(calendars, outcomes)}
         community.record_status(DATA / "source-status.json", reachable, today)  # für den Aufräumer
         for calendar, (events, error) in zip(calendars, outcomes):
-            name = calendar["name"]
+            origin = origin_of(calendar)
             if error is not None:
-                print(f"::warning::Kalender {name}: {error}")
-                events = [e for e in kept if e.source == name]
+                print(f"::warning::Kalender {calendar['name']}: {error}")
+                events = [e for e in kept if e.origin == origin]
             events = without_cities(events, calendar.get("exclude_cities", []))
             events = [e for e in events if e.type not in types.excluded()]
-            found[name] = [locate(e, geocoder) for e in upcoming(events, today)]
+            found[origin] = [locate(e, geocoder) for e in upcoming(events, today)]
         try:
             own = load_own_events(DATA / "termine.ics", types, today)
         except ValueError as error:  # ein Tippfehler hält die anderen Termine nicht auf
@@ -132,25 +125,33 @@ def collect_events(args) -> int:
             own = [e for e in kept if e.source == OWN_SOURCE]
         own = [locate(e, geocoder) for e in upcoming(own, today)]
         geocoder.save()
-    local = [e for c in calendars if c["role"] == "local" for e in found[c["name"]]]
-    fallback = [e for c in calendars if c["role"] == "fallback" for e in found[c["name"]]]
-    cover = {c["name"]: c.get("covers_km", DEFAULT_COVER_KM) for c in calendars}
+    local = [e for c in calendars if c["role"] == "local" for e in found[origin_of(c)]]
+    fallback = [e for c in calendars if c["role"] == "fallback" for e in found[origin_of(c)]]
+    cover = {origin_of(c): c.get("covers_km", DEFAULT_COVER_KM) for c in calendars}
     events = upcoming(merge(local, fallback, cover, own), today)
     save_events(path, events, today)
     for calendar in calendars:
-        shown = sum(e.source == calendar["name"] for e in events)
-        print(f"{calendar['name']}: {len(found[calendar['name']])} gelesen, {shown} gezeigt")
+        shown = sum(e.origin == origin_of(calendar) for e in events)
+        print(f"{calendar['name']}: {len(found[origin_of(calendar)])} gelesen, {shown} gezeigt")
     print(f"Von Hand eingetragen: {len(own)}")
     return 0
 
 
 def site(args) -> int:
-    # Beiträge entfernter Quellen verschwinden von der Seite
-    shown = {s["name"] for s in load_sources()} | {i.source for i in load_manual(DATA / "manual.toml")}
+    # Beiträge und Termine entfernter Adressen verschwinden von der Seite
+    actors = Actors(DATA)
+    shown = {origin_of(a) for a in actors.feeds() + actors.calendars()}
+    by_hand = {(i.actor, i.source) for i in load_manual(DATA / "manual.toml")}
+
+    def named(entries: list) -> list:
+        return [replace(e, source=actors.name(e.actor, e.source)) for e in entries]
+
+    items = [i for i in ItemStore(DATA / "items.json").load()
+             if ((i.actor, i.address) in shown if i.address else (i.actor, i.source) in by_hand)]
     build_site(
-        [i for i in ItemStore(DATA / "items.json").load() if i.source in shown],
-        community.load_sites(DATA / "community.toml"),
-        load_events(DATA / "events.json"),
+        named(items),
+        actors.collection(),
+        named([e for e in load_events(DATA / "events.json") if not e.address or e.origin in shown]),
         Path(args.output),
         site_url=args.site_url or "",
         plausible=args.plausible,
@@ -161,7 +162,7 @@ def site(args) -> int:
 
 
 def youtube_id(args) -> int:
-    """Kanal-Kennung zu einem @Namen finden, für data/sources.toml."""
+    """Kanal-Kennung zu einem @Namen finden, für das Feld youtube einer Adresse."""
     import re
 
     handle = args.handle.lstrip("@")
@@ -232,10 +233,10 @@ def cleanup(args) -> int:
     today = datetime.now(UTC).date()
     with make_client() as client:
         if args.dry_run:
-            for f in cleaning.find(client, DATA, load_sources(), today):
+            for f in cleaning.find(client, DATA, today):
                 print(f"{f.what:9} {f.name}: {f.reason}")
             return 0
-        for line in cleaning.run(github(), proposals.Git(), DATA, client, load_sources(), today):
+        for line in cleaning.run(github(), proposals.Git(), DATA, client, today):
             print(line)
     return 0
 
@@ -267,6 +268,13 @@ def answer_open(args) -> int:
                                    datetime.now(UTC).date(), reviser=Copilot(), probe=site_probe())
     print("\n".join(log))
     return 0 if ok else 1
+
+
+def list_actors(args) -> int:
+    """Alle Akteure auf einen Blick, * = in der Sammlung."""
+    for a in Actors(DATA):
+        print(f"{'*' if a.listed else ' '} {a.id:32} {a.name[:42]:42} {a.region:14} {', '.join(x.key for x in a.addresses)}")
+    return 0
 
 
 def check_data(args) -> int:
@@ -330,6 +338,9 @@ def main() -> None:
 
     p = commands.add_parser("answer-open", help="Unbeantwortete Kommentare in Fund-Issues nachholen (Workflow)")
     p.set_defaults(run=answer_open)
+
+    p = commands.add_parser("actors", help="Alle Akteure auflisten, * = in der Sammlung")
+    p.set_defaults(run=list_actors)
 
     p = commands.add_parser("check-data", help="Quelldateien prüfen")
     p.set_defaults(run=check_data)

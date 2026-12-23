@@ -1,0 +1,10 @@
+name = "Sarah Latton"
+listed = true
+region = "Überregional"
+kind = "dancer"
+description = "Profitänzerin („Let's Dance“), dreifache Latein-Showdance-Meisterin & WCS-Trainerin"
+
+[[address]]
+key = "profil"
+type = "profile"
+url = "https://youtube.com/@sarahlatton"

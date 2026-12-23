@@ -1,0 +1,10 @@
+name = "West Coast Swing Rosenheim"
+listed = true
+region = "Rosenheim"
+kind = "community"
+description = "Kleine Gruppe mit Veranstaltungen, Workshops und Partys in Rosenheim und Umgebung."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://westcoastswing-rosenheim.de/"

@@ -1,0 +1,10 @@
+name = "West Coast Swing Schweiz"
+listed = true
+region = "Schweiz"
+kind = "info"
+description = "Unabhängiges Portal mit Veranstaltungskalender und Regionen von Zürich über Bern bis Basel."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://wcsdance.ch/"

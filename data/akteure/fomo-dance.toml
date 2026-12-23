@@ -1,0 +1,20 @@
+name = "FOMO.dance"
+listed = true
+region = "Überregional"
+kind = "info"
+description = "Kalender für Partys, Kurse, Workshops und Festivals aus über 25 Regionen in Deutschland und Österreich, mit Karte und iCal-Abos je Region."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://fomo.dance/"
+
+[[address]]
+key = "kalender"
+type = "calendar"
+url = "https://fomo.dance/api/calendar/feed"
+role = "fallback"
+format = "fomo"
+rank = 1
+countries = ["DE", "AT", "CH"]
+exclude_cities = ["Genf", "Genève", "Geneva", "Lausanne", "Neuchâtel", "Neuenburg", "Sion", "Sitten", "Lugano", "Bellinzona", "Locarno", "Montreux", "Vevey", "Yverdon", "Nyon", "Morges", "Martigny", "Delémont", "La Chaux-de-Fonds", "Fribourg", "Tessin", "Ticino", "Vaud"]

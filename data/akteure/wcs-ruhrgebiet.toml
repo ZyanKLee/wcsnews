@@ -1,0 +1,8 @@
+name = "West Coast Swing Ruhrgebiet"
+region = "Ruhrgebiet"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCnfcfLSbQuwLPBqvLUR7-EA"
+lang = "de"

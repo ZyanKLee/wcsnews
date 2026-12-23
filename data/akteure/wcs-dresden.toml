@@ -1,0 +1,9 @@
+name = "West Coast Swing Dresden"
+region = "Dresden"
+
+[[address]]
+key = "blog"
+type = "feed"
+url = "https://dresden.network/@WCS_Dresden.rss"
+kind = "news"
+lang = "de"

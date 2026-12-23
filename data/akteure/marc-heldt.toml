@@ -1,0 +1,10 @@
+name = "Marc Heldt"
+listed = true
+region = "Düsseldorf"
+kind = "dancer"
+description = "Master Instructor und ADTV-Ausbilder aus Düsseldorf, US-Open-Champion. Gibt Workshops zu Technik, Partnerarbeit und musikalischer Interpretation."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/wcs.marc/"

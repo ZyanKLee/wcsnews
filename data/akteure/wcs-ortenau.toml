@@ -1,0 +1,18 @@
+name = "WCS Ortenau"
+listed = true
+region = "Ortenau"
+kind = "community"
+description = "West-Coast-Swing-Initiative in der Ortenau (seit 2023) mit Terminen, Workshops und einem Blog."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://wcs-ortenau.de/"
+
+[[address]]
+key = "blog"
+type = "feed"
+url = "https://wcs-ortenau.de/blog"
+kind = "news"
+lang = "de"
+scrape = "articles"

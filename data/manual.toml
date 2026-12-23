@@ -5,6 +5,7 @@
 # url    = "https://www.instagram.com/reel/XXXXXXXX/"
 # title  = "Schöner Musicality-Moment"
 # source = "Instagram @name"      # optional
+# actor  = "wcs-stuttgart"        # optional, statt source: Kennung eines Akteurs aus data/akteure/
 # kind   = "short"                # short (Standard), video oder news
 # date   = 2026-12-18             # Datum des Beitrags
 # note   = "Warum sehenswert"     # optional

@@ -1,0 +1,10 @@
+name = "Lea Hörner"
+listed = true
+region = "Nürnberg"
+kind = "dancer"
+description = "ADTV-Tanzlehrerin aus Nürnberg, tanzt in der WSDC-Division All-Star. Gibt Workshops mit Schwerpunkt auf klarer Kommunikation, Struktur und kreativer Freiheit im Social Dance."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/lea_hoerner"

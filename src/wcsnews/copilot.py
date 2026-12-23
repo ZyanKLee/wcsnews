@@ -23,7 +23,7 @@ from .review import Review
 TIMEOUT_SECONDS = 300
 REASON_MAX = 300
 BATCH, SHORT_TEXT = 40, 300  # so viele kurze Texte (Termintitel) je Frage, längere (Team-Seiten) einzeln
-EDITABLE = ("kind", "name", "url", "youtube", "region", "lang", "description", "site_kind", "feed")
+EDITABLE = ("kind", "name", "url", "youtube", "region", "lang", "description", "site_kind", "feed", "actor")
 
 JUDGE_TASK = """\
 Du prüfst einen Fund für eine Sammlung rund um West Coast Swing (Tanz) für Tanzende aus Deutschland, Österreich
@@ -102,7 +102,8 @@ Der Eintrag und die Texte:
 REVISE_TASK = f"""\
 Der Inhaber einer Sammlung hat zu einem Fund einen Kommentar geschrieben. Übersetze ihn in Änderungen an den Feldern
 des Funds. Erlaubte Felder: kind (youtube, blog (auch Microblog), podcast, community, calendar), name, url, youtube (Kanal-ID), region, lang,
-description, site_kind (community = Gruppe, club = Verein, dancer, event, info), feed. Ändere nur, was der Kommentar verlangt. Verlangt er
+description, site_kind (community = Gruppe, club = Verein, dancer, event, info), feed, actor (zu welchem
+Akteur der Sammlung die Adresse gehört: sein Name, oder "" für einen neuen, eigenen Eintrag). Ändere nur, was der Kommentar verlangt. Verlangt er
 nichts Änderbares, antworte mit leerem "changes". Eine Frage oder ein Prüfauftrag ist keine Änderung.
 kind "calendar" verlangt die Adresse einer iCal-Datei. Setze es nur, wenn der Kommentar eine solche nennt, nicht
 schon, wenn er sagt, ein Event gehöre in die Termine. Nennt der Kommentar ein Profil (Instagram, YouTube, Website),

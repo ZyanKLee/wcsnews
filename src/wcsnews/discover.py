@@ -17,7 +17,6 @@ import base64
 import html
 import json
 import re
-import tomllib
 from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -29,7 +28,7 @@ from urllib.parse import parse_qs, quote, urljoin, urlsplit
 import httpx
 
 from . import candidates as cands
-from . import community
+from .actors import Actors, host_of
 from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, mentions, one_line, person_ids
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
@@ -56,14 +55,6 @@ class Page:
     text: str = ""
     links: list[tuple[str, str]] = field(default_factory=list)  # (Adresse, Linktext)
     calendars: list[str] = field(default_factory=list)  # verlinkte iCal-Adressen
-
-
-def host_of(url: str) -> str:
-    host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
-    try:
-        return host.encode("idna").decode()  # tanzschule-münchen.de und die xn--Form sind dieselbe Adresse
-    except UnicodeError:
-        return host
 
 
 def site_root(url: str) -> str:
@@ -229,7 +220,7 @@ def event_hosts(events: list[dict], skip_hosts: list[str]) -> dict[str, dict]:
 def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str], gaps: bool) -> Iterator[Candidate]:
     """Veranstalter aus den Terminen. gaps=True: nur solche in Städten ohne Community-Eintrag."""
     events = json.loads((data / "events.json").read_text(encoding="utf-8"))["events"] if (data / "events.json").exists() else []
-    covered = {normalize_city(s["region"]) for s in community.load_sites(data / "community.toml")}
+    covered = {normalize_city(s["region"]) for s in Actors(data).collection()}
     hosts, known = event_hosts(events, skip_hosts), known_hosts(data)
     ranked = sorted(hosts.items(), key=lambda item: -item[1]["count"])
     for host, entry in ranked:
@@ -249,7 +240,7 @@ def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: l
     """Links auf den Seiten der bekannten Quellen. channels=True: YouTube-Kanäle, sonst Seiten, die nach West Coast
     Swing aussehen."""
     known = known_hosts(data)
-    pages = [s["url"] for s in community.load_sites(data / "community.toml")]
+    pages = [s["url"] for s in Actors(data).collection()]
     seen_channels, seen_hosts = set(), set()
     for url in pages:
         page = read_page(client, url)
@@ -384,7 +375,7 @@ def notices(client: httpx.Client, data: Path) -> list[Notice]:
         when = f"{date.fromisoformat(e['day']):%d.%m.%Y}" + (f", {e['city']}" if e.get("city") else "")
         found.setdefault(e["title"], Notice(e["title"], f"Angekündigt in „{e['title']}“ ({when})", e["url"]))
     teams = []
-    for site in community.load_sites(data / "community.toml"):
+    for site in Actors(data).collection():
         page = read_page(client, site["url"]) if site["kind"] in {"community", "club"} else None
         if page is None:
             continue
@@ -693,7 +684,7 @@ def gap_cities(data: Path, skip_hosts: list[str]) -> list[str]:
     """Städte mit Terminen, aber ohne Community-Eintrag, die mit den meisten Terminen zuerst."""
     path = data / "events.json"
     events = json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []
-    covered = {normalize_city(s["region"]) for s in community.load_sites(data / "community.toml")}
+    covered = {normalize_city(s["region"]) for s in Actors(data).collection()}
     counts = Counter(normalize_city(e["city"]) for e in events if e.get("city"))
     return [city for city, _ in counts.most_common() if city not in covered]
 
@@ -856,7 +847,8 @@ class Probe:
         events = json.loads(path.read_text(encoding="utf-8"))["events"] if path.exists() else []
         mine = [e for e in events if host_of(e["url"]) == host_of(c.url)]
         if mine:
-            shown = " · ".join(f"{e['title']} ({date.fromisoformat(e['day']):%d.%m.%Y}, über {e['source']})" for e in mine[:3])
+            actors = Actors(self.data)
+            shown = " · ".join(f"{e['title']} ({date.fromisoformat(e['day']):%d.%m.%Y}, über {actors.name(e.get('actor', ''), e.get('source', ''))})" for e in mine[:3])
             lines = [f"Unter „Termine“ {'steht 1 Termin' if len(mine) == 1 else f'stehen {len(mine)} Termine'} mit Link auf diese Seite: {shown}"]
         else:
             lines = ["Unter „Termine“ steht in den nächsten Monaten kein Termin mit Link auf diese Seite. "

@@ -1,7 +1,6 @@
 import json
 import shutil
 import subprocess
-import tomllib
 from datetime import timedelta
 from pathlib import Path
 
@@ -12,6 +11,7 @@ from tests.test_candidates import TODAY
 from tests.test_discover import rss
 from wcsnews import cleanup as k
 from wcsnews import community
+from wcsnews.actors import Actors
 from wcsnews.candidates import Git, GitHub
 
 REAL_DATA = Path(__file__).parent.parent / "data"
@@ -20,21 +20,25 @@ SOURCE = {"name": "Alt", "kind": "news", "url": FEED}
 LONG_AGO = TODAY - timedelta(days=500)
 
 
+NEW_FEED, CALENDAR = "https://neu.example/feed", "https://kal.example/c.ics"
+TYPES = {"seite": 'type = "page"', "blog": 'type = "feed"\nkind = "news"', "kalender": 'type = "calendar"\nrole = "local"\nformat = "ical"'}
+
+
+def write(folder, name, listed="", **addresses):
+    blocks = [f'[[address]]\nkey = "{key}"\n{TYPES[key]}\nurl = "{url}"\n' for key, url in addresses.items()]
+    (folder / "akteure" / f"{name}.toml").write_text(f'name = "{name.title()}"\n{listed}\n' + "\n".join(blocks), encoding="utf-8")
+
+
 @pytest.fixture
 def data(tmp_path):
     folder = tmp_path / "data"
     folder.mkdir()
     shutil.copy(REAL_DATA / "event-types.toml", folder)
     (folder / "items.json").write_text('{"items": []}', encoding="utf-8")
-    (folder / "sources.toml").write_text(
-        '# Kopf\n\n[[source]]\nname = "Alt"\nkind = "news"\nurl = "https://alt.example/feed"\n\n# Gehört zu Neu\n'
-        '[[source]]\nname = "Neu"\nkind = "news"\nurl = "https://neu.example/feed"\n', encoding="utf-8")
-    (folder / "community.toml").write_text(
-        '[[site]]\nname = "Alt"\nurl = "https://alt.example/"\nregion = "Köln"\nkind = "community"\n'
-        'feed = "https://alt.example/feed"  # Blog\n', encoding="utf-8")
-    (folder / "calendars.toml").write_text(
-        '[[calendar]]\nname = "Kal"\nrole = "local"\nformat = "ical"\nurl = "https://kal.example/c.ics"\nregion = "Köln"\n',
-        encoding="utf-8")
+    (folder / "akteure").mkdir()
+    write(folder, "alt", listed='listed = true\nregion = "Köln"\nkind = "community"\ndescription = "Gruppe."', seite="https://alt.example/", blog=FEED)
+    write(folder, "neu", blog=NEW_FEED)
+    write(folder, "kal", listed='region = "Köln"', kalender=CALENDAR)
     return folder
 
 
@@ -69,7 +73,7 @@ def test_unreachable_right_now_is_no_reason_but_a_month_is(data):
     status = data / "source-status.json"
     community.record_status(status, {FEED: False}, TODAY - timedelta(days=30))
     community.record_status(status, {FEED: False, "https://neu.example/feed": False}, TODAY)
-    found = k.find(client({}), data, [SOURCE, {"name": "Neu", "kind": "news", "url": "https://neu.example/feed"}], TODAY)
+    found = k.find(client({}), data, TODAY)
     assert [(f.name, f.reason) for f in found] == [("Alt", f"antwortet seit {TODAY - timedelta(days=30)} nicht")]
 
 
@@ -83,30 +87,22 @@ def test_record_status_keeps_other_addresses(tmp_path):
 
 def test_calendar_without_upcoming_events(data):
     url = "https://kal.example/c.ics"
-    assert k.find(client({url: ical(TODAY + timedelta(days=5))}), data, [], TODAY) == []
-    [found] = k.find(client({url: ical(LONG_AGO)}), data, [], TODAY)
+    assert k.find(client({url: ical(TODAY + timedelta(days=5))}), data, TODAY) == []
+    [found] = k.find(client({url: ical(LONG_AGO)}), data, TODAY)
     assert found.what == "calendar"
-    assert k.find(client({url: b"<html>Wartung</html>"}), data, [], TODAY)  # leerer Kalender, der Inhaber entscheidet
+    assert k.find(client({url: b"<html>Wartung</html>"}), data, TODAY)  # leerer Kalender, der Inhaber entscheidet
 
 
 # --- Entfernen ---
 
 
-@pytest.mark.parametrize("name,table", [("sources.toml", "source"), ("community.toml", "site"), ("calendars.toml", "calendar")])
-def test_every_real_block_can_be_removed_cleanly(name, table):
-    text = (REAL_DATA / name).read_text(encoding="utf-8")
-    entries = tomllib.loads(text)[table]
-    for index in range(len(entries)):
-        left = tomllib.loads(k.remove_block(text, table, index)).get(table, [])
-        assert left == entries[:index] + entries[index + 1:]
+@pytest.mark.parametrize("address,effect", [("blog", "übrigen Adressen bleiben"), ("seite", "verlässt er die Sammlung")])
+def test_the_pr_says_what_follows(data, address, effect):
+    assert effect in k.consequence(Actors(data), k.Finding("source", "Alt", FEED, "still", "alt", address))
 
 
-def test_removing_a_source_keeps_the_site_and_foreign_comments(data):
-    k.remove(data, k.Finding("source", "Alt", FEED, "still"))
-    text = (data / "sources.toml").read_text(encoding="utf-8")
-    assert "Alt" not in text and "# Gehört zu Neu\n[[source]]" in text and text.startswith("# Kopf")
-    [site] = community.load_sites(data / "community.toml")
-    assert site["name"] == "Alt" and "feed" not in site
+def test_the_last_address_deletes_the_actor(data):
+    assert "ganz gelöscht" in k.consequence(Actors(data), k.Finding("source", "Neu", NEW_FEED, "still", "neu", "blog"))
 
 
 # --- Der Lauf ---
@@ -141,9 +137,20 @@ def test_closed_pr_means_keep_for_a_while():
     assert not k.already_proposed([old_pr(k.Finding("source", "Alt", "https://andere.example/", ""))], f, TODAY)
 
 
+def test_a_renamed_source_stays_kept():
+    before, after = (k.Finding("source", name, FEED, "still", actor, "blog") for name, actor in (("Alt", ""), ("Ganz neu", "alt")))
+    assert k.already_proposed([old_pr(before)], after, TODAY)
+
+
+def test_one_pr_at_a_time_per_actor(data):
+    f = k.Finding("source", "Alt", FEED, "still", "alt", "blog")
+    page = k.Finding("site", "Alt", "https://alt.example/", "stumm", "alt", "seite")
+    assert k.waits_for_other([old_pr(f, state="open")], page) and not k.waits_for_other([old_pr(f)], page)
+
+
 def test_run_checks_nothing_when_enough_prs_are_open(data):
     prs = [old_pr(k.Finding("source", str(n), str(n), ""), state="open") for n in range(k.MAX_OPEN)]
-    log = k.run(FakeGitHub(prs), None, data, None, [SOURCE], TODAY)
+    log = k.run(FakeGitHub(prs), None, data, None, TODAY)
     assert "entfällt" in log[0]
 
 
@@ -160,14 +167,14 @@ def test_each_finding_gets_its_own_branch_from_main(data, monkeypatch):
     git("add", "data")
     git("commit", "-qm", "Anfang")
     monkeypatch.chdir(repo)
-    neu = {"name": "Neu", "kind": "news", "url": "https://neu.example/feed"}
     old = rss(last=LONG_AGO)
-    http = client({FEED: old, neu["url"]: old, "https://kal.example/c.ics": ical(TODAY + timedelta(days=5))})
+    http = client({FEED: old, NEW_FEED: old, "https://kal.example/c.ics": ical(TODAY + timedelta(days=5))})
     gh = FakeGitHub()
-    k.run(gh, Git(), data, http, [SOURCE, neu], TODAY)
+    k.run(gh, Git(), data, http, TODAY)
     assert len(gh.created) == 2 and git("status", "--porcelain", "data") == ""
-    left = [[s["name"] for s in tomllib.loads(git("show", f"{head}:data/sources.toml"))["source"]] for head, _ in gh.created]
-    assert left == [["Neu"], ["Alt"]]
+    left = [git("ls-tree", "-r", "--name-only", head, "data/akteure").split() for head, _ in gh.created]
+    assert left == [[f"data/akteure/{n}.toml" for n in names] for names in (["alt", "kal", "neu"], ["alt", "kal"])]
+    assert FEED not in git("show", f"{gh.created[0][0]}:data/akteure/alt.toml")
     assert git("ls-remote", "origin").count("refs/heads/aufraeumen/") == 2
 
 

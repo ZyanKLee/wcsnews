@@ -1,0 +1,10 @@
+name = "Your Dance Buddy"
+listed = true
+region = "International"
+kind = "info"
+description = "Festivals und Weekender weltweit, mit Filtern nach Region und Größe und Erfahrungsberichten von Teilnehmenden."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://www.yourdancebuddy.com/events"

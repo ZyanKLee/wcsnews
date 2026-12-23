@@ -1,0 +1,10 @@
+name = "Hep Cat Club"
+region = "Augsburg"
+note = "Tanzstudio, zeigt auch andere Swing-Tänze, darum keywords."
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCwJsacQBL2HsVMNvJ9gxl7w"
+lang = "en"
+keywords = ["west coast", "wcs", "westie"]

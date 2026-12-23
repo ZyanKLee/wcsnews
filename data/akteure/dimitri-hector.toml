@@ -1,0 +1,8 @@
+name = "Dimitri Hector"
+note = "Steht mit deutscher Flagge in der WSDC-Rangliste, tanzt aber viel im Ausland."
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCUZX6UsICzHLbQPaHccmZTw"
+lang = "en"

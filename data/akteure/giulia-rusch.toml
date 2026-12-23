@@ -1,0 +1,16 @@
+name = "Giulia Rusch"
+listed = true
+region = "Düsseldorf"
+kind = "dancer"
+description = "Tanzt, unterrichtet, judget und legt auf, national und international. Mit Werdegang, Turnierergebnissen und Kontakt."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://www.giuls.de/"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UC_1EcXAkgR_mDE1dfDT2W3g"
+lang = "en"

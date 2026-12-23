@@ -2,22 +2,20 @@
 
 Lokale Kalender gelten immer. Sammelquellen ("fallback") füllen nur Lücken: Ihre Termine
 fallen weg, wenn sie nahe einer Stadt liegen, für die ein lokaler Kalender Termine führt.
-Siehe data/calendars.toml.
+Die Kalender stehen bei ihren Akteuren, siehe actors.py.
 """
 
 import json
 import math
 import re
-import tomllib
+from dataclasses import replace
 from datetime import date, datetime, timedelta
-from pathlib import Path
 
 from .event_types import EventTypes
 from .geo import city_of
 from .ical import LOCAL, Event, parse_ical
 
 DEFAULT_COVER_KM = 25
-FORMATS = {"ical", "fomo", "weekenders"}
 # Diese Wörter verraten nicht, ob zwei Titel denselben Termin meinen
 COMMON_WORDS = {
     "west", "coast", "swing", "wcs", "party", "social", "workshop", "festival", "weekend",
@@ -25,19 +23,12 @@ COMMON_WORDS = {
 }  # fmt: skip
 
 
-def load_calendars(path: Path) -> list[dict]:
-    calendars = tomllib.loads(Path(path).read_text(encoding="utf-8")).get("calendar", [])
-    for c in calendars:
-        if c.get("role") not in {"local", "fallback"} or c.get("format") not in FORMATS:
-            raise ValueError(f"{path}: role oder format bei {c.get('name')} ungültig")
-        if not c["url"].startswith("https://"):
-            raise ValueError(f"{path}: nur https-Adressen, {c['name']}")
-        if c["role"] == "local" and not c.get("region"):
-            raise ValueError(f"{path}: {c['name']} braucht eine region")
-    return calendars
-
-
 def parse(calendar: dict, body: str, types: EventTypes, today: date) -> list[Event]:
+    """Die Termine eines Kalenders, mit Verweis auf seinen Akteur."""
+    return [replace(e, actor=calendar.get("actor", ""), address=calendar.get("address", "")) for e in _read(calendar, body, types, today)]
+
+
+def _read(calendar: dict, body: str, types: EventTypes, today: date) -> list[Event]:
     if calendar["format"] == "ical":
         return parse_ical(
             body,
@@ -159,22 +150,22 @@ def _without_duplicates(events: list[Event]) -> list[Event]:
     """Doppelte Termine aus mehreren Quellen: der erste gewinnt."""
     kept: list[Event] = []
     for event in events:
-        if not any(same_event(event, k) and event.source != k.source for k in kept):
+        if not any(same_event(event, k) and event.origin != k.origin for k in kept):
             kept.append(event)
     return kept
 
 
-def merge(local: list[Event], fallback: list[Event], cover_km: dict[str, float], own: list[Event] = ()) -> list[Event]:
+def merge(local: list[Event], fallback: list[Event], cover_km: dict[tuple[str, str], float], own: list[Event] = ()) -> list[Event]:
     """Lokale Termine plus die Termine der Sammelquellen, die in keiner abgedeckten Gegend liegen.
-    Doppelte Termine aus mehreren Quellen erscheinen einmal, der Kalender weiter oben in
-    calendars.toml gewinnt.
+    Doppelte Termine aus mehreren Quellen erscheinen einmal, der frühere in
+    Actors.calendars gewinnt.
 
     own: von Hand eingetragene Termine. Sie gewinnen gegen Doppelte, decken aber keine Gegend ab.
-    cover_km: Umkreis je lokalem Kalender (Name der Quelle). Termine ohne Koordinaten können
+    cover_km: Umkreis je lokalem Kalender (Event.origin). Termine ohne Koordinaten können
     nicht verglichen werden: Sie bleiben nur, wenn ihre Stadt in keinem lokalen Termin vorkommt.
     """
     covered = {
-        (e.lat, e.lon, cover_km.get(e.source, DEFAULT_COVER_KM))
+        (e.lat, e.lon, cover_km.get(e.origin, DEFAULT_COVER_KM))
         for e in local
         if e.lat is not None
     }
@@ -190,4 +181,4 @@ def merge(local: list[Event], fallback: list[Event], cover_km: dict[str, float],
     return _without_duplicates([*own] + local + [e for e in fallback if not is_covered(e)])
 
 
-__all__ = ["LOCAL", "load_calendars", "merge", "parse", "same_event"]
+__all__ = ["LOCAL", "merge", "parse", "same_event"]

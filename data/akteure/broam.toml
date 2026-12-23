@@ -1,0 +1,10 @@
+name = "Broam – Der Podcast der WCS Community"
+
+[[address]]
+key = "podcast"
+type = "feed"
+url = "https://api.riverside.com/hosting/DTwE7KVy.rss"
+kind = "podcast"
+lang = "de"
+episode_page = "https://www.podcast.de/podcast/3737884/archiv"
+episode_url = "https://www.podcast.de/podcast/3737884/broam-der-podcast-der-wcs-community#{guid}"

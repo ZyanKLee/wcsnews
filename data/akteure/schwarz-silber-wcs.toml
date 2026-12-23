@@ -1,0 +1,10 @@
+name = "Schwarz-Silber e.V. – West Coast Swing"
+listed = true
+region = "Frankfurt"
+kind = "club"
+description = "Trainingsgruppen und Veranstaltungen der West-Coast-Swing-Abteilung eines Frankfurter Tanzsportvereins."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://schwarz-silber.de/westcoast-swing/"
