@@ -33,6 +33,8 @@ MAX_OPEN = 5
 # Wie viele Kandidaten ein Lauf je freiem Platz prüfen darf, bevor er aufgibt, und wie viele insgesamt.
 # Schätzung: Von etwa fünf geprüften Funden besteht einer. Nach den ersten Läufen anhand der Zahlen anpassen.
 CHECKS_PER_SLOT, MAX_CHECKS = 5, 30
+NAME_FACT = "Name"  # Hinweis auf der Karte
+LONG_NAME = 40  # darüber steckt meist ein Slogan darin
 MAX_MORE = 10  # weitere Adressen je Fund
 LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
 # Art des Kandidaten -> Anzeigename
@@ -431,6 +433,8 @@ def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN, review:
     if c.actor and (before := Memory(data).rejections(c.actor)):
         shown = " · ".join(f"{r.get('url') or r['id']}" + (f" ({r['reason']})" if r.get("reason") else "") for r in before)
         c = replace(c, facts={**c.facts, "Schon abgelehnt": f"bei diesem Akteur: {shown}"})
+    if len(c.name) > LONG_NAME and NAME_FACT not in c.facts:
+        c = replace(c, facts={**c.facts, NAME_FACT: "bitte prüfen, er ist lang und enthält vielleicht einen Slogan"})
     issue = gh.create_issue(issue_title(c), issue_body(c, actors.get(c.actor)))
     return Outcome("issue", f"Issue #{issue['number']} angelegt: {c.name}")
 
@@ -510,8 +514,8 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
             if found := with_actor(actors, replace(c, **changes, actor=None)).actor:
                 changes = {**changes, "actor": found}
         new = validate(replace(c, **changes))
-        if "description" in changes:  # der Hinweis „bitte prüfen“ ist erledigt
-            new = replace(new, facts={k: v for k, v in new.facts.items() if k != "Beschreibung"})
+        done = {fact for name, fact in (("description", "Beschreibung"), ("name", NAME_FACT)) if name in changes}
+        new = replace(new, facts={k: v for k, v in new.facts.items() if k not in done})  # diese Hinweise sind erledigt
         if (identities(new) - identities(c)) & known_identities(data):
             raise ValueError("Die neue Adresse ist schon bekannt oder abgelehnt")
         if probe:

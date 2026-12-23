@@ -82,6 +82,28 @@ def test_generic_titles_fall_back(title, expected):
     assert d.site_name(d.Page(url="https://neu.example/", title=title)) == expected
 
 
+@pytest.mark.parametrize("name,url,expected", [
+    ("Westie Community finde dein nächstes West Coast Swing / WCS Event!", "https://westiecommunity.de/", "Westie Community"),
+    ("West Coast Swing Linz – tanz mit uns", "https://www.wcs-linz.at/", "West Coast Swing Linz"),
+    ("Swing Linz e. V. – tanz mit uns", "https://swinglinz.at/", "Swing Linz e. V."),
+    ("Tanzen München: jeden Tag", "https://tanzen-muenchen.de/", "Tanzen München"),
+    ("Tanzen München: jeden Tag", "https://tanzen-münchen.de/", "Tanzen München"),
+    ("FOMO.dance – nichts verpassen", "https://fomo.dance/", "FOMO.dance"),
+    ("Broam – Der Podcast", "https://broam.de/", "Broam"),
+    ("Swing Club Wien", "https://swing.at/", "Swing Club Wien"),  # ein Wort allein belegt nichts
+    ("Tanz mit uns bei Swing Linz", "https://swinglinz.at/", "Tanz mit uns bei Swing Linz"),  # nur der Anfang zählt
+    ("West Coast Swing Karlsruhe e.V.", "https://www.wcs-ka.de/", "West Coast Swing Karlsruhe e.V."),
+])
+def test_name_ends_where_the_domain_ends(name, url, expected):
+    assert d.site_name(d.Page(url=url, site_name=name)) == expected
+
+
+def test_card_tells_what_was_cut_from_the_name():
+    http = client({"https://neueseite.example/": page(site_name="Neue Seite für alle in Linz", body="Linz")})
+    got = d.site_candidate(http, "https://neueseite.example/", PLACES, "Test")
+    assert got.name == "Neue Seite" and got.facts["Name"] == "gekürzt aus „Neue Seite für alle in Linz“"
+
+
 def test_site_candidate_kinds_and_feed_check():
     feed = "https://neu.example/feed.xml"
     ok = client({"https://neu.example/": page(title="WCS Leipzig", feed=feed, body="Tanzen in Leipzig"), feed: rss()})

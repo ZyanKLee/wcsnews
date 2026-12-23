@@ -118,7 +118,37 @@ def shown_host(url: str) -> str:
         return host_of(url)
 
 
+def _squeezed(text: str, umlauts: bool = False) -> str:
+    """Nur Buchstaben und Ziffern, zum Vergleich mit der Domain: „West Coast Swing Linz“ und „wcs-linz“ sind gleich."""
+    text = text.lower().replace("ß", "ss")
+    if umlauts:
+        text = text.translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue"}))
+    return re.sub(r"[^a-z0-9]", "", fold(text)).replace("westcoastswing", "wcs")
+
+
+def without_slogan(name: str, url: str) -> str:
+    """Ergeben die ersten Wörter des Namens die Domain, endet er dort: „Westie Community finde dein Event!“ heißt auf
+    westiecommunity.de „Westie Community“. Ein „e.V.“ bleibt. Ein einzelnes Wort muss ein Satzzeichen vom Rest trennen,
+    sonst würde aus „Swing Club Wien“ auf swing.at „Swing“."""
+    host = shown_host(url)
+    domains = {_squeezed(h, umlauts) for h in (host, host.rpartition(".")[0]) for umlauts in (False, True)} - {""}
+    ends = []
+    for count, word in enumerate(re.finditer(r"\w+", name), 1):
+        start, rest = name[:word.end()], name[word.end():]
+        if {_squeezed(start), _squeezed(start, umlauts=True)} & domains and (count > 1 or re.match(r"\s*[|:,!]|\s+[–—-]\s", rest)):
+            ends.append(word.end())
+    if not ends:
+        return name
+    club = re.match(r"\s*e\.\s?V\.", name[ends[-1]:])
+    return name[:ends[-1] + (club.end() if club else 0)].strip()
+
+
 def site_name(page: Page) -> str:
+    return without_slogan(full_name(page), page.url)
+
+
+def full_name(page: Page) -> str:
+    """Wie sich die Seite selbst nennt, mitsamt Slogan."""
     if page.site_name and not _generic(page.site_name):
         return page.site_name
     parts = [p.strip() for p in re.split(r"\s+[|–—-]\s+|\s*[|–—]\s*", page.title) if p.strip()]
@@ -160,9 +190,10 @@ def site_candidate(client: httpx.Client, url: str, places: set[str], origin: str
         return None
     region = region or find_place(f"{page.title} {page.description} {page.text[:5000]}", places)
     page.feed = "" if shared else working_feed(client, page.feed, site_name(page))
-    base = dict(name=(label if shared else site_name(page))[:80], lang=page.lang or "de",
-                description=page.description[:200],
-                facts={"Fundort": origin} | ({EVENTS_FACT: events} if events else {}))
+    name, full = (label, label) if shared else (site_name(page), full_name(page))
+    base = dict(name=name[:80], lang=page.lang or "de", description=page.description[:200],
+                facts={"Fundort": origin} | ({cands.NAME_FACT: f"gekürzt aus „{full}“"} if name != full else {})
+                | ({EVENTS_FACT: events} if events else {}))
     if site_kind == "community" and is_club(page, base["name"]):
         site_kind = "club"
     if region:
@@ -251,7 +282,7 @@ def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: l
                 if not channels or href in seen_channels:
                     continue
                 seen_channels.add(href)
-                if found := youtube_candidate(client, href, f"Verlinkt von {page.site_name or site_name(page)}"):
+                if found := youtube_candidate(client, href, f"Verlinkt von {site_name(page)}"):
                     yield found
                 continue
             host = host_of(href)
@@ -260,7 +291,7 @@ def from_links(client: httpx.Client, data: Path, places: set[str], skip_hosts: l
             if not WCS.search(f"{host} {label}"):  # nicht die ganze Adresse: Verweise tragen oft den Namen der Quelle
                 continue
             seen_hosts.add(host)
-            if found := site_candidate(client, href, places, f"Verlinkt von {page.site_name or site_name(page)}", label=label):
+            if found := site_candidate(client, href, places, f"Verlinkt von {site_name(page)}", label=label):
                 yield found
 
 
@@ -639,7 +670,9 @@ def from_blogs(client: httpx.Client, data: Path) -> Iterator[Candidate]:
         seen.add(host)
         page = read_page(client, site_root(url.replace("http://", "https://", 1)))
         if page and (feed := working_feed(client, page.feed, site_name(page))):
-            if c := _medium(client, "blog", site_name(page), feed, origin, page.description):
+            name, full = site_name(page), full_name(page)
+            cut = {cands.NAME_FACT: f"gekürzt aus „{full}“"} if name != full else {}
+            if c := _medium(client, "blog", name, feed, origin, page.description, **cut):
                 yield c
 
 
