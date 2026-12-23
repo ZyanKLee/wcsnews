@@ -34,6 +34,7 @@ MAX_OPEN = 5
 # Schätzung: Von etwa fünf geprüften Funden besteht einer. Nach den ersten Läufen anhand der Zahlen anpassen.
 CHECKS_PER_SLOT, MAX_CHECKS = 5, 30
 NAME_FACT = "Name"  # Hinweis auf der Karte
+SCOPE_FACT = "Art und Ort"  # Hinweis auf der Karte
 LONG_NAME = 40  # darüber steckt meist ein Slogan darin
 MAX_MORE = 10  # weitere Adressen je Fund
 LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
@@ -524,7 +525,7 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
             if found := with_actor(actors, replace(c, **changes, actor=None)).actor:
                 changes = {**changes, "actor": found}
         new = validate(replace(c, **changes))
-        done = {fact for name, fact in (("description", "Beschreibung"), ("name", NAME_FACT)) if name in changes}
+        done = {fact for name, fact in (("description", "Beschreibung"), ("name", NAME_FACT), ("region", SCOPE_FACT), ("site_kind", SCOPE_FACT)) if name in changes}
         new = replace(new, facts={k: v for k, v in new.facts.items() if k not in done})  # diese Hinweise sind erledigt
         if (identities(new) - identities(c)) & known_identities(data):
             raise ValueError("Die neue Adresse ist schon bekannt oder abgelehnt")

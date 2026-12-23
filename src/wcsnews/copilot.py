@@ -102,7 +102,7 @@ Der Eintrag und die Texte:
 REVISE_TASK = f"""\
 Der Inhaber einer Sammlung hat zu einem Fund einen Kommentar geschrieben. Übersetze ihn in Änderungen an den Feldern
 des Funds. Erlaubte Felder: kind (youtube, blog (auch Microblog), podcast, community, calendar), name, url, youtube (Kanal-ID), region, lang,
-description, site_kind (community = Gruppe, club = Verein, dancer, event, info), feed, actor (zu welchem
+description, site_kind (community = Gruppe, club = Verein, dancer, event = Festival, info = Kalender oder Verzeichnis), feed, actor (zu welchem
 Akteur der Sammlung die Adresse gehört: sein Name, oder "" für einen neuen, eigenen Eintrag),
 more (Liste weiterer Adressen: Website und Profile auf Instagram, Facebook, YouTube, TikTok). Ändere nur, was der Kommentar verlangt. Verlangt er
 nichts Änderbares, antworte mit leerem "changes". Eine Frage oder ein Prüfauftrag ist keine Änderung.

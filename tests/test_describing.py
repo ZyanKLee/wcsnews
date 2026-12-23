@@ -112,3 +112,10 @@ def test_long_name_asks_for_a_check_until_it_is_changed(data):
     assert "| Name | bitte prüfen" in long and "| Name |" not in short
     after = comment_event(issue_for(c.read_marker(long)), "Name ist Tanzen am Fluss", FakeReviser({"name": "Tanzen am Fluss"}), data)[0]
     assert "| Name |" not in after.updated[0][2]
+
+
+@pytest.mark.parametrize("change", [{"region": "Oberösterreich"}, {"site_kind": "info"}])
+def test_question_about_kind_and_place_ends_with_the_answer(data, change):
+    issue = issue_for(site(url="https://kalender.example/", facts={"Art und Ort": "bitte prüfen"}))
+    after = comment_event(issue, "ist ein Kalender", FakeReviser(change), data)[0]
+    assert "| Art und Ort |" in issue["body"] and "| Art und Ort |" not in after.updated[0][2]

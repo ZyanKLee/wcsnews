@@ -149,6 +149,21 @@ def test_festival_hosts_become_event_sites(data):
     assert found.site_kind == "event"
 
 
+def test_one_festival_does_not_make_a_calendar_a_festival_and_the_card_asks(data):
+    url = "https://kalender.example/"
+    write_events(data, [("Party", url, "Linz", "party"), ("Social", url, "Linz", "party"), ("Fest", url, "Leipzig", "festival")])
+    [found] = d.from_events(client({url: page(body="x")}), data, PLACES, [], gaps=True)
+    assert (found.site_kind, found.region) == ("community", "Linz")
+    assert found.facts["Art und Ort"].endswith("mehrere Städte: Linz (2), Leipzig (1)")
+
+
+def test_festivals_need_half_of_the_dates_and_one_city_raises_no_question(data):
+    url = "https://halb.example/"
+    write_events(data, [("Party", url, "Linz", "party"), ("Fest", url, "Linz", "festival")])
+    [found] = d.from_events(client({url: page(body="x")}), data, PLACES, [], gaps=True)
+    assert found.site_kind == "event" and "Art und Ort" not in found.facts
+
+
 def test_idn_hosts_are_the_same_host():
     assert d.host_of("https://www.tanzschule-münchen.de/x") == d.host_of("https://xn--tanzschule-mnchen-e3b.de/")
 
