@@ -186,6 +186,8 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 1. **Lücken:** Veranstalter aus den Terminen in Städten ohne Community-Eintrag, dann eine Websuche („West Coast Swing“ + Stadt).
 2. **Graph:** Links auf den Seiten der Community-Sammlung, vor allem YouTube-Kanäle und Seiten, die nach West Coast Swing aussehen.
 3. **Verzeichnisse:** die übrigen Veranstalter aus den Terminen (FOMO.dance, Weekenders, lokale Kalender).
+   Als Festival gilt ein Veranstalter, wenn mindestens die Hälfte seiner Termine Festivals sind. Verteilen sie sich auf mehrere
+   Städte, bittet die Karte, Art und Ort zu prüfen: Vielleicht ist die Seite ein Kalender.
 4. **Suche:** YouTube-Kanäle und allgemeine Websuche. Die Websuche ist die schwächste Quelle (Bing-Webseite, ohne Schlüssel); nur Treffer, die nach West Coast Swing aussehen, kommen weiter.
 5. **Tanzende:** Copilot liest Namen aus den Titeln der Termine und von den Team-Seiten der Gruppen und Vereine in der
    Sammlung, nur von Personen, die dort öffentlich als Lehrkraft, DJ oder Judge angekündigt sind. Dazu kommen die Profis mit Heimat im DACH-Raum

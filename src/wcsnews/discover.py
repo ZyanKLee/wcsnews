@@ -232,17 +232,17 @@ def known_hosts(data: Path) -> set[str]:
 
 
 def event_hosts(events: list[dict], skip_hosts: list[str]) -> dict[str, dict]:
-    """Veranstalter aus den Terminen: Host -> Anzahl, häufigste Stadt, ob Festivals darunter sind."""
+    """Veranstalter aus den Terminen: Host -> Anzahl, Städte, Zahl der Festivals, Titel."""
     found: dict[str, dict] = {}
     for e in events:
         url = e.get("url", "")
         if not url.startswith("https://") or is_skipped(url, skip_hosts):
             continue
-        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festival": False, "titles": []})
+        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festivals": 0, "titles": []})
         entry["count"] += 1
         if e["title"] not in entry["titles"]:
             entry["titles"].append(e["title"])
-        entry["festival"] |= e.get("type") == "festival"
+        entry["festivals"] += e.get("type") == "festival"
         if e.get("city"):
             entry["cities"][normalize_city(e["city"])] += 1
     return found
@@ -262,7 +262,10 @@ def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: 
         origin = f"{entry['count']} Termine in den Kalendern" + (f", in {city} noch keine Community" if is_gap else "")
         titles = sorted(entry["titles"], key=lambda t: not WCS.search(t))[:3]  # solche mit WCS im Titel zuerst
         found = site_candidate(client, f"https://{host}/", places, origin, region=city, events=" · ".join(titles),
-                               site_kind="event" if entry["festival"] else "community")
+                               site_kind="event" if entry["festivals"] * 2 >= entry["count"] else "community")
+        if found and len(entry["cities"]) > 1:  # vielleicht ein Kalender für eine ganze Gegend
+            spread = ", ".join(f"{name} ({n})" for name, n in entry["cities"].most_common(5))
+            found.facts[cands.SCOPE_FACT] = f"bitte prüfen, die Termine verteilen sich auf mehrere Städte: {spread}"
         if found:
             yield found
 
