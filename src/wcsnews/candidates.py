@@ -343,7 +343,13 @@ class GitHub:
         self._call("PATCH", f"/issues/{number}", json={"state": "closed", "state_reason": "not_planned"})
 
     def create_pr(self, head: str, base: str, title: str, body: str) -> dict:
-        return self._call("POST", "/pulls", json={"head": head, "base": base, "title": title, "body": body})
+        """Legt den Pull Request an und startet seine Tests, denn für den Automaten täte GitHub das nicht von selbst."""
+        pr = self._call("POST", "/pulls", json={"head": head, "base": base, "title": title, "body": body})
+        try:
+            self._call("POST", "/actions/workflows/tests.yml/dispatches", json={"ref": head})
+        except httpx.HTTPError as error:  # der Pull Request steht, daran soll die Antwort nicht scheitern
+            print(f"::warning::Tests für {head} nicht gestartet: {one_line(str(error))}")
+        return pr
 
 
 class Git:
@@ -380,7 +386,11 @@ class Git:
             except subprocess.CalledProcessError:
                 if attempt == 2:
                     raise
-                self.run("pull", "--rebase")
+                try:
+                    self.run("pull", "--rebase")
+                except subprocess.CalledProcessError:
+                    self.run("rebase", "--abort")  # sonst scheitert auch das Nachholen (answer_all) im selben Lauf
+                    raise
 
 
 # --- Ablauf -----------------------------------------------------------------------------------
