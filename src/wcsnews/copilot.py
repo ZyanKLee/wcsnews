@@ -16,7 +16,7 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import asdict
 
-from .candidates import Candidate, ReviewerUnavailable, one_line
+from .candidates import Candidate, ReviewerUnavailable, mentions, one_line
 from .community import KIND_LABELS
 from .review import Review
 
@@ -198,7 +198,7 @@ class Copilot:
         return one_line(text), [q for q in quotes if isinstance(q, str)]
 
     def people(self, texts: list[str]) -> list[tuple[str, int, str]]:
-        """(Name, Nummer des Textes, Rolle), je Text, der den Namen wörtlich nennt. Welche das sind, sucht der Code:
+        """(Name, Nummer des Textes, Rolle), je Text, der den Namen nennt. Welche das sind, sucht der Code:
         Bei hundert Texten verzählt sich ein Modell leicht. Erfundene Namen fallen so weg."""
         short, found = [t for t in texts if len(t) <= SHORT_TEXT], []
         batches = [short[n : n + BATCH] for n in range(0, len(short), BATCH)] + [[t] for t in texts if len(t) > SHORT_TEXT]
@@ -212,8 +212,8 @@ class Copilot:
             name = one_line(str(p.get("name", "")), 80) if isinstance(p, dict) else ""
             if len(name.split()) > 1:
                 roles.setdefault(name, str(p.get("role", "")))
-        people = [(name, n, role) for name, role in roles.items() for n, text in enumerate(flat) if name in text]
+        people = [(name, n, role) for name, role in roles.items() for n, text in enumerate(flat) if mentions(text, name)]
         print(f"Copilot nennt in {len(texts)} Texten {len(roles)} Personen: {', '.join(roles) or '–'}")
         if missing := roles.keys() - {name for name, _, _ in people}:
-            print(f"Nicht wörtlich im Text und darum übergangen: {', '.join(sorted(missing))}")
+            print(f"In keinem Text gefunden und darum übergangen: {', '.join(sorted(missing))}")
         return people

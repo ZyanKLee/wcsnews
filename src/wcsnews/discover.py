@@ -30,7 +30,7 @@ import httpx
 
 from . import candidates as cands
 from . import community
-from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, one_line, person_ids
+from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, mentions, one_line, person_ids
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
 from .geo import normalize_city
 from .review import (
@@ -499,8 +499,7 @@ def staff_links(client: httpx.Client, data: Path) -> list[ProfileLink]:
 
 def personal(links: list[ProfileLink], names: list[str]) -> list[ProfileLink]:
     """Folgt ein Link auf eine Aufzählung von drei und mehr Personen, gehört er dem Festival, nicht einer von ihnen."""
-    folded = {fold(n) for n in names}
-    return [replace(link, before="") if sum(n in fold(link.before) for n in folded) > 2 else link for link in links]
+    return [replace(link, before="") if sum(mentions(link.before, n) for n in set(names)) > 2 else link for link in links]
 
 
 def find_profile(client: httpx.Client, name: str, pages: list[str], sites: list[str], staff: list[ProfileLink]) -> tuple[str, list[str]]:
@@ -522,7 +521,7 @@ def find_profile(client: httpx.Client, name: str, pages: list[str], sites: list[
     on_own_site = links_of_site(client, own, CONTACT_LINK) if own and not profile_url(own) else []
     sure = [link for link in staff if named(link)]
     on_pages = Counter((host_of(page), url) for page, url in {(link.page, link.url) for link in staff})
-    near = [link for link in staff if fold(name) in fold(link.before)
+    near = [link for link in staff if mentions(link.before, name)
             and on_pages[host_of(link.page), link.url] == 1]  # auf mehreren Seiten verlinkt: das Konto des Festivals
     profile = own or (sure[0].url if sure else "") or _own_channel(client, name, words)
     maybe = {link.url: f"{link.url} (von {host_of(link.page)})" for link in reversed([*on_own_site, *sure, *near]) if link.url != profile}
@@ -558,7 +557,7 @@ def from_people(client: httpx.Client, data: Path, people: People | None) -> Iter
         by_name.setdefault(min(person_ids(name)), (name, role, []))[2].append(texts[source])
     for ident, pro in pros.items():
         where = by_name.setdefault(ident, (pro.name, "", []))[2]  # Namen aus dem Verzeichnis findet der Code selbst in den Texten
-        where += [n for n in texts if fold(pro.name) in fold(n.text) and n not in where]
+        where += [n for n in texts if mentions(n.text, pro.name) and n not in where]
     staff: list[ProfileLink] | None = None
     without_profile = []
     for ident, (name, role, where) in sorted(by_name.items(), key=lambda item: -len(item[1][2])):
