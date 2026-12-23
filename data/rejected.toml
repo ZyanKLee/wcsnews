@@ -275,3 +275,9 @@ name = "Westiecommunity"
 url = "https://namensschild.westiecommunity.de/"
 reason = "Die Seite ist hauptsächlich ein kommerzieller Namensschild-Konfigurator mit Warenkorb und Bestellfunktion, keine inhaltliche Szene- oder Gruppenseite."
 date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCY2T5pj_FVmfNu9BhkRGIww"
+name = "Nerdy WCS"
+reason = "aus den USA"
+date = "2026-12-23"
