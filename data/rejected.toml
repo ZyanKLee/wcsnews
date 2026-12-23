@@ -336,3 +336,21 @@ name = "Mia Primavera"
 url = "https://www.instagram.com/mia_primavera_wcs/"
 reason = "ist aus den USA"
 date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UC9OoL52MdYtkqAuM0S4sDhQ"
+name = "Tanzschule Tanzraum"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCpbiG9KT_l-lwrB5zIvP5_A"
+name = "V shoot photo"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-23"
+
+[[rejected]]
+id = "youtube:UCs9i_iUEMv5ZSqUvt-9tOew"
+name = "Benji's Adventures"
+reason = "Der Kanal handelt von Planet-Coaster- und Zoo-Spielen; West Coast Swing oder ein Bezug zum deutschsprachigen Raum sind nicht belegt."
+date = "2026-12-23"
