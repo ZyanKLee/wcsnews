@@ -261,3 +261,10 @@ id = "youtube:UCj0txYsfVr71bkXAjVWb6NQ"
 name = "West Coast Swing"
 reason = "Der Kanal zeigt internationale Wettbewerbe und Showtänze; ein Bezug zu Tanzenden oder Gruppen im deutschsprachigen Raum ist nicht belegt."
 date = "2026-12-23"
+
+[[rejected]]
+id = "person:emeline-rochefeuille"
+name = "Emeline Rochefeuille"
+url = "https://youtube.com/@EmelineRochefeuille"
+reason = "Emeline ist Französin"
+date = "2026-12-23"
