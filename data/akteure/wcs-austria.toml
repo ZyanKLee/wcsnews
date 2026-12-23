@@ -1,0 +1,15 @@
+name = "West Coast Swing Austria"
+listed = true
+region = "Wien"
+kind = "community"
+description = "Welcome to West Coast Swing Austria! Join us on an exciting journey through the world of West Coast Swing, where rhythm meets freedom! Whether you're a beginner looking to learn the basics or an expe"
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://www.wcsaustria.com/"
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/westcoastswingaustria"
