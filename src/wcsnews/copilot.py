@@ -16,8 +16,8 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import asdict
 
+from .actors import KIND_LABELS
 from .candidates import Candidate, ReviewerUnavailable, mentions, one_line
-from .community import KIND_LABELS
 from .review import Review
 
 TIMEOUT_SECONDS = 300

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from .community import KIND_LABELS
+from .actors import KIND_LABELS
 from .event_types import EventTypes, load_event_types
 from .model import KINDS, Item
 

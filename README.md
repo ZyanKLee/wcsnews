@@ -38,7 +38,7 @@ von der Seite.
 ## Community-Sammlung
 
 In der Sammlung stehen die Akteure mit `listed = true`. Der Lauf prüft bei jedem Durchgang, ob ihre Seiten antworten, und
-schreibt das Ergebnis in `data/community-status.json` und meldet Seiten, die nicht antworten, als Warnung im Lauf. Auf der Website erscheint davon nichts.
+vermerkt in `data/status.json`, welche seit wann nicht antworten, und meldet sie als Warnung im Lauf. Auf der Website erscheint davon nichts.
 
 ## Termine
 
@@ -89,7 +89,8 @@ wenn man sie öffnet.
 ## Akteure
 
 Wer etwas veröffentlicht, ob Person, Paar oder Gruppe, hat eine Datei in `data/akteure/`. Darin stehen alle seine
-Adressen. Der Dateiname ist die Kennung. `uv run wcsnews actors` listet alle auf, `uv run wcsnews check-data` prüft sie.
+Adressen. Der Dateiname ist die Kennung. `uv run wcsnews actors` listet alle auf, `uv run wcsnews actors wcs-linz` zeigt
+alles über einen: Adressen, seit wann sie stumm sind, was abgelehnt und was behalten wurde. `uv run wcsnews check-data` prüft sie.
 
 ```toml
 name = "WCS Linz"
@@ -213,10 +214,11 @@ Beitrag, über 40 % Werbung in den letzten 20 Beiträgen, Kalender ohne kommende
 
 - **Merge** entfernt die Adresse und ihre Beiträge, die übrigen bleiben. Ohne Seite und Profil verlässt der Akteur die
   Sammlung, ohne jede Adresse wird er gelöscht. Der Pull Request nennt die Folge.
-- **Schließen ohne Merge** behält die Adresse. Der Aufräumer fragt frühestens nach 180 Tagen wieder.
+- **Schließen ohne Merge** behält die Adresse. Der Automat vermerkt den Tag als `kept` an der Adresse und fragt frühestens
+  nach 180 Tagen wieder. Wer früher gefragt werden will, löscht das Feld.
 
 Antwortet eine Quelle nur vorübergehend nicht, geschieht nichts. Seit wann sie stumm ist, vermerkt der tägliche Lauf
-in `data/source-status.json`. `uv run wcsnews cleanup --dry-run` zeigt ohne Folgen, was auffällt.
+in `data/status.json`. `uv run wcsnews cleanup --dry-run` zeigt ohne Folgen, was auffällt.
 
 ## Lokal ausprobieren
 

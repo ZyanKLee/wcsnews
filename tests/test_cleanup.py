@@ -1,4 +1,3 @@
-import json
 import shutil
 import subprocess
 from datetime import timedelta
@@ -7,12 +6,12 @@ from pathlib import Path
 import httpx
 import pytest
 
-from tests.test_candidates import TODAY
+from tests.test_candidates import FakeGit, TODAY
 from tests.test_discover import rss
 from wcsnews import cleanup as k
-from wcsnews import community
 from wcsnews.actors import Actors
 from wcsnews.candidates import Git, GitHub
+from wcsnews.memory import Memory
 
 REAL_DATA = Path(__file__).parent.parent / "data"
 FEED = "https://alt.example/feed"
@@ -70,19 +69,11 @@ def test_source_reason(feed, last, expected):
 
 def test_unreachable_right_now_is_no_reason_but_a_month_is(data):
     assert k.source_reason(client({}), SOURCE, LONG_AGO, TODAY) == ""
-    status = data / "source-status.json"
-    community.record_status(status, {FEED: False}, TODAY - timedelta(days=30))
-    community.record_status(status, {FEED: False, "https://neu.example/feed": False}, TODAY)
+    alt, neu = Actors(data).feeds()
+    Memory(data).record([(alt, False)], TODAY - timedelta(days=30))
+    Memory(data).record([(alt, False), (neu, False)], TODAY)
     found = k.find(client({}), data, TODAY)
     assert [(f.name, f.reason) for f in found] == [("Alt", f"antwortet seit {TODAY - timedelta(days=30)} nicht")]
-
-
-def test_record_status_keeps_other_addresses(tmp_path):
-    path = tmp_path / "s.json"
-    community.record_status(path, {"a": False}, LONG_AGO)
-    community.record_status(path, {"b": True}, TODAY)
-    status = json.loads(path.read_text())
-    assert status["a"]["down_since"] == LONG_AGO.isoformat() and status["b"]["down_since"] is None
 
 
 def test_calendar_without_upcoming_events(data):
@@ -115,8 +106,11 @@ class FakeGitHub:
     def default_branch(self):
         return "main"
 
-    def cleanup_prs(self, prefix):
-        return self.prs
+    def open_cleanup_prs(self, prefix):
+        return [p for p in self.prs if p["state"] == "open"]
+
+    def declined_cleanup_prs(self, prefix):
+        return [p for p in self.prs if p["state"] == "closed" and not p["merged_at"]]
 
     def create_pr(self, head, base, title, body):
         self.created.append((head, title))
@@ -128,24 +122,39 @@ def old_pr(finding, state="closed", merged=None, closed=TODAY):
             "closed_at": None if state == "open" else f"{closed.isoformat()}T10:00:00Z"}
 
 
-def test_closed_pr_means_keep_for_a_while():
-    f = k.Finding("source", "Alt", FEED, "still")
-    assert k.already_proposed([old_pr(f, state="open")], f, TODAY)
-    assert k.already_proposed([old_pr(f)], f, TODAY)
-    assert not k.already_proposed([old_pr(f, closed=TODAY - timedelta(days=k.KEEP_DAYS))], f, TODAY)
-    assert not k.already_proposed([old_pr(f, merged="2026-12-01T00:00:00Z")], f, TODAY)
-    assert not k.already_proposed([old_pr(k.Finding("source", "Alt", "https://andere.example/", ""))], f, TODAY)
+def alt_feed(name="Alt", actor="alt"):
+    return k.Finding("source", name, FEED, "still", actor, "blog")
 
 
-def test_a_renamed_source_stays_kept():
-    before, after = (k.Finding("source", name, FEED, "still", actor, "blog") for name, actor in (("Alt", ""), ("Ganz neu", "alt")))
-    assert k.already_proposed([old_pr(before)], after, TODAY)
+def test_closing_the_pr_is_remembered_at_the_address_even_after_a_rename(data):
+    git, gh = FakeGit(), FakeGitHub([old_pr(alt_feed("Früher", "frueher"))])
+    assert k.record_kept(gh, git, data, TODAY) == ["Behalten: Alt, blog"]
+    assert git.calls == [("push-main", "Behalten: Alt, blog", "main")]
+    assert k.is_kept(Actors(data), alt_feed(), TODAY + timedelta(days=k.KEEP_DAYS - 1))
+    assert not k.is_kept(Actors(data), alt_feed(), TODAY + timedelta(days=k.KEEP_DAYS))
+    assert k.record_kept(gh, git, data, TODAY) == [] and len(git.calls) == 1  # nur einmal
+
+
+@pytest.mark.parametrize("pr", [
+    old_pr(alt_feed(), merged="2026-12-01T00:00:00Z"), old_pr(alt_feed(), state="open"),
+    old_pr(alt_feed(), closed=TODAY - timedelta(days=k.LOOK_BACK_DAYS + 1)),  # wer kept löscht, bekommt es nicht zurück
+    old_pr(k.Finding("source", "Alt", "https://andere.example/", ""))])
+def test_other_prs_say_nothing_about_keeping(data, pr):
+    assert k.record_kept(FakeGitHub([pr]), None, data, TODAY) == []
+
+
+def test_a_kept_source_is_not_proposed(data):
+    old = rss(last=LONG_AGO)
+    http = client({FEED: old, NEW_FEED: rss(), CALENDAR: ical(TODAY + timedelta(days=5))})
+    log = k.run(FakeGitHub([old_pr(alt_feed())]), FakeGit(), data, http, TODAY)
+    assert log == ["Behalten: Alt, blog", "Soll bleiben: Alt", "1 Adressen auffällig."]
 
 
 def test_one_pr_at_a_time_per_actor(data):
     f = k.Finding("source", "Alt", FEED, "still", "alt", "blog")
     page = k.Finding("site", "Alt", "https://alt.example/", "stumm", "alt", "seite")
-    assert k.waits_for_other([old_pr(f, state="open")], page) and not k.waits_for_other([old_pr(f)], page)
+    assert k.waits_for_other([old_pr(f, state="open")], page) and k.waits_for_other([old_pr(alt_feed("Früher", "frueher"), state="open")], f)
+    assert not k.waits_for_other([], page)
 
 
 def test_run_checks_nothing_when_enough_prs_are_open(data):
@@ -178,8 +187,8 @@ def test_each_finding_gets_its_own_branch_from_main(data, monkeypatch):
     assert git("ls-remote", "origin").count("refs/heads/aufraeumen/") == 2
 
 
-def test_cleanup_prs_reads_all_pages():
-    pages = {"1": [{"head": {"ref": "aufraeumen/a"}}, {"head": {"ref": "kandidat/1"}}], "2": [{"head": {"ref": "aufraeumen/b"}}]}
-    http = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(
-        lambda r: httpx.Response(200, json=pages.get(r.url.params["page"], []))))
-    assert len(GitHub("o/r", "t", http).cleanup_prs("aufraeumen/")) == 2
+def test_cleanup_prs_are_told_apart():
+    pulls = [{"head": {"ref": "aufraeumen/a"}, "merged_at": None}, {"head": {"ref": "kandidat/1"}, "merged_at": None},
+             {"head": {"ref": "aufraeumen/b"}, "merged_at": "2026-12-01"}]
+    http = httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(lambda r: httpx.Response(200, json=pulls)))
+    assert [p["head"]["ref"] for p in GitHub("o/r", "t", http).declined_cleanup_prs("aufraeumen/")] == ["aufraeumen/a"]

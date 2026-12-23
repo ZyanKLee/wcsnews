@@ -4,6 +4,7 @@
 #
 # [[rejected]]
 # id     = "example.org/blog"     # Kanal-ID (youtube:UC…) oder Adresse ohne https://www.
+# actor  = "beispiel"             # optional: Kennung des Akteurs, dessen übrige Adressen bleiben
 # name   = "Beispiel"
 # url    = "https://example.org/blog"
 # reason = "überwiegend Werbung"  # optional
@@ -11,6 +12,7 @@
 
 [[rejected]]
 id = "hepcatclub.com"
+actor = "hep-cat-club"
 name = "Hep Cat Club"
 url = "https://hepcatclub.com/"
 reason = "Die Angaben beschreiben eine Tanzschule, die hauptsächlich ihre vielfältigen Tanzkurse bewirbt."
@@ -73,6 +75,7 @@ date = "2026-12-22"
 
 [[rejected]]
 id = "swingtzerland.com/en"
+actor = "swingtzerland"
 name = "Swingtzerland"
 url = "https://swingtzerland.com/en/"
 reason = "kommerzielles event"

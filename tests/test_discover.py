@@ -10,6 +10,7 @@ import pytest
 
 from tests.test_candidates import FakeGit, FakeGitHub, TODAY, issue_for  # noqa: F401
 from wcsnews import candidates as c
+from wcsnews.memory import Memory
 from wcsnews import discover as d
 from wcsnews.actors import Actor, Actors, address_for
 
@@ -229,7 +230,7 @@ def test_run_gives_up_after_budget_and_publishes_rejections_once(data):
     log = d.run(gh, git, data, client(routes), None, TODAY)
     assert "Geprüft 5:" in log[-1] and "5 abgelehnt" in log[-1]
     assert len([x for x in git.calls if x[0] == "push-main"]) == 1
-    assert len([r for r in c.load_rejected(data / "rejected.toml") if "Werbung" in r["reason"]]) == 5
+    assert len([r for r in Memory(data).rejections() if "Werbung" in r["reason"]]) == 5
 
 
 def test_run_survives_site_that_redirects_to_http(data):

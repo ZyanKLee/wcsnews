@@ -4,8 +4,8 @@
   Schließen ohne Merge behält sie; der Aufräumer fragt frühestens nach KEEP_DAYS wieder.
 
 Gründe: seit DOWN_DAYS nicht erreichbar, seit einem Jahr kein Beitrag, überwiegend Werbung, Kalender ohne Termine.
-Antwortet eine Quelle nur gerade nicht, geschieht nichts. Wie lange sie schon stumm ist, merken sich die täglichen
-Läufe in source-status.json und community-status.json.
+Antwortet eine Quelle nur gerade nicht, geschieht nichts. Wie lange sie schon stumm ist, weiß das
+Gedächtnis (memory.py).
 """
 
 import hashlib
@@ -16,18 +16,19 @@ from pathlib import Path
 
 import httpx
 
-from . import community
 from .actors import Actors
 from .calendars import parse
 from .candidates import one_line
 from .event_types import load_event_types
 from .feeds import ADVERTISING, SourceUnavailable, TemporaryFailure, feed_url, fetch_source, slugify
 from .ical import upcoming
+from .memory import Memory
 from .review import ACTIVE_DAYS, MIN_SAMPLE, REJECT_ABOVE, SAMPLE
 from .store import ItemStore
 
 DOWN_DAYS = 30
 KEEP_DAYS = 180
+LOOK_BACK_DAYS = 14  # so lange zurück holt ein Lauf Entscheidungen nach, die der Workflow verpasst hat
 MAX_OPEN = 3  # so viele Aufräum-PRs sind höchstens gleichzeitig offen
 PREFIX = "aufraeumen/"
 
@@ -54,8 +55,8 @@ class Finding:
 # --- Finden -----------------------------------------------------------------------------------
 
 
-def down_reason(status: dict, url: str, today: date) -> str:
-    since = status.get(url, {}).get("down_since")
+def down_reason(memory: Memory, address: dict, today: date) -> str:
+    since = memory.silent_since(address)
     if since and (today - date.fromisoformat(since)).days >= DOWN_DAYS:
         return f"antwortet seit {since} nicht"
     return ""
@@ -91,8 +92,7 @@ def calendar_reason(client: httpx.Client, calendar: dict, types, today: date) ->
 
 def find(client: httpx.Client, data: Path, today: date) -> list[Finding]:
     actors = Actors(data)
-    source_status = community.load_status(data / "source-status.json")
-    site_status = community.load_status(data / "community-status.json")
+    memory = Memory(data)
     last: dict[tuple[str, str], date] = {}
     for item in ItemStore(data / "items.json").load():
         origin = (item.actor, item.address)
@@ -104,14 +104,14 @@ def find(client: httpx.Client, data: Path, today: date) -> list[Finding]:
             found.append(Finding(what, address["name"], url, reason, address["actor"], address["address"]))
 
     for page in actors.pages():
-        note("site", page, page["url"], down_reason(site_status, page["url"], today))
+        note("site", page, page["url"], down_reason(memory, page, today))
     for source in actors.feeds():
         url = feed_url(source)
-        note("source", source, url, down_reason(source_status, url, today)
+        note("source", source, url, down_reason(memory, source, today)
              or source_reason(client, source, last.get((source["actor"], source["address"])), today))
     types = load_event_types(data / "event-types.toml")
     for calendar in actors.calendars():
-        note("calendar", calendar, calendar["url"], down_reason(source_status, calendar["url"], today)
+        note("calendar", calendar, calendar["url"], down_reason(memory, calendar, today)
              or calendar_reason(client, calendar, types, today))
     return found
 
@@ -119,23 +119,39 @@ def find(client: httpx.Client, data: Path, today: date) -> list[Finding]:
 # --- Der Lauf ---------------------------------------------------------------------------------
 
 
-def already_proposed(prs: list[dict], f: Finding, today: date) -> bool:
-    """Liegt schon ein PR vor, oder hat der Inhaber einen vor Kurzem ohne Merge geschlossen?"""
-    branch = re.compile(rf"{re.escape(PREFIX)}.*-{f.mark}-\d{{4}}-\d\d-\d\d")  # der Name davor darf sich ändern
-    for pr in prs:
-        if not branch.fullmatch(pr["head"]["ref"]):
+def _branch_of(mark: str) -> re.Pattern:
+    return re.compile(rf"{re.escape(PREFIX)}.*-{mark}-\d{{4}}-\d\d-\d\d")  # der Name davor darf sich ändern
+
+
+def is_kept(actors: Actors, f: Finding, today: date) -> bool:
+    kept = next(a.fields.get("kept") for a in actors.get(f.actor).addresses if a.key == f.address)
+    return bool(kept) and today - date.fromisoformat(kept) < timedelta(days=KEEP_DAYS)
+
+
+def record_kept(gh, git, data: Path, today: date) -> list[str]:
+    """Trägt ein, welche Adressen der Inhaber behalten will: Er hat ihren PR ohne Merge geschlossen. Läuft nach jedem
+    Schließen und vor jedem Aufräumen, denn GitHub verwirft wartende Läufe, wenn mehrere zugleich anstehen."""
+    actors, log = Actors(data), []
+    addresses = ([("site", a, a["url"]) for a in actors.pages()] + [("source", a, feed_url(a)) for a in actors.feeds()]
+                 + [("calendar", a, a["url"]) for a in actors.calendars()])
+    for pr in gh.declined_cleanup_prs(PREFIX):
+        closed = date.fromisoformat(pr["closed_at"][:10])
+        if (today - closed).days > LOOK_BACK_DAYS:
             continue
-        if pr["state"] == "open":
-            return True
-        if not pr.get("merged_at") and today - date.fromisoformat(pr["closed_at"][:10]) < timedelta(days=KEEP_DAYS):
-            return True
-    return False
+        for what, a, url in addresses:
+            f = Finding(what, a["name"], url, "", a["actor"], a["address"])
+            if _branch_of(f.mark).fullmatch(pr["head"]["ref"]) and a.get("kept", "") < closed.isoformat():
+                actors.keep(f.actor, f.address, closed)
+                log.append(f"Behalten: {f.name}, {f.address}")
+    if log:
+        git.publish_main(log[0] if len(log) == 1 else f"Behalten: {len(log)} Adressen", gh.default_branch())
+    return log
 
 
 def waits_for_other(prs: list[dict], f: Finding) -> bool:
     """Liegt zum selben Akteur schon ein PR? Zwei zugleich änderten dieselbe Datei, und der zweite kennte die Folge nicht."""
     branch = re.compile(rf"{re.escape(PREFIX + f.actor)}-[0-9a-f]{{8}}-\d{{4}}-\d\d-\d\d")
-    return any(pr["state"] == "open" and branch.fullmatch(pr["head"]["ref"]) for pr in prs)
+    return any(branch.fullmatch(pr["head"]["ref"]) or _branch_of(f.mark).fullmatch(pr["head"]["ref"]) for pr in prs)
 
 
 EFFECT = {
@@ -161,19 +177,20 @@ def pr_body(f: Finding, effect: str) -> str:
 
 
 def run(gh, git, data: Path, client: httpx.Client, today: date) -> list[str]:
-    prs = gh.cleanup_prs(PREFIX)
-    slots = MAX_OPEN - sum(pr["state"] == "open" for pr in prs)
+    kept = record_kept(gh, git, data, today)
+    prs = gh.open_cleanup_prs(PREFIX)
+    slots = MAX_OPEN - len(prs)
     if slots <= 0:
-        return [f"{MAX_OPEN} Aufräum-PRs warten schon, die Prüfung entfällt."]
-    log, main = [], gh.default_branch()
+        return [*kept, f"{MAX_OPEN} Aufräum-PRs warten schon, die Prüfung entfällt."]
+    log, main = kept, gh.default_branch()
     busy: set[str] = set()  # Akteure, für die dieser Lauf schon einen PR anlegt
     findings = find(client, data, today)
     for f in findings:
-        if already_proposed(prs, f, today):
-            log.append(f"Schon vorgeschlagen oder behalten: {f.name}")
+        if is_kept(Actors(data), f, today):
+            log.append(f"Soll bleiben: {f.name}")
             continue
         if f.actor in busy or waits_for_other(prs, f):
-            log.append(f"Zum selben Akteur liegt schon ein PR, wartet: {f.name} ({f.reason})")
+            log.append(f"Zu diesem Akteur liegt schon ein PR, wartet: {f.name} ({f.reason})")
             continue
         if slots == 0:
             log.append(f"Kein Platz mehr, wartet auf den nächsten Lauf: {f.name} ({f.reason})")
