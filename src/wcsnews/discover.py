@@ -28,12 +28,13 @@ from urllib.parse import parse_qs, quote, urljoin, urlsplit
 import httpx
 
 from . import candidates as cands
-from .actors import LOGIN_WALL, Actors, host_of
+from .actors import COMMON_WORDS, LOGIN_WALL, Actors, host_of, slug_for
 from .candidates import Candidate, Outcome, ReviewerUnavailable, fold, is_person, mentions, one_line, person_ids
 from .feeds import SourceUnavailable, TemporaryFailure, fetch_source
-from .geo import normalize_city
+from .geo import COUNTRIES, STATES, normalize_city
 from .review import (
-    ACTIVE_DAYS, CHALLENGE, COUNTRY_WORDS, EVENTS_FACT, GERMAN_SHARE, WCS, _strip, check, find_place, german_share, load_blocklist, load_places,
+    ACTIVE_DAYS, CHALLENGE, COUNTRY_WORDS, EVENTS_FACT, GERMAN_SHARE, WCS, _strip, check, find_place, german_share, load_blocklist,
+    load_places,
 )
 
 ICAL_LINK = re.compile(r"^webcals?://|^https://[^#]*(\.ics\b|[?&/]ical\b)", re.IGNORECASE)
@@ -232,20 +233,54 @@ def known_hosts(data: Path) -> set[str]:
 
 
 def event_hosts(events: list[dict], skip_hosts: list[str]) -> dict[str, dict]:
-    """Veranstalter aus den Terminen: Host -> Anzahl, Städte, Zahl der Festivals, Titel."""
+    """Veranstalter aus den Terminen: Host -> Anzahl, Städte, Titel, mehrtägige Events als (Titel, Stadt)."""
     found: dict[str, dict] = {}
     for e in events:
         url = e.get("url", "")
         if not url.startswith("https://") or is_skipped(url, skip_hosts):
             continue
-        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festivals": 0, "titles": []})
+        entry = found.setdefault(host_of(url), {"cities": Counter(), "count": 0, "festivals": [], "titles": []})
         entry["count"] += 1
         if e["title"] not in entry["titles"]:
             entry["titles"].append(e["title"])
-        entry["festivals"] += e.get("type") == "festival"
+        if e.get("type") == "festival" or e.get("end_day", "") > e["day"]:
+            entry["festivals"].append((e["title"], e.get("city", "")))
         if e.get("city"):
             entry["cities"][normalize_city(e["city"])] += 1
     return found
+
+
+def is_named_after(site: str, title: str, city: str) -> bool:
+    """Trägt die Seite (Name und Domain) den Namen dieses Events? Allerweltswörter und die Stadt belegen nichts."""
+    site = _squeezed(site)
+    words = {w for w in slug_for(title).split("-") if len(w) > 3 and not w.isdigit()} - COMMON_WORDS - set(slug_for(city).split("-"))
+    if not words:  # „WCS Festival“ auf wcs-festival.de
+        name = re.sub(r"\d", "", _squeezed(title))
+        return len(name) > 3 and name in site
+    return sum(w in site for w in words) * 2 >= len(words)
+
+
+def kind_by_events(entry: dict, site: str) -> str:
+    """info: ein Kalender. Die Seite listet Termine aus mindestens drei Städten, und keine stellt mehr als die Hälfte, oder
+    verschiedene Festivals aus mehreren Städten. event: Sie gehört zu einem Festival oder mehrtägigen Event und heißt
+    wie dieses. Sonst leer."""
+    cities, festivals = entry["cities"], entry["festivals"]
+    mostly_festivals = len(festivals) * 2 >= entry["count"]
+    if len(cities) > 2 and max(cities.values()) * 2 <= cities.total():
+        return "info"
+    if mostly_festivals and len({title for title, _ in festivals}) > 1 and len({city for _, city in festivals if city}) > 1:
+        return "info"
+    return "event" if mostly_festivals and any(is_named_after(site, title, city) for title, city in festivals) else ""
+
+
+def calendar_region(name: str, description: str, places: set[str]) -> str:
+    """Ein Kalender ist überregional, außer er nennt selbst genau ein Land oder eine Gegend oder trägt eine Stadt im Namen."""
+    areas = {a for a in STATES | COUNTRIES | {"ruhrgebiet"} if len(a) > 3}  # ohne Kürzel, sonst zählte das „de“ aus beispiel.de
+    text = re.sub(r"\bNRW\b", "Nordrhein-Westfalen", f"{name} {description}")
+    named = {w.lower(): w for w in re.findall(r"[\w-]+", text) if w.lower() in areas}
+    if len(named) == 1 and not named.keys() & {"deutschland", "germany"}:
+        return next(iter(named.values()))
+    return "" if named else find_place(name, places)
 
 
 def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: list[str], gaps: bool) -> Iterator[Candidate]:
@@ -261,11 +296,10 @@ def from_events(client: httpx.Client, data: Path, places: set[str], skip_hosts: 
             continue
         origin = f"{entry['count']} Termine in den Kalendern" + (f", in {city} noch keine Community" if is_gap else "")
         titles = sorted(entry["titles"], key=lambda t: not WCS.search(t))[:3]  # solche mit WCS im Titel zuerst
-        found = site_candidate(client, f"https://{host}/", places, origin, region=city, events=" · ".join(titles),
-                               site_kind="event" if entry["festivals"] * 2 >= entry["count"] else "community")
-        if found and len(entry["cities"]) > 1:  # vielleicht ein Kalender für eine ganze Gegend
-            spread = ", ".join(f"{name} ({n})" for name, n in entry["cities"].most_common(5))
-            found.facts[cands.SCOPE_FACT] = f"bitte prüfen, die Termine verteilen sich auf mehrere Städte: {spread}"
+        found = site_candidate(client, f"https://{host}/", places, origin, region=city, events=" · ".join(titles))
+        if found and found.kind == "community" and (kind := kind_by_events(entry, f"{found.name} {shown_host(found.url)}")):
+            region = calendar_region(found.name, found.description, places) or "Überregional" if kind == "info" else found.region
+            found = replace(found, site_kind=kind, region=region)
         if found:
             yield found
 
