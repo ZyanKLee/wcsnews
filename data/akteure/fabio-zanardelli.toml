@@ -1,0 +1,25 @@
+name = "Fabio Zanardelli"
+listed = true
+region = "Berlin"
+kind = "dancer"
+description = "ADTV-Tanzlehrer und WCS-Trainer aus Berlin mit Hip-Hop-, Urban- und Contemporary-Erfahrung. An der Tanzschule weRK36 finden nahezu täglich Kurse von Beginner bis Advanced statt."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://fabiozanardellidance.de/"
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/fabio_zanardelli/"
+
+[[address]]
+key = "facebook"
+type = "profile"
+url = "https://www.facebook.com/share/1ACdoMNk9d/"
+
+[[address]]
+key = "profil"
+type = "profile"
+url = "https://youtube.com/@fabiodancewcs"
