@@ -130,7 +130,7 @@ approve pull requests*. `uv run wcsnews check-data` prüft alle Quelldateien.
 
 ### Der Entdecker
 
-`.github/workflows/discover.yml` läuft dienstags früh (und auf Knopfdruck) und sucht neue Quellen, ohne Zugangsschlüssel:
+`.github/workflows/discover.yml` läuft dienstags und freitags früh, oft mit Verspätung (und auf Knopfdruck), und sucht neue Quellen, ohne Zugangsschlüssel:
 
 1. **Lücken:** Veranstalter aus den Terminen in Städten ohne Community-Eintrag, dann eine Websuche („West Coast Swing“ + Stadt).
 2. **Graph:** Links auf den Seiten der Community-Sammlung, vor allem YouTube-Kanäle und Seiten, die nach West Coast Swing aussehen.

@@ -247,3 +247,20 @@ def test_only_one_new_card_without_profile_at_a_time(data):
     assert sum("Zurückgestellt" in line for line in log) == 2
     again = d.run(gh, FakeGit(), data, crew_world(data, *CREW[:3]), None, TODAY, names(*CREW[:3]))
     assert len([i for i in gh.issues if i["title"].startswith("Tanzende")]) == 1 and "0 Issues" in again[-1]
+
+
+@pytest.mark.parametrize("text, name, expected", [
+    ("ERIKA UND TOM LABUDE Trainer", "Erika Labude", True),
+    ("ERIKA UND TOM LABUDE Trainer", "Tom Labude", True),
+    ("Workshop mit Anna & Bernd Muster", "Anna Muster", True),
+    ("Workshop mit Anna Beispiel & Bernd Muster", "Anna Muster", False),  # Anna hat einen eigenen Nachnamen
+    ("Hanna und Bernd Muster", "Anna Muster", False),
+    ("Anna tanzt. Bernd Muster auch", "Anna Muster", False),
+])
+def test_mentions_reads_capitals_and_couples_with_one_surname(text, name, expected):
+    assert c.mentions(text, name) is expected
+
+
+def test_copilot_keeps_couples_with_a_shared_surname():
+    run = fake_run(json.dumps({"people": [{"name": "Erika Labude", "role": "teacher"}, {"name": "Tom Labude", "role": "teacher"}]}))
+    assert Copilot(run).people(["ERIKA UND TOM LABUDE Trainer"]) == [("Erika Labude", 0, "teacher"), ("Tom Labude", 0, "teacher")]

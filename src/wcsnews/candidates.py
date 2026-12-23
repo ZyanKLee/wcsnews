@@ -96,6 +96,16 @@ def fold(text: str) -> str:
     return "".join(ch for ch in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(ch))
 
 
+def mentions(text: str, name: str) -> bool:
+    """Nennt der Text diese Person? Groß- und Kleinschreibung zählen nicht, und bei Paaren darf der Nachname nur
+    einmal stehen: „ERIKA UND TOM LABUDE“ nennt auch Erika Labude."""
+    text, name = fold(text), fold(name)
+    if name in text:
+        return True
+    first, _, last = name.partition(" ")
+    return bool(last) and re.search(rf"\b{re.escape(first)}\s+(?:&|\+|und|and)\s+[\w-]+\s+{re.escape(last)}\b", text) is not None
+
+
 def person_ids(name: str) -> set[str]:
     """Kennungen der Personen in einem Namen. „Philipp & Ekaterina Wolff (Instagram)“ sind zwei."""
     name = re.sub(r"\(.*?\)", " ", fold(name))

@@ -1,4 +1,4 @@
-# Wöchentlich neue Quellen suchen, prüfen und als Issues vorschlagen (siehe README, "Neue Quellen").
+# Zweimal je Woche neue Quellen suchen, prüfen und als Issues vorschlagen (siehe README, "Neue Quellen").
 # Der Lauf sucht nur, wenn Platz für ein neues Issue ist: höchstens 5 Funde warten gleichzeitig auf eine Antwort
 # oder einen Merge. Fällt Copilot aus, warten Grenzfälle bis zum nächsten Lauf.
 # Probelauf ohne Folgen: lokal "uv run wcsnews discover --dry-run".
@@ -6,8 +6,9 @@ name: Entdecker
 
 on:
   schedule:
-    # Dienstag 04:17 UTC, im Winter 5:17, im Sommer 6:17 Uhr. Krumme Minute, weil zur vollen Stunde viel los ist.
-    - cron: "17 4 * * 2"
+    # Dienstag und Freitag 04:17 UTC, im Winter 5:17, im Sommer 6:17 Uhr. Zwei Termine, weil GitHub geplante Läufe
+    # oft verspätet startet und manche auslässt. Krumme Minute, weil zur vollen Stunde viel los ist.
+    - cron: "17 4 * * 2,5"
   workflow_dispatch:
 
 permissions:
