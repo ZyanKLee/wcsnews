@@ -192,7 +192,7 @@ def entry_block(c: Candidate, actor: Actor | None = None) -> tuple[str, str]:
 
 def with_actor(actors: Actors, c: Candidate) -> Candidate:
     """Der Fund mit dem Akteur, zu dem er vermutlich gehört, sofern das noch niemand entschieden hat."""
-    return replace(c, actor=actors.owner(c.name, c.url, c.feed, *c.more)) if c.actor is None else c
+    return replace(c, actor=actors.owner(c.name, c.url, c.feed, *c.more, region=c.region)) if c.actor is None else c
 
 
 def add_entry(data: Path, c: Candidate) -> Actor:
