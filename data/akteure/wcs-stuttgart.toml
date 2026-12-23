@@ -1,0 +1,27 @@
+name = "West Coast Swing Stuttgart"
+listed = true
+region = "Stuttgart"
+kind = "community"
+description = "Wöchentlicher Terminüberblick, Neuigkeiten und Newsletter für die Stuttgarter Szene."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://wcsstuttgart.dance/"
+
+[[address]]
+key = "blog"
+type = "feed"
+url = "https://wcsstuttgart.dance/feed.xml"
+kind = "news"
+lang = "de"
+
+[[address]]
+key = "kalender"
+type = "calendar"
+url = "https://wcsstuttgart.dance/calendar.ics"
+role = "local"
+format = "ical"
+rank = 1
+event_url = "https://wcsstuttgart.dance/calendar/#event={uid}"
+covers_km = 40

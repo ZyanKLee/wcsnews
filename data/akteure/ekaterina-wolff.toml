@@ -1,0 +1,10 @@
+name = "Ekaterina Wolff"
+listed = true
+region = "Freiburg"
+kind = "dancer"
+description = "Tanzt West Coast Swing, ist Staff und DJ bei den German Open. Videos und Neuigkeiten gibt es auf Instagram."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/ekaterina.wolff/"

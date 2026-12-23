@@ -1,0 +1,10 @@
+name = "Joscha Brick"
+listed = true
+region = "Nürnberg"
+kind = "dancer"
+description = "All-Star-Tänzer & Trainer aus Nürnberg mit starkem Fokus auf Social Dancing & Connection"
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://joschabrick.de/"

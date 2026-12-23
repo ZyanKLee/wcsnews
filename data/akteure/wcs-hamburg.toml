@@ -1,0 +1,10 @@
+name = "West Coast Swing Hamburg"
+listed = true
+region = "Hamburg"
+kind = "community"
+description = "Unabhängige Community-Seite mit Party- und Terminkalender, Kursübersicht und lokalen Gruppen für Hamburg und Norddeutschland."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://westcoastswing-hamburg.net/"

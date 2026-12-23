@@ -1,0 +1,8 @@
+name = "D-Town Swing"
+region = "Düsseldorf"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCzZ6ngLiBpNV8RAaMztgC2A"
+lang = "en"

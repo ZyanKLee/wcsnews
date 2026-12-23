@@ -14,19 +14,20 @@ import json
 import re
 import subprocess
 import tomllib
-import unicodedata
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import date
 from pathlib import Path
 from typing import NamedTuple
-from urllib.parse import urlsplit
 
 import httpx
 
 from . import community
-from .calendars import load_calendars
+from .actors import (
+    YOUTUBE_ID, Actor, Actors, Address, address_for, fold, normalize_url, person_ids, render_address, slug_for,
+)
 from .event_types import load_event_types
+from .manual import load_manual
 from .own_events import load_own_events
 
 MAX_OPEN = 5
@@ -34,16 +35,9 @@ MAX_OPEN = 5
 # Schätzung: Von etwa fünf geprüften Funden besteht einer. Nach den ersten Läufen anhand der Zahlen anpassen.
 CHECKS_PER_SLOT, MAX_CHECKS = 5, 30
 LABEL, ACCEPTED, REJECTED = "kandidat", "angenommen", "abgelehnt"
-# Art des Kandidaten -> (Datei, Anzeigename)
-KINDS = {
-    "youtube": ("sources.toml", "YouTube-Kanal"),
-    "blog": ("sources.toml", "Blog oder Microblog"),
-    "podcast": ("sources.toml", "Podcast"),
-    "community": ("community.toml", "Community-Seite"),
-    "calendar": ("calendars.toml", "Kalender (iCal)"),
-}
-SOURCE_KINDS = {"news", "video", "reel", "podcast"}
-YOUTUBE_ID = re.compile(r"UC[\w-]{22}")
+# Art des Kandidaten -> Anzeigename
+KINDS = {"youtube": "YouTube-Kanal", "blog": "Blog oder Microblog", "podcast": "Podcast", "community": "Community-Seite",
+         "calendar": "Kalender (iCal)"}
 MARKER = re.compile(r"<!-- wcsnews-candidate (.*?) -->", re.DOTALL)
 YES = re.compile(r"^(ok|okay|ja|yes)\W*$", re.IGNORECASE)
 NO = re.compile(r"^(nein|nee|nö|no)\b[\s,.:;!–—-]*(weil\b[\s,:]*)?(?P<reason>.*)$", re.IGNORECASE | re.DOTALL)
@@ -77,6 +71,7 @@ class Candidate:
     titles: list[str] = field(default_factory=list)  # Beispieltitel für die Karte
     sources: list[str] = field(default_factory=list)  # Ankündigungen einer Person, Stoff für die Beschreibung
     note: str = ""  # Hinweis ganz oben auf der Karte, etwa „Grenzfall: …“
+    actor: str | None = None  # Kennung des Akteurs, zu dem die Adresse gehört; "" = ein neuer, None = noch nicht nachgesehen
 
     @classmethod
     def from_dict(cls, data: dict) -> "Candidate":
@@ -88,12 +83,7 @@ def is_person(c: Candidate) -> bool:
 
 
 def label(c: Candidate) -> str:
-    return community.KIND_LABELS["dancer"] if is_person(c) else KINDS[c.kind][1]
-
-
-def fold(text: str) -> str:
-    """Kleinschreibung ohne Akzente und Umlautpunkte, zum Vergleichen von Namen."""
-    return "".join(ch for ch in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(ch))
+    return community.KIND_LABELS["dancer"] if is_person(c) else KINDS[c.kind]
 
 
 def mentions(text: str, name: str) -> bool:
@@ -104,14 +94,6 @@ def mentions(text: str, name: str) -> bool:
         return True
     first, _, last = name.partition(" ")
     return bool(last) and re.search(rf"\b{re.escape(first)}\s+(?:&|\+|und|and)\s+[\w-]+\s+{re.escape(last)}\b", text) is not None
-
-
-def person_ids(name: str) -> set[str]:
-    """Kennungen der Personen in einem Namen. „Philipp & Ekaterina Wolff (Instagram)“ sind zwei."""
-    name = re.sub(r"\(.*?\)", " ", fold(name))
-    parts = [re.findall(r"[a-z0-9]+", part) for part in re.split(r"\s(?:&|\+|und|and)\s", name)]
-    parts = [words for words in parts if words]
-    return {"person:" + "-".join(words if len(words) > 1 else words + parts[-1][-1:]) for words in parts}
 
 
 def one_line(text: str, limit: int = 300) -> str:
@@ -144,12 +126,6 @@ def validate(c: Candidate) -> Candidate:
 # --- Wiedererkennung --------------------------------------------------------------------------
 
 
-def normalize_url(url: str) -> str:
-    parts = urlsplit(url.strip())
-    text = (parts.hostname or "").lower().removeprefix("www.") + parts.path.rstrip("/").lower()
-    return f"{text}?{parts.query}" if parts.query else text
-
-
 def identities(c: Candidate) -> set[str]:
     """Woran man einen Kandidaten wiedererkennt: Kanal-ID oder normalisierte Adresse."""
     found = {f"youtube:{c.youtube}"} if c.youtube else set()
@@ -158,57 +134,66 @@ def identities(c: Candidate) -> set[str]:
     return found | {normalize_url(u) for u in (c.url, c.feed) if u}
 
 
-def _url_identities(url: str) -> set[str]:
-    channel = re.search(r"channel_id=(UC[\w-]{22})", url)
-    return {f"youtube:{channel.group(1)}"} if channel else {normalize_url(url)}
-
-
 def load_rejected(path: Path) -> list[dict]:
     path = Path(path)
     return tomllib.loads(path.read_text(encoding="utf-8")).get("rejected", []) if path.exists() else []
 
 
 def known_identities(data: Path) -> set[str]:
-    """Alles, was schon in den Quellen steht oder abgelehnt wurde."""
-    found: set[str] = set()
-    for s in tomllib.loads((data / "sources.toml").read_text(encoding="utf-8")).get("source", []):
-        found |= {f"youtube:{s['youtube']}"} if s.get("youtube") else _url_identities(s["url"])
-    for s in community.load_sites(data / "community.toml"):
-        for url in (s["url"], s.get("feed")):
-            found |= _url_identities(url) if url else set()
-        if s["kind"] == "dancer":
-            found |= person_ids(s["name"])
-    for c in load_calendars(data / "calendars.toml"):
-        found |= _url_identities(c["url"])
-    for r in load_rejected(data / "rejected.toml"):
-        found.add(r["id"])
-    return found
+    """Alles, was schon bei einem Akteur steht oder abgelehnt wurde."""
+    return Actors(data).identities() | {r["id"] for r in load_rejected(data / "rejected.toml")}
 
 
 # --- Einträge in die Datendateien -------------------------------------------------------------
 
 
-def _q(text: str) -> str:
-    return json.dumps(text, ensure_ascii=False)  # JSON-Zeichenketten sind gültiges TOML
-
-
-def entry_block(c: Candidate) -> tuple[str, str]:
-    """Dateiname und TOML-Block, wie ihn die Quelldateien erwarten."""
+def addresses_of(c: Candidate) -> list[Address]:
     if c.kind == "youtube":
-        head, rows = "source", [("name", c.name), ("kind", "video"), ("lang", c.lang), ("youtube", c.youtube)]
-    elif c.kind in {"blog", "podcast"}:
-        head, rows = "source", [("name", c.name), ("kind", "news" if c.kind == "blog" else "podcast"), ("lang", c.lang), ("url", c.url)]
-    elif c.kind == "community":
-        head = "site"
-        rows = [("name", c.name), ("url", c.url), ("region", c.region), ("kind", c.site_kind),
-                ("description", c.description), ("feed", c.feed)]
-    else:
-        head, rows = "calendar", [("name", c.name), ("role", "local"), ("format", "ical"), ("url", c.url),
-                                  ("region", c.region)]
-    body = "\n".join(f"{key} = {_q(value)}" for key, value in rows if value)
-    if c.kind == "community" and (urlsplit(c.url).hostname or "").removeprefix("www.") == "instagram.com":
-        body += "\ncheck = false"  # Instagram leitet Programme auf die Anmeldeseite um
-    return KINDS[c.kind][0], f"[[{head}]]\n{body}\n"
+        return [Address("youtube", "youtube", {"youtube": c.youtube, "lang": c.lang})]
+    if c.kind in {"blog", "podcast"}:
+        return [Address(c.kind, "feed", {"url": c.url, "kind": "news" if c.kind == "blog" else "podcast", "lang": c.lang})]
+    if c.kind == "calendar":
+        return [Address("kalender", "calendar", {"url": c.url, "role": "local", "format": "ical"})]
+    feed = [Address("blog", "feed", {"url": c.feed, "kind": "news", "lang": c.lang})] if c.feed else []
+    return ([address_for(c.url)] if c.url else []) + feed
+
+
+def fields_of(c: Candidate, actor: Actor | None) -> dict:
+    """Was der Fund außer Adressen einträgt. Bei einem bekannten Akteur nur, was ihm fehlt: Ort und Aufnahme in die Sammlung."""
+    found = {} if actor else {"name": c.name}
+    if c.kind == "community" and not (actor and actor.listed):
+        found |= {"listed": True, "kind": c.site_kind, "description": c.description}
+    if c.region and not (actor and actor.region):
+        found["region"] = c.region
+    return found
+
+
+def draft(actors: Actors, c: Candidate) -> Actor:
+    """Der Akteur, wie er nach der Aufnahme aussieht. Wirft ValueError, wenn etwas fehlt oder schon vergeben ist."""
+    return actors.extended(c.actor or "", addresses_of(c), **fields_of(c, actors.get(c.actor or "")))
+
+
+def entry_block(c: Candidate, actor: Actor | None = None) -> tuple[str, str]:
+    """Dateiname und Eintrag für die Karte: die ganze Datei, bei einem bekannten Akteur nur, was dazukommt."""
+    if actor is None:
+        new = Actor(slug_for(c.name) or "akteur", addresses=tuple(addresses_of(c)), **fields_of(c, None))
+        return f"akteure/{new.id}.toml", new.render()
+    known = {a.identity for a in actor.addresses}
+    rows = "\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in fields_of(c, actor).items() if v)
+    blocks = [rows] * bool(rows) + [render_address(a) for a in addresses_of(c) if a.identity not in known]
+    return f"akteure/{actor.id}.toml", "\n\n".join(blocks) + "\n"
+
+
+def with_actor(actors: Actors, c: Candidate) -> Candidate:
+    """Der Fund mit dem Akteur, zu dem er vermutlich gehört, sofern das noch niemand entschieden hat."""
+    return replace(c, actor=actors.owner(c.name, c.url, c.feed)) if c.actor is None else c
+
+
+def add_entry(data: Path, c: Candidate) -> Actor:
+    actors = Actors(data)
+    actor = draft(actors, with_actor(actors, c))
+    actors.save(actor)
+    return actor
 
 
 def _append(path: Path, block: str) -> None:
@@ -217,46 +202,27 @@ def _append(path: Path, block: str) -> None:
     path.write_text(new, encoding="utf-8")
 
 
-def _insert(path: Path, block: str, position: int) -> None:
-    """Setzt den Block hinter einen vorhandenen. Hingen alle Funde ans Dateiende an, stünden sie an derselben
-    Stelle, und nach dem ersten Merge hätte jeder weitere offene PR einen Konflikt."""
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-    heads = [n for n, line in enumerate(lines) if line.startswith("[[")]
-    if not heads:
-        return _append(path, block)
-    index = position % len(heads)
-    end = heads[index + 1] if index + 1 < len(heads) else len(lines)
-    while not lines[end - 1].strip() or lines[end - 1].startswith("#"):  # gehören zum nächsten Block
-        end -= 1
-    if not lines[end - 1].endswith("\n"):
-        lines[end - 1] += "\n"
-    new = "".join(lines[:end]) + "\n" + block + "".join(lines[end:])
-    tomllib.loads(new)
-    path.write_text(new, encoding="utf-8")
-
-
-def add_entry(data: Path, c: Candidate, position: int = 0) -> str:
-    """position: die Nummer des Issues, damit gleichzeitige Funde an verschiedenen Stellen landen."""
-    filename, block = entry_block(c)
-    _insert(data / filename, block, position)
-    return block
+def _q(text: str) -> str:
+    return json.dumps(text, ensure_ascii=False)  # JSON-Zeichenketten sind gültiges TOML
 
 
 def add_rejected(data: Path, c: Candidate, reason: str, today: date) -> None:
+    """Lehnt die Adresse ab, bei Tanzenden die Person, außer der Fund ergänzt nur einen bekannten Akteur."""
     path = data / "rejected.toml"
     if not path.exists():
         path.write_text("# Abgelehnte Funde. Der Lauf schlägt sie nie wieder vor.\n", encoding="utf-8")
-    ident = f"youtube:{c.youtube}" if c.youtube else min(person_ids(c.name)) if is_person(c) else normalize_url(c.url)
+    ident = f"youtube:{c.youtube}" if c.youtube else min(person_ids(c.name)) if is_person(c) and not (c.actor and c.url) else normalize_url(c.url)
     rows = [("id", ident), ("name", c.name), ("url", c.url), ("reason", one_line(reason)), ("date", today.isoformat())]
     _append(path, "[[rejected]]\n" + "\n".join(f"{k} = {_q(v)}" for k, v in rows if v) + "\n")
 
 
 def check_data(data: Path) -> None:
     """Lädt alle Quelldateien mit denselben Prüfungen wie der Lauf. Wirft bei Fehlern."""
-    for s in tomllib.loads((data / "sources.toml").read_text(encoding="utf-8"))["source"]:
-        if s["kind"] not in SOURCE_KINDS or not (s.get("url") or s.get("youtube")):
-            raise ValueError(f"Quelle unbrauchbar: {s.get('name')}")
-    known_identities(data)  # lädt community.toml, calendars.toml und rejected.toml
+    actors = Actors(data)
+    known_identities(data)  # lädt auch rejected.toml
+    for item in load_manual(data / "manual.toml"):
+        if item.actor and not actors.get(item.actor):
+            raise ValueError(f"manual.toml: Den Akteur „{item.actor}“ gibt es nicht ({item.url})")
     if (data / "termine.ics").exists():
         load_own_events(data / "termine.ics", load_event_types(data / "event-types.toml"), date.today())
 
@@ -284,9 +250,10 @@ def issue_title(c: Candidate) -> str:
     return f"{label(c)}: {one_line(c.name, 80)}"
 
 
-def issue_body(c: Candidate) -> str:
+def issue_body(c: Candidate, actor: Actor | None = None) -> str:
+    """actor: der bekannte Akteur, zu dem der Fund gehört."""
     where = c.url or (f"https://www.youtube.com/channel/{c.youtube}" if c.youtube else "fehlt noch")
-    rows = [("Art", label(c)), ("Adresse", where), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
+    rows = [("Art", label(c)), ("Gehört zu", f"{actor.name} (`{actor.id}`)" if actor else ""), ("Adresse", where), ("Ort", c.region), ("Sprache", c.lang), *c.facts.items()]
     lines = [marker(c), ""]
     if c.note:
         lines += [f"> **{_cell(c.note)}**", ""]
@@ -295,11 +262,13 @@ def issue_body(c: Candidate) -> str:
     lines += ["| | |", "|---|---|", *(f"| {_cell(k)} | {_cell(v)} |" for k, v in rows if v), ""]
     if c.titles:
         lines += ["**Beispieltitel**", *(f"- {_cell(t)}" for t in c.titles), ""]
-    filename, block = entry_block(c)
+    filename, block = entry_block(c, actor)
     fence = "`" * max(3, max((len(run) for run in re.findall(r"`+", block)), default=0) + 1)  # Text kann ``` enthalten
-    lines += [f"**Eintrag in `data/{filename}`**", f"{fence}toml", block.rstrip("\n"), fence, "",
+    lines += [f"**{'Ergänzung' if actor else 'Eintrag'} in `data/{filename}`**", f"{fence}toml", block.rstrip("\n"), fence, "",
               "**Antwort:** Ein Kommentar `ok` legt den Pull Request an. `nein, weil …` lehnt ab und merkt den Fund "
-              "für immer vor. Schließen ohne Kommentar lehnt ohne Grund ab."]
+              "für immer vor. Schließen ohne Kommentar lehnt ohne Grund ab."
+              + (f" Beides betrifft nur diese Adresse, der Eintrag von {_cell(actor.name)} bleibt. Stimmt die Zuordnung nicht, "
+                 "schreiben Sie, zu wem die Adresse gehört oder dass sie einen eigenen Eintrag bekommen soll." if actor else "")]
     return "\n".join(lines)
 
 
@@ -455,12 +424,14 @@ def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN, review:
         if result.verdict == "wait":
             return Outcome("waiting", f"Wartet auf den nächsten Lauf ({result.reason}): {c.name}")
         if result.verdict == "reject":
+            c = with_actor(Actors(data), c)
             add_rejected(data, c, result.reason, today or date.today())
             return Outcome("rejected", f"Abgelehnt ({result.reason}): {c.name}")
         c = replace(c, facts={**c.facts, **result.facts}, titles=result.titles or c.titles, note=result.note or c.note)
     if describe is not None:
         c = validate(describe(c))
-    issue = gh.create_issue(issue_title(c), issue_body(c))
+    c = with_actor(actors := Actors(data), c)
+    issue = gh.create_issue(issue_title(c), issue_body(c, actors.get(c.actor)))
     return Outcome("issue", f"Issue #{issue['number']} angelegt: {c.name}")
 
 
@@ -474,11 +445,15 @@ def accept(gh: GitHub, git: Git, data: Path, issue: dict) -> str:
     number, c = issue["number"], read_marker(issue["body"])
     branch = f"kandidat/{number}"
     git.start_branch(branch)
-    block = add_entry(data, c, number)
+    c = with_actor(before := Actors(data), c)
+    known = before.get(c.actor)
+    _, block = entry_block(c, known)
+    actor = add_entry(data, c)
     check_data(data)
-    git.publish_branch(f"Quelle aufnehmen: {c.name}", branch, retry=True)
-    body = f"Aufnahme auf Vorschlag aus #{number}.\n\n```toml\n{block.rstrip()}\n```\n\nCloses #{number}"
-    pr = gh.create_pr(branch, gh.default_branch(), f"Quelle aufnehmen: {c.name}", body)
+    title = f"Adresse ergänzen: {actor.name}" if known else f"Quelle aufnehmen: {actor.name}"
+    git.publish_branch(title, branch, retry=True)
+    body = f"{'Ergänzung' if known else 'Aufnahme'} in `data/akteure/{actor.id}.toml` auf Vorschlag aus #{number}.\n\n```toml\n{block.rstrip()}\n```\n\nCloses #{number}"
+    pr = gh.create_pr(branch, gh.default_branch(), title, body)
     gh.add_label(number, ACCEPTED)
     gh.comment(number, f"Pull Request #{pr['number']} liegt bereit.")
     return f"PR #{pr['number']} für {c.name}"
@@ -497,7 +472,7 @@ def reject(gh: GitHub, git: Git, data: Path, issue: dict, reason: str, today: da
 
 
 FIELD_NAMES = {"kind": "Art", "name": "Name", "url": "Adresse", "youtube": "Kanal-ID", "region": "Ort", "lang": "Sprache",
-               "description": "Beschreibung", "site_kind": "Art der Seite", "feed": "Feed"}
+               "description": "Beschreibung", "site_kind": "Art der Seite", "feed": "Feed", "actor": "Akteur"}
 
 
 def known_facts(c: Candidate, probe) -> str:
@@ -520,6 +495,14 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
         gh.comment(number, f"Das weiß ich über den Fund:{facts}\n\n{HINT}" if facts else HINT)
         return "Keine Änderung verlangt, Auskunft gegeben"
     try:
+        actors = Actors(data)
+        if wanted := changes.get("actor"):
+            if not (found := actors.find(wanted)):
+                raise ValueError(f"Den Akteur „{one_line(wanted, 80)}“ kenne ich nicht")
+            changes = {**changes, "actor": found}
+        elif "actor" not in changes and not c.actor and changes.keys() & {"name", "url", "feed"}:
+            if found := with_actor(actors, replace(c, **changes, actor=None)).actor:
+                changes = {**changes, "actor": found}
         new = validate(replace(c, **changes))
         if "description" in changes:  # der Hinweis „bitte prüfen“ ist erledigt
             new = replace(new, facts={k: v for k, v in new.facts.items() if k != "Beschreibung"})
@@ -532,7 +515,7 @@ def revise(gh: GitHub, data: Path, issue: dict, comment: str, reviser, probe=Non
         gh.comment(number, f"Das geht so nicht: {error}. Die Karte bleibt, wie sie war."
                    + (f"\n\nDas weiß ich über den Fund:{facts}" if facts else ""))
         return f"Änderung abgelehnt: {error}"
-    gh.update_issue(number, issue_title(new), issue_body(new))
+    gh.update_issue(number, issue_title(new), issue_body(new, actors.get(new.actor or "")))
     shown = ", ".join(f"{FIELD_NAMES[k]}: {getattr(c, k) or '–'} → {getattr(new, k) or '–'}" for k in changes)
     gh.comment(number, f"Geändert: {shown}. Passt es so, antworten Sie mit `ok`.".replace("@", "@\u200b"))
     return f"Fund geändert: {shown}"
@@ -563,6 +546,11 @@ def handle_event(gh: GitHub, git: Git, data: Path, owner: str, event_name: str, 
             except ValueError as error:
                 gh.comment(issue["number"], f"Ich lege keinen Pull Request an: {error}.")
                 return f"Aufnahme abgelehnt: {error}"
+        try:
+            draft(actors := Actors(data), with_actor(actors, c))
+        except ValueError as error:
+            gh.comment(issue["number"], f"Ich lege keinen Pull Request an: {error}.")
+            return f"Aufnahme abgelehnt: {error}"
         return accept(gh, git, data, issue)
     if answer == "nein":
         return reject(gh, git, data, issue, reason, today)

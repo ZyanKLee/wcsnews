@@ -1,0 +1,8 @@
+name = "Spring Time Swing"
+region = "Freiburg"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UC2lACkKlXsBE4ExLqObln1g"
+lang = "en"

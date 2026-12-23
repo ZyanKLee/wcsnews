@@ -1,7 +1,7 @@
 """Von Hand eingetragene Beiträge, vor allem Instagram-Reels.
 
 Instagram erlaubt kein automatisches Auslesen. Wer ein gutes Reel findet, trägt es in
-data/manual.toml ein, der nächste Lauf nimmt es in den Feed auf.
+data/manual.toml ein, der nächste Lauf nimmt es in den Feed auf. Mit actor = "kennung" steht der Name des Akteurs dabei.
 """
 
 import tomllib
@@ -28,6 +28,7 @@ def load_manual(path: Path) -> list[Item]:
                 url=entry["url"],
                 title=entry["title"],
                 source=entry.get("source", "Empfehlung"),
+                actor=entry.get("actor", ""),
                 kind=entry.get("kind", "short"),
                 published=published.isoformat(),
                 summary=entry.get("note", ""),

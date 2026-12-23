@@ -1,0 +1,20 @@
+name = "Weekenders"
+listed = true
+region = "International"
+kind = "info"
+description = "Weltweite Übersicht der West-Coast-Swing-Festivals und Workshop-Wochenenden, automatisch zusammengetragen."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://weekenders.dance/"
+
+[[address]]
+key = "kalender"
+type = "calendar"
+url = "https://weekenders.dance/events.json"
+role = "fallback"
+format = "weekenders"
+rank = 2
+countries = ["DE", "AT", "CH"]
+exclude_cities = ["Genf", "Genève", "Geneva", "Lausanne", "Neuchâtel", "Neuenburg", "Sion", "Sitten", "Lugano", "Bellinzona", "Locarno", "Montreux", "Vevey", "Yverdon", "Nyon", "Morges", "Martigny", "Delémont", "La Chaux-de-Fonds", "Fribourg", "Tessin", "Ticino", "Vaud"]

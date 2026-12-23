@@ -1,0 +1,10 @@
+name = "Mejrem Halidovic"
+listed = true
+region = "Überregional"
+kind = "dancer"
+description = "Tanzt West Coast Swing und ist als Judge im Einsatz. Videos und Neuigkeiten gibt es auf Instagram."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/mejremhalidovic/"

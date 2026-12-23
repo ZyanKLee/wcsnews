@@ -1,0 +1,10 @@
+name = "Jérôme Speck"
+listed = true
+region = "Köln"
+kind = "dancer"
+description = "ADTV-Tanzlehrer aus Köln auf Advanced-/All-Star-Niveau. Unterrichtet regelmäßig mit Hanna Junk an der Tanzschule Tanzraum und europaweit auf Festivals und Bootcamps; organisiert zudem Kölner Swing-Events."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/jerome.wcs/"

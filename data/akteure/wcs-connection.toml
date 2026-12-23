@@ -1,0 +1,10 @@
+name = "West Coast Swing Connection e.V."
+listed = true
+region = "Berlin"
+kind = "club"
+description = "Gemeinnütziger Tanzverein in Berlin mit Practice Sessions, Socials und Workshops."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://wcs-connection.de/de"

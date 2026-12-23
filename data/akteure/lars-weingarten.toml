@@ -1,0 +1,10 @@
+name = "Lars Weingarten"
+listed = true
+region = "Bad Homburg"
+kind = "dancer"
+description = "ADTV-Tanzlehrer und Tanzsporttrainer in Bad Homburg, seit 2012 im West Coast Swing aktiv. Leitet die Tanzschule Taktgefühl mit und widmet sich auch der digitalen Trainer-Ausbildung."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/mejrem_lars/"

@@ -1,0 +1,10 @@
+name = "PSV Worms e.V. – West Coast Swing"
+listed = true
+region = "Worms"
+kind = "club"
+description = "Abteilung eines gemeinnützigen Sportvereins: Training an zwei Abenden pro Woche, in vier Gruppen von Beginner bis Stufe 3."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://psv-worms.de/west-coast-swing.html"

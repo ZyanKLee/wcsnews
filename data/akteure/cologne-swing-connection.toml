@@ -1,0 +1,10 @@
+name = "Cologne Swing Connection"
+listed = true
+region = "Köln"
+kind = "community"
+description = "Partys, Übungsabende und Workshops in Köln."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://cologneswingconnection.de/"

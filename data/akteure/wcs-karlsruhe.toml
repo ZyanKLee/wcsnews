@@ -1,0 +1,16 @@
+name = "West Coast Swing Karlsruhe e.V."
+listed = true
+region = "Karlsruhe"
+kind = "club"
+description = "Gemeinnütziger Verein, der der Karlsruher Szene ein tanzschulübergreifendes Zuhause gibt."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://www.wcs-ka.de/"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UC9B7ZP820NlVx8b0xjv2Rtg"
+lang = "de"

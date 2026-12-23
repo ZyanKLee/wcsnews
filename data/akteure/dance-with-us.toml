@@ -1,0 +1,10 @@
+name = "Dance With Us"
+listed = true
+region = "München"
+kind = "club"
+description = "Verein mit Social an jedem Mittwoch, Basics-Bootcamps und Kursen für mehrere Level. Dazu Workshops mit internationalen Lehrkräften in der Reihe „Connecting Europe“."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://www.dancewithus.live/"

@@ -47,7 +47,7 @@ def test_podcasts_need_the_dance_in_the_name_and_linked_episodes(data, capsys):
     [found] = d.media(http, data)
     assert (found.kind, found.name) == ("podcast", "WCS Talk") and "Westie ohne Links" in capsys.readouterr().out
     file, block = c.entry_block(c.validate(found))
-    assert file == "sources.toml" and 'kind = "podcast"' in block
+    assert file.startswith("akteure/") and 'kind = "podcast"' in block
     assert r.assess(http, found, TODAY, set(), []).facts["Beiträge geprüft"] == "8"
 
 

@@ -1,0 +1,10 @@
+name = "West Coast Swing Leipzig"
+listed = true
+region = "Leipzig"
+kind = "community"
+description = "Die Leipziger West-Coast-Swing-Szene."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://westcoastswingleipzig.de/"

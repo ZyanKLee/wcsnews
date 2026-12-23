@@ -1,0 +1,10 @@
+name = "Philipp & Ekaterina Wolff"
+listed = true
+region = "Freiburg"
+kind = "dancer"
+description = "Gemeinsamer Account des Tanzpaars: Pro-Shows, Staff bei den German Open und Video-Critiques. Videos und Neuigkeiten gibt es auf Instagram."
+
+[[address]]
+key = "instagram"
+type = "profile"
+url = "https://www.instagram.com/thewolffsdance/"

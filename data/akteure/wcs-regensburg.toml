@@ -1,0 +1,8 @@
+name = "West Coast Swing Regensburg"
+region = "Regensburg"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCRbnl2pr1eejAIW2C1GydYA"
+lang = "de"

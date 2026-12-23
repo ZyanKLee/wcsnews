@@ -1,6 +1,7 @@
 import base64
 import json
 import shutil
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pytest
 from tests.test_candidates import FakeGit, FakeGitHub, TODAY, issue_for  # noqa: F401
 from wcsnews import candidates as c
 from wcsnews import discover as d
+from wcsnews.actors import Actor, Actors, address_for
 
 REAL_DATA = Path(__file__).parent.parent / "data"
 UC = "UC" + "c" * 22
@@ -47,7 +49,8 @@ def client(routes):
 
 @pytest.fixture
 def data(tmp_path):
-    for name in ("sources.toml", "community.toml", "calendars.toml", "blocklist.toml", "geocache.json"):
+    shutil.copytree(REAL_DATA / "akteure", tmp_path / "akteure")
+    for name in ("blocklist.toml", "geocache.json"):
         shutil.copy(REAL_DATA / name, tmp_path / name)
     (tmp_path / "rejected.toml").write_text("# leer\n", encoding="utf-8")  # die echte Datei füllt der Automat
     return tmp_path
@@ -144,8 +147,16 @@ def test_links_find_youtube_and_wcs_pages_but_not_referrals_or_known(data):
 
 
 def tmp_sites(data, *urls):
-    text = "".join(f'\n[[site]]\nname = "S{n}"\nurl = "{u}"\nregion = "Bonn"\nkind = "community"\n' for n, u in enumerate(urls))
-    (data / "community.toml").write_text(text, encoding="utf-8")
+    """Ersetzt die Sammlung. Akteure ohne Eintrag darin bleiben, WCS Stuttgart bleibt bekannt."""
+    actors = Actors(data)
+    for actor in actors:
+        if actor.listed and actor.id != "wcs-stuttgart":
+            (data / "akteure" / f"{actor.id}.toml").unlink()
+        elif actor.listed:
+            actors.save(replace(actor, listed=False))
+    for n, url in enumerate(urls):
+        actor = Actor(f"s{n}", f"S{n}", True, "Bonn", "community", "Gruppe.", addresses=(address_for(url),))
+        (data / "akteure" / f"s{n}.toml").write_text(actor.render(), encoding="utf-8")
     return urls
 
 

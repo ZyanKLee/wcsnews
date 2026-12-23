@@ -1,0 +1,8 @@
+name = "WCS Festival"
+region = "Düsseldorf"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCWApxWvuZt481aZrWI0-USw"
+lang = "en"

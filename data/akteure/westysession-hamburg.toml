@@ -1,0 +1,8 @@
+name = "WestySession Hamburg"
+region = "Hamburg"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCVKXkHjN4FnRfLGsgzbrJ7g"
+lang = "de"

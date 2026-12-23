@@ -1,0 +1,8 @@
+name = "Swingtzerland"
+region = "Zürich"
+
+[[address]]
+key = "youtube"
+type = "youtube"
+youtube = "UCLCQ5COgo_0W1vUXTUfb2pw"
+lang = "en"

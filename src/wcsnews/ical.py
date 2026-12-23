@@ -2,12 +2,13 @@
 
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .event_types import EventTypes
+from .model import stored
 
 LOCAL = ZoneInfo("Europe/Berlin")
 HORIZON_DAYS = 120  # so weit im Voraus zeigt die Seite Termine
@@ -20,8 +21,10 @@ class Event:
     time: str  # HH:MM oder "" bei ganztägigen Terminen
     location: str
     url: str
-    source: str
     region: str
+    source: str = ""  # Anzeigename, siehe model.Item
+    actor: str = ""  # Kennung des Akteurs, leer bei Terminen von Hand
+    address: str = ""  # Kürzel seines Kalenders
     type: str = "sonstiges"
     city: str = ""
     lat: float | None = None
@@ -29,7 +32,12 @@ class Event:
     end_day: str = ""  # letzter Tag mehrtägiger Termine, sonst leer
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        return stored(self)
+
+    @property
+    def origin(self) -> tuple[str, str]:
+        """Aus welchem Kalender der Termin stammt."""
+        return (self.actor, self.address) if self.actor else ("", self.source)
 
 
 def _unfold(text: str) -> list[str]:
@@ -171,7 +179,7 @@ def parse_ical(
 
 def upcoming(events: list[Event], today: date) -> list[Event]:
     last = today + timedelta(days=HORIZON_DAYS)
-    unique = {(e.day, e.time, e.title, e.source): e for e in events}
+    unique = {(e.day, e.time, e.title, e.origin): e for e in events}
     return sorted(
         (
             e

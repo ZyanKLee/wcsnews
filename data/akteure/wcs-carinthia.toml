@@ -1,0 +1,10 @@
+name = "West Coast Swing Carinthia"
+listed = true
+region = "Kärnten"
+kind = "club"
+description = "Der erste West-Coast-Swing-Verein in Kärnten: Clubabende, Workshops und Veranstaltungen."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://www.wcsc.at/"

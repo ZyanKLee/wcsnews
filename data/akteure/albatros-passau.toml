@@ -1,0 +1,10 @@
+name = "Albatros e.V. Passau"
+listed = true
+region = "Passau"
+kind = "club"
+description = "Tanzsportverein für Boogie Woogie und West Coast Swing: wöchentliches Training für Mitglieder, zweimal im Jahr Kurse für Anfänger und Fortgeschrittene, dazu das Dreiflüsseseminar mit Workshops und Party."
+
+[[address]]
+key = "seite"
+type = "page"
+url = "https://albatros-passau.de/"
