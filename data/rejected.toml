@@ -239,3 +239,16 @@ name = "The Westie Party Presents “Get To Know Your Pro” With Stephen White"
 url = "https://anchor.fm/s/2e57480/podcast/rss"
 reason = "seit über 365 Tagen kein Beitrag"
 date = "2026-12-22"
+
+[[rejected]]
+id = "youtube:UC-7DK1Fr7M8UzPBVHFULk2A"
+name = "West Coast Swing Online"
+reason = "Der Kanal bietet allgemeine englischsprachige Tutorials und es gibt keinen Beleg für einen Bezug zur West-Coast-Swing-Szene im DACH-Raum."
+date = "2026-12-23"
+
+[[rejected]]
+id = "socialdancing-frankfurt.com"
+name = "socialdancing-frankfurt.com"
+url = "https://socialdancing-frankfurt.com/"
+reason = "Die Seite bewirbt allgemein Social-Dance-Kurse und Partys, belegt aber keinen Bezug zu West Coast Swing."
+date = "2026-12-23"
