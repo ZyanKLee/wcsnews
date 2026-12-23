@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from wcsnews import candidates as c
+from wcsnews.memory import Memory
 from wcsnews.actors import Actors
 
 REAL_DATA = Path(__file__).parent.parent / "data"
@@ -238,14 +239,14 @@ def test_nein_records_reason_pushes_main_and_closes(data):
     c.handle_event(gh, git, data, "ZyanKLee", "issue_comment", event(issue, "nein, weil Werbung"), TODAY)
     assert git.calls == [("push-main", "Abgelehnt: Neuer Blog", "main")]
     assert [e[0] for e in gh.log] == ["label", "comment", "close"] and ("label", 5, "abgelehnt") in gh.log
-    [entry] = c.load_rejected(data / "rejected.toml")
+    [entry] = Memory(data).rejections()
     assert entry["reason"] == "Werbung" and entry["id"] == "neu.example.org/blog"
 
 
 def test_closing_without_comment_rejects_without_reason(data):
     gh, git, issue = FakeGitHub(), FakeGit(), issue_for(cand(), state="closed")
     c.handle_event(gh, git, data, "ZyanKLee", "issues", event(issue, action="closed"), TODAY)
-    assert c.load_rejected(data / "rejected.toml")[0].get("reason") is None and ("close", 5) in gh.log
+    assert Memory(data).rejections()[0].get("reason") is None and ("close", 5) in gh.log
 
 
 def test_unclear_reply_gets_hint_and_changes_nothing(data):
@@ -322,7 +323,7 @@ def test_answer_all_picks_up_only_unanswered_comments_of_the_owner(data):
     log, ok = c.answer_all(gh, git, data, "ZyanKLee", TODAY)
     assert ok and [line[:2] for line in log] == ["#0", "#1"]
     assert [x[0] for x in git.calls] == ["reset", "branch", "push-branch", "reset", "reset", "push-main", "reset"]
-    assert c.load_rejected(data / "rejected.toml")[0]["reason"] == "Tanzschule"
+    assert Memory(data).rejections()[0]["reason"] == "Tanzschule"
 
 
 def test_answer_all_goes_on_after_a_failure(data):
@@ -399,7 +400,7 @@ def test_card_names_the_known_actor_and_ok_adds_only_the_address(data):
 def test_no_rejects_the_address_and_keeps_the_actor(data):
     c.handle_event(FakeGitHub(), FakeGit(), data, "ZyanKLee", "issue_comment",
                    event(issue_for(cand(kind="community", site_kind="dancer", name="Vanessa Bachmann", actor="vanessa-bachmann")), "nein"), TODAY)
-    assert c.load_rejected(data / "rejected.toml")[0]["id"] == "neu.example.org/blog" and Actors(data).get("vanessa-bachmann")
+    assert Memory(data).rejections()[0]["id"] == "neu.example.org/blog" and Actors(data).get("vanessa-bachmann")
 
 
 def test_an_actor_without_entry_joins_the_collection_but_keeps_its_region(data):

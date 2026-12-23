@@ -11,11 +11,12 @@ import tomllib
 import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .community import KIND_LABELS
-
+KIND_LABELS = {"community": "Gruppen & Stammtische", "club": "Vereine", "dancer": "Tanzende", "event": "Festivals",
+               "info": "Kalender & Verzeichnisse"}  # Reihenfolge der Überschriften
 YOUTUBE_ID = re.compile(r"UC[\w-]{22}")
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 FEED_KINDS = {"news", "video", "reel", "podcast"}
@@ -24,11 +25,11 @@ DEFAULT_RANK = 100  # Kalender ohne rank kommen nach denen mit
 # Felder je Art der Adresse, in der Reihenfolge, in der sie in der Datei stehen: (Pflicht, freiwillig)
 FILTERS = ("keywords", "skip_categories", "skip_urls")
 FIELDS = {
-    "page": (("url",), ("note",)),
-    "profile": (("url",), ("note",)),
-    "feed": (("url", "kind"), ("lang", "scrape", "episode_page", "episode_url", *FILTERS, "note")),
-    "youtube": (("youtube",), ("lang", *FILTERS, "note")),
-    "calendar": (("url", "role", "format"), ("rank", "event_url", "covers_km", "countries", "exclude_cities", "note")),
+    "page": (("url",), ("kept", "note")),
+    "profile": (("url",), ("kept", "note")),
+    "feed": (("url", "kind"), ("lang", "scrape", "episode_page", "episode_url", *FILTERS, "kept", "note")),
+    "youtube": (("youtube",), ("lang", *FILTERS, "kept", "note")),
+    "calendar": (("url", "role", "format"), ("rank", "event_url", "covers_km", "countries", "exclude_cities", "kept", "note")),
 }
 LISTS, NUMBERS = {*FILTERS, "countries", "exclude_cities"}, {"rank", "covers_km"}
 KEYS = {"page": "seite", "feed": "blog", "youtube": "youtube", "calendar": "kalender"}  # Kürzel neuer Adressen
@@ -139,6 +140,13 @@ def address_for(url: str) -> Address:
     return Address(KEYS["page"], "page", {"url": url})
 
 
+def _is_day(text: str) -> bool:
+    try:
+        return bool(date.fromisoformat(text))
+    except ValueError:
+        return False
+
+
 def _check_address(address: Address) -> None:
     if address.type not in FIELDS:
         raise ValueError(f"unbekannte Art der Adresse „{address.type}“")
@@ -159,7 +167,7 @@ def _check_address(address: Address) -> None:
         if name in {"url", "event_url", "episode_url", "episode_page"} and not value.startswith("https://"):
             raise ValueError(f"Nur https-Adressen sind erlaubt: {value}")
     allowed = {"youtube": YOUTUBE_ID.fullmatch, "kind": FEED_KINDS.__contains__, "role": ROLES.__contains__,
-               "format": FORMATS.__contains__, "scrape": {"articles"}.__contains__}
+               "format": FORMATS.__contains__, "scrape": {"articles"}.__contains__, "kept": _is_day}
     for name, valid in allowed.items():
         if name in address.fields and not valid(address.fields[name]):
             raise ValueError(f"Adresse {address.key}: {name} „{address.fields[name]}“ ist ungültig")
@@ -326,6 +334,12 @@ class Actors:
         self.folder.mkdir(parents=True, exist_ok=True)
         (self.folder / f"{actor.id}.toml").write_text(actor.render(), encoding="utf-8")
         self._actors[actor.id] = actor
+
+    def keep(self, id: str, key: str, day: date) -> None:
+        """Vermerkt, dass der Inhaber die Adresse an diesem Tag behalten wollte, als der Aufräumer sie vorschlug."""
+        actor = self._actors[id]
+        self.save(replace(actor, addresses=tuple(
+            replace(a, fields={**a.fields, "kept": day.isoformat()}) if a.key == key else a for a in actor.addresses)))
 
     def without(self, id: str, key: str) -> Actor | None:
         """Der Akteur ohne diese Adresse. Fällt die letzte Seite oder das letzte Profil weg, verlässt er die Sammlung,

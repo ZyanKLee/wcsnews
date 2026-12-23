@@ -7,6 +7,7 @@ import pytest
 
 from tests.test_candidates import FakeGit, FakeGitHub, TODAY, cand, data, event, issue_for  # noqa: F401
 from wcsnews import candidates as c
+from wcsnews.memory import Memory
 from wcsnews import review as r
 from wcsnews.copilot import Copilot
 
@@ -140,7 +141,7 @@ def test_propose_with_review_variants(data):
     wait = c.propose(gh, data, cand(url="https://zwei.example.org/"), review=lambda cd: r.Review("wait", "down"))
     assert wait.status == "waiting" and len(gh.issues) == 1
     rej = c.propose(gh, data, cand(url="https://drei.example.org/"), review=lambda cd: r.Review("reject", "Werbung"), today=TODAY)
-    assert rej.status == "rejected" and c.load_rejected(data / "rejected.toml")[0]["reason"] == "Werbung"
+    assert rej.status == "rejected" and Memory(data).rejections()[0]["reason"] == "Werbung"
 
 
 def test_propose_does_not_review_when_no_slot_free(data):

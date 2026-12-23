@@ -12,18 +12,18 @@ from pathlib import Path
 
 from . import candidates as proposals
 from . import cleanup as cleaning
-from . import community
 from . import discover as discovering
 from . import review as reviewing
-from .actors import Actors
+from .actors import KIND_LABELS, Actors
 from .copilot import Copilot
 from .describing import describe
 from .calendars import DEFAULT_COVER_KM, merge, parse, without_cities
-from .feeds import SourceUnavailable, feed_url, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
+from .feeds import SourceUnavailable, fetch_source, is_reachable, is_youtube_short, make_client, run_queue
 from .event_types import load_event_types
 from .geo import Geocoder, city_of, normalize_city
 from .ical import load_events, save_events, upcoming
 from .manual import load_manual
+from .memory import Memory
 from .own_events import SOURCE as OWN_SOURCE
 from .own_events import load_own_events
 from .site import build_site
@@ -37,12 +37,12 @@ def collect(args) -> int:
     store = ItemStore(DATA / "items.json")
     known = store.load()
     today = datetime.now(UTC).date()
-    candidates, failures, reachable = [], [], {}
+    candidates, failures, outcomes = [], [], []
     sources = Actors(DATA).feeds()
     with make_client(defer=True) as client, make_client() as patient:
         # Antwortet eine Quelle nicht, kommt sie ans Ende der Warteschlange; die anderen sind inzwischen dran.
         for source, (items, error) in zip(sources, run_queue(sources, lambda s: fetch_source(client, s))):
-            reachable[feed_url(source)] = error is None
+            outcomes.append((source, error is None))
             if error is None:
                 candidates += items
             else:
@@ -57,22 +57,20 @@ def collect(args) -> int:
     for failure in failures:
         print(f"::warning::{failure}")
     store.save(known + fresh)
-    community.record_status(DATA / "source-status.json", reachable, today)  # für den Aufräumer
+    Memory(DATA).record(outcomes, today)  # für den Aufräumer
     print(f"{len(fresh)} neue Beiträge, {len(known) + len(fresh)} insgesamt, {len(failures)} Quellen gestört.")
     return 0
 
 
 def check_community(args) -> int:
-    path = DATA / "community-status.json"
     checked = Actors(DATA).pages()
     with make_client(defer=True) as client:
         outcomes = run_queue(checked, lambda s: is_reachable(client, s["url"]))
-    reachable = {s["url"]: error is None and ok for s, (ok, error) in zip(checked, outcomes)}
-    status = community.update_status(community.load_status(path), reachable, datetime.now(UTC).date())
-    community.save_status(path, status)
-    for url, ok in reachable.items():
+    reachable = [(page, error is None and bool(ok)) for page, (ok, error) in zip(checked, outcomes)]
+    Memory(DATA).record(reachable, datetime.now(UTC).date())
+    for page, ok in reachable:
         if not ok:
-            print(f"::warning::{url} antwortet nicht")
+            print(f"::warning::{page['url']} antwortet nicht")
     return 0
 
 
@@ -108,8 +106,7 @@ def collect_events(args) -> int:
     with make_client(defer=True) as client, make_client() as patient:
         geocoder = Geocoder(DATA / "geocache.json", patient)
         outcomes = list(run_queue(calendars, read))
-        reachable = {c["url"]: error is None for c, (_, error) in zip(calendars, outcomes)}
-        community.record_status(DATA / "source-status.json", reachable, today)  # für den Aufräumer
+        Memory(DATA).record([(c, error is None) for c, (_, error) in zip(calendars, outcomes)], today)  # für den Aufräumer
         for calendar, (events, error) in zip(calendars, outcomes):
             origin = origin_of(calendar)
             if error is not None:
@@ -231,6 +228,9 @@ def discover(args) -> int:
 def cleanup(args) -> int:
     """Tote und verwerbte Quellen als Pull Request zum Entfernen vorschlagen. --dry-run: nur ansehen."""
     today = datetime.now(UTC).date()
+    if args.record_kept:
+        print("\n".join(cleaning.record_kept(github(), proposals.Git(), DATA, today)) or "Nichts zu vermerken.")
+        return 0
     with make_client() as client:
         if args.dry_run:
             for f in cleaning.find(client, DATA, today):
@@ -271,8 +271,22 @@ def answer_open(args) -> int:
 
 
 def list_actors(args) -> int:
-    """Alle Akteure auf einen Blick, * = in der Sammlung."""
-    for a in Actors(DATA):
+    """Alle Akteure auf einen Blick, * = in der Sammlung. Mit Kennung oder Namen: alles, was wir über einen wissen."""
+    actors = Actors(DATA)
+    if args.actor:
+        id = actors.find(args.actor)
+        if not id:
+            print(f"Den Akteur „{args.actor}“ gibt es nicht.", file=sys.stderr)
+            return 1
+        actor, memory = actors.get(id), Memory(DATA)
+        print(f"{actor.name} ({id}){', in der Sammlung' if actor.listed else ''}")
+        for a in actor.addresses:
+            since, kept = memory.silent_since({**a.fields, "actor": id, "address": a.key}), a.fields.get("kept")
+            print(f"  {a.key:12} {a.url}" + (f" | antwortet seit {since} nicht" if since else "") + (f" | behalten am {kept}" if kept else ""))
+        for r in memory.rejections(id):
+            print(f"  abgelehnt    {r.get('url') or r['id']} | {r['date']}: {r.get('reason', 'ohne Grund')}")
+        return 0
+    for a in actors:
         print(f"{'*' if a.listed else ' '} {a.id:32} {a.name[:42]:42} {a.region:14} {', '.join(x.key for x in a.addresses)}")
     return 0
 
@@ -315,7 +329,7 @@ def main() -> None:
     p.add_argument("--region")
     p.add_argument("--lang", default="de")
     p.add_argument("--description")
-    p.add_argument("--site-kind", default="community", choices=sorted(community.KIND_LABELS))
+    p.add_argument("--site-kind", default="community", choices=sorted(KIND_LABELS))
     p.add_argument("--feed")
     p.add_argument("--review", action="store_true",
                    help="Prüfer einschalten: Werbung und DACH-Bezug prüfen, Klares lehnt er selbst ab")
@@ -328,6 +342,7 @@ def main() -> None:
 
     p = commands.add_parser("cleanup", help="Tote und verwerbte Quellen zum Entfernen vorschlagen")
     p.add_argument("--dry-run", action="store_true", help="Nur ansehen, nichts anlegen")
+    p.add_argument("--record-kept", action="store_true", help="Nur vermerken, was der Inhaber behalten will (Workflow)")
     p.set_defaults(run=cleanup)
 
     p = commands.add_parser("slots", help="Wie viele neue Funde noch Platz haben")
@@ -340,6 +355,7 @@ def main() -> None:
     p.set_defaults(run=answer_open)
 
     p = commands.add_parser("actors", help="Alle Akteure auflisten, * = in der Sammlung")
+    p.add_argument("actor", nargs="?", help="Kennung oder Name: alles über diesen einen")
     p.set_defaults(run=list_actors)
 
     p = commands.add_parser("check-data", help="Quelldateien prüfen")

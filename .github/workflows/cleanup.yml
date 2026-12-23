@@ -1,5 +1,5 @@
-# Wöchentlich tote und verwerbte Quellen zum Entfernen vorschlagen, je Quelle ein Pull Request
-# (siehe README, "Der Aufräumer"). Merge entfernt, Schließen ohne Merge behält.
+# Wöchentlich tote und verwerbte Quellen zum Entfernen vorschlagen, je Adresse ein Pull Request
+# (siehe README, "Der Aufräumer"). Merge entfernt. Schließen ohne Merge behält: Dann läuft nur der Schritt "Behalten vermerken".
 # Braucht dieselbe Einstellung wie candidates.yml: "Allow GitHub Actions to create and approve pull requests".
 name: Aufräumer
 
@@ -8,21 +8,30 @@ on:
     # Mittwoch 04:23 UTC, im Winter 5:23, im Sommer 6:23 Uhr.
     - cron: "23 4 * * 3"
   workflow_dispatch:
+  pull_request:
+    types: [closed]
 
 permissions:
   contents: write
   pull-requests: write
 
 concurrency:
-  group: candidates
+  # Andere geschlossene PRs bekommen eine eigene Gruppe, sonst verdrängten sie wartende Läufe, obwohl sie nichts tun.
+  group: ${{ github.event_name == 'pull_request' && !startsWith(github.event.pull_request.head.ref, 'aufraeumen/') && github.run_id || 'candidates' }}
   cancel-in-progress: false
 
 jobs:
   cleanup:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (startsWith(github.event.pull_request.head.ref, 'aufraeumen/') && !github.event.pull_request.merged
+      && github.actor == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}  # nicht der Stand des geschlossenen PR
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run pytest -q
@@ -30,7 +39,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Behalten vermerken
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run wcsnews cleanup --record-kept
       - name: Prüfen und vorschlagen
+        if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run wcsnews cleanup

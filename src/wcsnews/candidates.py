@@ -13,7 +13,6 @@ Text, daraus liest der Lauf ihn wieder. Der Text stammt aus dem Netz und gilt al
 import json
 import re
 import subprocess
-import tomllib
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import date
@@ -22,12 +21,12 @@ from typing import NamedTuple
 
 import httpx
 
-from . import community
 from .actors import (
-    YOUTUBE_ID, Actor, Actors, Address, address_for, fold, normalize_url, person_ids, render_address, slug_for,
+    KIND_LABELS, YOUTUBE_ID, Actor, Actors, Address, address_for, fold, normalize_url, person_ids, render_address, slug_for,
 )
 from .event_types import load_event_types
 from .manual import load_manual
+from .memory import Memory
 from .own_events import load_own_events
 
 MAX_OPEN = 5
@@ -83,7 +82,7 @@ def is_person(c: Candidate) -> bool:
 
 
 def label(c: Candidate) -> str:
-    return community.KIND_LABELS["dancer"] if is_person(c) else KINDS[c.kind]
+    return KIND_LABELS["dancer"] if is_person(c) else KINDS[c.kind]
 
 
 def mentions(text: str, name: str) -> bool:
@@ -118,7 +117,7 @@ def validate(c: Candidate) -> Candidate:
         raise ValueError("Die Adresse fehlt")
     if c.kind in {"community", "calendar"} and not c.region:
         raise ValueError("Der Ort fehlt")
-    if c.kind == "community" and c.site_kind not in community.KIND_LABELS:
+    if c.kind == "community" and c.site_kind not in KIND_LABELS:
         raise ValueError(f"Unbekannte Art der Seite '{c.site_kind}'")
     return c
 
@@ -134,14 +133,9 @@ def identities(c: Candidate) -> set[str]:
     return found | {normalize_url(u) for u in (c.url, c.feed) if u}
 
 
-def load_rejected(path: Path) -> list[dict]:
-    path = Path(path)
-    return tomllib.loads(path.read_text(encoding="utf-8")).get("rejected", []) if path.exists() else []
-
-
 def known_identities(data: Path) -> set[str]:
     """Alles, was schon bei einem Akteur steht oder abgelehnt wurde."""
-    return Actors(data).identities() | {r["id"] for r in load_rejected(data / "rejected.toml")}
+    return Actors(data).identities() | {r["id"] for r in Memory(data).rejections()}
 
 
 # --- Einträge in die Datendateien -------------------------------------------------------------
@@ -196,24 +190,10 @@ def add_entry(data: Path, c: Candidate) -> Actor:
     return actor
 
 
-def _append(path: Path, block: str) -> None:
-    new = path.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + block
-    tomllib.loads(new)  # wirft, wenn der Block die Datei zerstört
-    path.write_text(new, encoding="utf-8")
-
-
-def _q(text: str) -> str:
-    return json.dumps(text, ensure_ascii=False)  # JSON-Zeichenketten sind gültiges TOML
-
-
 def add_rejected(data: Path, c: Candidate, reason: str, today: date) -> None:
     """Lehnt die Adresse ab, bei Tanzenden die Person, außer der Fund ergänzt nur einen bekannten Akteur."""
-    path = data / "rejected.toml"
-    if not path.exists():
-        path.write_text("# Abgelehnte Funde. Der Lauf schlägt sie nie wieder vor.\n", encoding="utf-8")
     ident = f"youtube:{c.youtube}" if c.youtube else min(person_ids(c.name)) if is_person(c) and not (c.actor and c.url) else normalize_url(c.url)
-    rows = [("id", ident), ("name", c.name), ("url", c.url), ("reason", one_line(reason)), ("date", today.isoformat())]
-    _append(path, "[[rejected]]\n" + "\n".join(f"{k} = {_q(v)}" for k, v in rows if v) + "\n")
+    Memory(data).reject(ident, c.name, c.url, one_line(reason), c.actor or "", today)
 
 
 def check_data(data: Path) -> None:
@@ -316,13 +296,14 @@ class GitHub:
     def update_issue(self, number: int, title: str, body: str) -> None:
         self._call("PATCH", f"/issues/{number}", json={"title": title, "body": body})
 
-    def cleanup_prs(self, prefix: str) -> list[dict]:
-        """Alle PRs des Aufräumers, auch geschlossene: Ein geschlossener PR heißt „behalten“."""
-        found, page = [], 1
-        while pulls := self._call("GET", "/pulls", params={"state": "all", "per_page": 100, "page": page}):
-            found += [p for p in pulls if p["head"]["ref"].startswith(prefix)]
-            page += 1
-        return found
+    def open_cleanup_prs(self, prefix: str) -> list[dict]:
+        pulls = self._call("GET", "/pulls", params={"state": "open", "per_page": 100})
+        return [p for p in pulls if p["head"]["ref"].startswith(prefix)]
+
+    def declined_cleanup_prs(self, prefix: str) -> list[dict]:
+        """Zuletzt ohne Merge geschlossene PRs des Aufräumers. Die neuesten hundert PRs genügen, siehe cleanup.record_kept."""
+        pulls = self._call("GET", "/pulls", params={"state": "closed", "sort": "updated", "direction": "desc", "per_page": 100})
+        return [p for p in pulls if p["head"]["ref"].startswith(prefix) and not p["merged_at"]]
 
     def create_issue(self, title: str, body: str) -> dict:
         return self._call("POST", "/issues", json={"title": title, "body": body, "labels": [LABEL]})
@@ -431,6 +412,9 @@ def propose(gh: GitHub, data: Path, c: Candidate, limit: int = MAX_OPEN, review:
     if describe is not None:
         c = validate(describe(c))
     c = with_actor(actors := Actors(data), c)
+    if c.actor and (before := Memory(data).rejections(c.actor)):
+        shown = " · ".join(f"{r.get('url') or r['id']}" + (f" ({r['reason']})" if r.get("reason") else "") for r in before)
+        c = replace(c, facts={**c.facts, "Schon abgelehnt": f"bei diesem Akteur: {shown}"})
     issue = gh.create_issue(issue_title(c), issue_body(c, actors.get(c.actor)))
     return Outcome("issue", f"Issue #{issue['number']} angelegt: {c.name}")
 

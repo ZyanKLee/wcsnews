@@ -6,7 +6,6 @@ from pathlib import Path
 from datetime import date, datetime, timezone
 
 from wcsnews.actors import Actors
-from wcsnews.community import update_status
 from wcsnews.feeds import RetryClient, TemporaryFailure, episode_links, parse_articles, parse_feed, plain_text, run_queue, slugify
 from wcsnews.model import Item
 from wcsnews.store import ItemStore, new_items
@@ -77,13 +76,6 @@ def test_store_roundtrip_sorts_newest_first(tmp_path):
     assert store.load() == []
     store.save([item("https://e/old", published="2026-11-01T10:00:00+00:00"), item("https://e/new")])
     assert [i.url for i in store.load()] == ["https://e/new", "https://e/old"]
-
-
-def test_status_remembers_first_failure_day():
-    first = update_status({}, {"https://a/": False}, date(2026, 12, 1))
-    later = update_status(first, {"https://a/": False}, date(2026, 12, 5))
-    assert later["https://a/"]["down_since"] == "2026-12-01"
-    assert update_status(later, {"https://a/": True}, date(2026, 12, 6))["https://a/"]["down_since"] is None
 
 
 def test_site_escapes_foreign_text_and_writes_pages(tmp_path):
