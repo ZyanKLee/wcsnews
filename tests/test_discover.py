@@ -149,19 +149,45 @@ def test_festival_hosts_become_event_sites(data):
     assert found.site_kind == "event"
 
 
-def test_one_festival_does_not_make_a_calendar_a_festival_and_the_card_asks(data):
+def test_dates_all_over_the_place_make_a_calendar_and_one_festival_changes_nothing(data):
     url = "https://kalender.example/"
-    write_events(data, [("Party", url, "Linz", "party"), ("Social", url, "Linz", "party"), ("Fest", url, "Leipzig", "festival")])
+    rows = [("Party", url, "Linz", "party"), ("Social", url, "Linz", "party"), ("Abend", url, "Wels", "party"), ("Fest", url, "Leipzig", "festival")]
+    write_events(data, rows)
+    [found] = d.from_events(client({url: page(body="x")}), data, PLACES, [], gaps=True)
+    assert (found.site_kind, found.region) == ("info", "Überregional")
+    write_events(data, rows + [("Kurs", url, "Linz", "party")])  # Linz überwiegt: eine Gruppe, die auch auswärts tanzt
     [found] = d.from_events(client({url: page(body="x")}), data, PLACES, [], gaps=True)
     assert (found.site_kind, found.region) == ("community", "Linz")
-    assert found.facts["Art und Ort"].endswith("mehrere Städte: Linz (2), Leipzig (1)")
 
 
-def test_festivals_need_half_of_the_dates_and_one_city_raises_no_question(data):
-    url = "https://halb.example/"
-    write_events(data, [("Party", url, "Linz", "party"), ("Fest", url, "Linz", "festival")])
+@pytest.mark.parametrize("name,description,region", [
+    ("Westie Community", "Partys und Workshops", ""), ("Westies", "Termine in Bayern", "Bayern"), ("Swing Ruhrgebiet", "", "Ruhrgebiet"),
+    ("WCS Leipzig", "Termine", "Leipzig"), ("Swing", "Termine in Leipzig", ""), ("Swing", "Für Deutschland", ""), ("Swing", "Mehr auf swing.de", ""), ("Swing", "Für NRW", "Nordrhein-Westfalen"),
+    ("Swing", "Für Österreich und die Schweiz", ""),
+])
+def test_a_calendar_covers_a_region_only_if_it_says_so(name, description, region):
+    assert d.calendar_region(name, description, PLACES) == region
+
+
+@pytest.mark.parametrize("host,title,expected", [
+    ("baroqueswing.example", "Baroque Swing 2027", "event"), ("swingvester.example", "Swingvester", "event"),
+    ("wcsgermanopen.example", "German Open WCS 2027", "event"), ("switchxperience.example", "SwitchXperience", "event"),
+    ("colognecallingwcs.example", "Cologne Calling - WSDC Trial Event", "event"), ("wcs-festival.example", "WCS Festival 2027", "event"),
+    ("wcs-linz.example", "Workshop Weekend mit Anna Muster", ""),  # eine Gruppe mit einem Workshop-Wochenende
+    ("wcs-linz.example", "Linz Workshop Weekend", ""),  # die Stadt belegt nichts
+])
+def test_a_festival_site_bears_the_name_of_its_event(host, title, expected):
+    entry = d.event_hosts([{"title": title, "day": "2027-01-01", "url": f"https://{host}/", "city": "Linz", "type": "festival"}], [])[host]
+    assert d.kind_by_events(entry, host) == expected
+
+
+def test_many_festivals_make_a_calendar_and_several_days_count_without_the_label(data):
+    url = "https://kalender.example/"
+    write_events(data, [("Kalender Swing", url, "Linz", "festival"), ("Swing Leipzig", url, "Leipzig", "festival")])
     [found] = d.from_events(client({url: page(body="x")}), data, PLACES, [], gaps=True)
-    assert found.site_kind == "event" and "Art und Ort" not in found.facts
+    assert (found.site_kind, found.region) == ("info", "Überregional")
+    longer = {"title": "Chaos Swing", "day": "2027-01-01", "end_day": "2027-01-03", "url": "https://chaos.example/", "type": "sonstiges"}
+    assert d.kind_by_events(d.event_hosts([longer], [])["chaos.example"], "Chaos Swing") == "event"
 
 
 def test_idn_hosts_are_the_same_host():
