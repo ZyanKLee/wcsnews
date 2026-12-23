@@ -323,3 +323,9 @@ id = "youtube:UC4pOBX31Cnc8_wFHeoqvoEw"
 name = "Skylar Pritchard"
 reason = "seit über 365 Tagen kein Beitrag"
 date = "2026-12-23"
+
+[[rejected]]
+id = "person:michelle-welter"
+name = "Michelle Welter"
+reason = "keine Profile, Websites etc gefunden"
+date = "2026-12-23"
