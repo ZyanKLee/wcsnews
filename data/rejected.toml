@@ -268,3 +268,10 @@ name = "Emeline Rochefeuille"
 url = "https://youtube.com/@EmelineRochefeuille"
 reason = "Emeline ist Französin"
 date = "2026-12-23"
+
+[[rejected]]
+id = "namensschild.westiecommunity.de"
+name = "Westiecommunity"
+url = "https://namensschild.westiecommunity.de/"
+reason = "Die Seite ist hauptsächlich ein kommerzieller Namensschild-Konfigurator mit Warenkorb und Bestellfunktion, keine inhaltliche Szene- oder Gruppenseite."
+date = "2026-12-23"
