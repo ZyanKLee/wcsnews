@@ -281,3 +281,9 @@ id = "youtube:UCY2T5pj_FVmfNu9BhkRGIww"
 name = "Nerdy WCS"
 reason = "aus den USA"
 date = "2026-12-23"
+
+[[rejected]]
+id = "person:raphael-pile"
+name = "Raphaël Pile"
+reason = "er ist Franzose aus Lille"
+date = "2026-12-23"
