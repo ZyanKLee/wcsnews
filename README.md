@@ -140,7 +140,7 @@ Warum wir so speichern, steht in [ADR 1](docs/adr/0001-quellen-nach-akteur-speic
 ## Neue Quellen vorschlagen und aufnehmen
 
 Neue Quellen laufen über Issues, nicht über Handarbeit in den TOML-Dateien. Passt ein Fund nach Name oder Domain zu einem
-bekannten Akteur, nennt ihn die Karte unter „Gehört zu“, und `ok` ergänzt nur dessen Adresse. Was Sie bei ihm früher abgelehnt haben, steht unter „Schon abgelehnt“. Stimmt die Zuordnung nicht,
+bekannten Akteur, nennt ihn die Karte unter „Gehört zu“ (ein Allerweltsname wie „WCS Festival“ zählt nur bei gleicher Schreibweise oder gleichem Ort), und `ok` ergänzt nur dessen Adresse. Was Sie bei ihm früher abgelehnt haben, steht unter „Schon abgelehnt“. Stimmt die Zuordnung nicht,
 genügt ein Kommentar („gehört zu WCS Linz“, „eigener Eintrag“). Der Ablauf:
 
 1. **Vorschlag:** Ein Fund wird als Issue mit Etikett `kandidat` angelegt, mit Karte (Art, Adresse, Ort,

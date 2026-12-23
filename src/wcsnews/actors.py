@@ -80,6 +80,16 @@ def slug_for(name: str) -> str:
     return re.sub(r"(?<![a-z0-9])west-?coast-?swing(?![a-z0-9])", "wcs", text)[:50].strip("-")
 
 
+# Diese Wörter unterscheiden niemanden: „WCS Festival“ und „Westcoast Swing Festival“ sind zwei Veranstalter.
+COMMON_WORDS = set("""wcs swing dance dancing tanz tanzen festival festivals event events party partys parties community club verein
+    connection social socials workshop workshops weekend championship championships open international net com de the und and""".split())
+
+
+def is_common(name: str) -> bool:
+    """Besteht der Name nur aus Allerweltswörtern, nennt also weder Ort noch Eigennamen?"""
+    return set(slug_for(name).split("-")) <= COMMON_WORDS
+
+
 # --- Ein Akteur -------------------------------------------------------------------------------
 
 
@@ -304,13 +314,19 @@ class Actors:
                 found |= person_ids(actor.name)
         return found
 
-    def owner(self, name: str, *urls: str) -> str:
-        """Kennung des Akteurs, zu dem ein Fund vermutlich gehört, sonst leer: gleicher Name oder Domain seiner Seite."""
-        if found := self.find(name):
+    def owner(self, name: str, *urls: str, region: str = "") -> str:
+        """Kennung des Akteurs, zu dem ein Fund vermutlich gehört, sonst leer: gleicher Name oder Domain seiner Seite.
+        Ein Name aus Allerweltswörtern zählt nur, wenn er gleich geschrieben ist oder der Ort stimmt."""
+        if (found := self.find(name)) and self._same_name(self._actors[found], name, region):
             return found
         hosts = {host_of(u) for u in urls if u}
         owners = {actor.id for actor in self for a in actor.addresses if a.type == "page" and host_of(a.url) in hosts}
         return owners.pop() if len(owners) == 1 else ""
+
+    @staticmethod
+    def _same_name(actor: Actor, name: str, region: str) -> bool:
+        spelled = [re.sub(r"[^a-z0-9]", "", fold(n)) for n in (actor.name, name)]
+        return not is_common(name) or spelled[0] == spelled[1] or bool(region) and fold(region) == fold(actor.region)
 
     def find(self, text: str) -> str:
         """Kennung zu einer Kennung oder einem Namen, sonst leer."""
@@ -334,7 +350,8 @@ class Actors:
                 raise ValueError(f"Den Akteur „{id}“ gibt es nicht")
         else:
             base = slug_for(fields["name"]) or "akteur"
-            id = next(i for i in (base, *(f"{base}-{n}" for n in range(2, 99))) if i not in self._actors)
+            place = slug_for(f"{fields['name']} {fields.get('region', '')}")  # lieber wcs-festival-muenchen als wcs-festival-2
+            id = next(i for i in (base, place, *(f"{base}-{n}" for n in range(2, 99))) if i not in self._actors)
             actor = Actor(id, fields["name"])
         mine = {a.identity for a in actor.addresses}
         new = [a for a in addresses if a.identity not in mine]

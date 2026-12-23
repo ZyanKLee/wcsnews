@@ -110,3 +110,23 @@ def test_collection_links_what_visitors_can_use(tmp_path):
     [entry] = Actors(folder(tmp_path, wcs_linz=text)).collection()
     assert entry["links"] == [("Feed (RSS)", "https://wcs-linz.example/feed"), ("YouTube", f"https://www.youtube.com/channel/{UC}"),
                               ("Kalender (iCal)", "https://wcs-linz.example/ics")]  # die Schnittstelle für Programme fehlt
+
+
+FESTIVAL = f'name = "WCS Festival"\nregion = "Düsseldorf"\n\n[[address]]\nkey = "youtube"\ntype = "youtube"\nyoutube = "{UC}"\n'
+
+
+@pytest.mark.parametrize("name,region,expected", [
+    ("Westcoast Swing Festival", "München", ""), ("Westcoast Swing Festival", "", ""),  # anderer Veranstalter
+    ("WCS-Festival", "", "wcs-festival"), ("West Coast Swing Festival", "Düsseldorf", "wcs-festival"),
+    ("WCS Linz", "Wels", "wcs-linz"),  # der Name nennt den Ort schon
+])
+def test_a_common_name_alone_proves_nothing(tmp_path, name, region, expected):
+    actors = Actors(folder(tmp_path, wcs_festival=FESTIVAL, wcs_linz=SITE))
+    assert actors.owner(name, "https://www.fremd.example/", region=region) == expected
+
+
+def test_a_second_actor_of_that_name_is_told_apart_by_its_place(tmp_path):
+    actors = Actors(folder(tmp_path, wcs_festival=FESTIVAL))
+    page = [Address("seite", "page", {"url": "https://www.fremd.example/"})]
+    assert actors.extended("", page, name="Westcoast Swing Festival", region="München").id == "wcs-festival-muenchen"
+    assert actors.extended("", page, name="Westcoast Swing Festival").id == "wcs-festival-2"
