@@ -1,14 +1,16 @@
 {
- "albatros-passau": {
+ "wcs-stuttgart": {
+  "blog": {
+   "since": "2026-12-24",
+   "url": "https://wcsstuttgart.dance/feed.xml"
+  },
+  "kalender": {
+   "since": "2026-12-24",
+   "url": "https://wcsstuttgart.dance/calendar.ics"
+  },
   "seite": {
    "since": "2026-12-24",
-   "url": "https://albatros-passau.de/"
-  }
- },
- "psv-worms-wcs": {
-  "seite": {
-   "since": "2026-12-24",
-   "url": "https://psv-worms.de/west-coast-swing.html"
+   "url": "https://wcsstuttgart.dance/"
   }
  }
 }

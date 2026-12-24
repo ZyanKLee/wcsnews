@@ -287,21 +287,6 @@
    "end_day": "2027-01-03"
   },
   {
-   "title": "W̶C̶S̶ ̶P̶r̶a̶c̶t̶i̶c̶e̶ ̶N̶i̶g̶h̶t̶",
-   "day": "2027-01-01",
-   "time": "19:00",
-   "location": "Adalbertsteinweg 208, 52066 Aachen, DE",
-   "url": "https://westiecommunity.de/event/wcs-und-zouk-practice-night-2-areas-3/",
-   "region": "",
-   "actor": "fomo-dance",
-   "address": "kalender",
-   "type": "party",
-   "city": "Aachen",
-   "lat": 50.7764,
-   "lon": 6.0839,
-   "end_day": ""
-  },
-  {
    "title": "Mein Tanzstudio West Coast Swing Party",
    "day": "2027-01-01",
    "time": "20:00",
@@ -1592,7 +1577,7 @@
    "end_day": ""
   },
   {
-   "title": "Chaos Swing",
+   "title": "DRESDEN: Chaos Swing WEEKEND",
    "day": "2027-01-22",
    "time": "",
    "location": "Dresdner Str. 47, 01156 Dresden-Cossebaude, DE",
@@ -1634,6 +1619,21 @@
    "city": "Passau",
    "lat": 48.5748,
    "lon": 13.461,
+   "end_day": ""
+  },
+  {
+   "title": "DRESDEN: Chaos Swing Party am Freitag davor",
+   "day": "2027-01-22",
+   "time": "20:00",
+   "location": "Dresdner Str. 47, 01156 Dresden-Cossebaude, DE",
+   "url": "https://www.chaosswing.de/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Dresden",
+   "lat": 51.0493,
+   "lon": 13.7381,
    "end_day": ""
   },
   {
@@ -1832,6 +1832,21 @@
    "end_day": ""
   },
   {
+   "title": "DRESDEN: Chaos Swing Party am Samstag mittendrin",
+   "day": "2027-01-23",
+   "time": "20:00",
+   "location": "Dresdner Str. 47, 01156 Dresden-Cossebaude, DE",
+   "url": "https://www.chaosswing.de/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Dresden",
+   "lat": 51.0493,
+   "lon": 13.7381,
+   "end_day": ""
+  },
+  {
    "title": "WCS Party",
    "day": "2027-01-23",
    "time": "20:15",
@@ -1919,6 +1934,21 @@
    "city": "Hannover",
    "lat": 52.3745,
    "lon": 9.7386,
+   "end_day": ""
+  },
+  {
+   "title": "DRESDEN: Chaos Swing Party am Sonntag fast danach",
+   "day": "2027-01-24",
+   "time": "20:00",
+   "location": "Dresdner Str. 47, 01156 Dresden-Cossebaude, DE",
+   "url": "https://www.chaosswing.de/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Dresden",
+   "lat": 51.0493,
+   "lon": 13.7381,
    "end_day": ""
   },
   {
@@ -5654,6 +5684,21 @@
    "city": "Bremen",
    "lat": 53.0758,
    "lon": 8.8072,
+   "end_day": ""
+  },
+  {
+   "title": "First Steps West Coast Swing",
+   "day": "2027-04-03",
+   "time": "10:00",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/first-steps-west-coast-swing-3/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "workshop",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
    "end_day": ""
   },
   {
