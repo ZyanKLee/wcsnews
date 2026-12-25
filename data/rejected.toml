@@ -354,3 +354,17 @@ id = "youtube:UCs9i_iUEMv5ZSqUvt-9tOew"
 name = "Benji's Adventures"
 reason = "Der Kanal handelt von Planet-Coaster- und Zoo-Spielen; West Coast Swing oder ein Bezug zum deutschsprachigen Raum sind nicht belegt."
 date = "2026-12-23"
+
+[[rejected]]
+id = "swingvester.com"
+name = "SwingVester"
+url = "https://www.swingvester.com/"
+reason = "SwingVester ist ein ticketpflichtiges mehrtägiges West-Coast-Swing-Festival mit Workshops und Wettbewerben und fällt damit unter kommerzielle Festivals."
+date = "2026-12-25"
+
+[[rejected]]
+id = "swingofmusic.com"
+name = "Swing of Music"
+url = "https://www.swingofmusic.com/"
+reason = "Das ist ein kommerzielles WCS-Festival mit Tickets, Wettbewerben und Hotelangebot."
+date = "2026-12-25"
