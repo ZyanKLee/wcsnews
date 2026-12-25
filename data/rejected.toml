@@ -374,3 +374,10 @@ id = "person:erika-labude"
 name = "Erika Labude"
 reason = "keine persönliche Webseite, Profil ist Kanal gefunden"
 date = "2026-12-25"
+
+[[rejected]]
+id = "youtube:UCtKVt_yidcGeqtGb5lBakcg"
+actor = "wcs-austria"
+name = "West Coast Swing Austria"
+reason = "YouTube Channel enthält keine erwähnenswerte Inhalte, abgesehen vom BroAm Podcast, der schon als Podcast bereit steht"
+date = "2026-12-25"
