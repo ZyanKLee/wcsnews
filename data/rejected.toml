@@ -368,3 +368,9 @@ name = "Swing of Music"
 url = "https://www.swingofmusic.com/"
 reason = "Das ist ein kommerzielles WCS-Festival mit Tickets, Wettbewerben und Hotelangebot."
 date = "2026-12-25"
+
+[[rejected]]
+id = "person:erika-labude"
+name = "Erika Labude"
+reason = "keine persönliche Webseite, Profil ist Kanal gefunden"
+date = "2026-12-25"
