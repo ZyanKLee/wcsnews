@@ -1,16 +1,62 @@
 {
- "wcs-stuttgart": {
-  "blog": {
-   "since": "2026-12-25",
-   "url": "https://wcsstuttgart.dance/feed.xml"
-  },
-  "kalender": {
-   "since": "2026-12-25",
-   "url": "https://wcsstuttgart.dance/calendar.ics"
-  },
-  "seite": {
-   "since": "2026-12-25",
-   "url": "https://wcsstuttgart.dance/"
+ "dominik-neugebauer": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UC5AHX_H4rBCx1m7hkAp43_w"
+  }
+ },
+ "giulia-rusch": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UC_1EcXAkgR_mDE1dfDT2W3g"
+  }
+ },
+ "hep-cat-club": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCwJsacQBL2HsVMNvJ9gxl7w"
+  }
+ },
+ "joshua-maina": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCgn_v9H6f4Ygycakg1ZBhnw"
+  }
+ },
+ "spring-time-swing": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UC2lACkKlXsBE4ExLqObln1g"
+  }
+ },
+ "swingtzerland": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCLCQ5COgo_0W1vUXTUfb2pw"
+  }
+ },
+ "wcs-festival": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCWApxWvuZt481aZrWI0-USw"
+  }
+ },
+ "wcs-regensburg": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCRbnl2pr1eejAIW2C1GydYA"
+  }
+ },
+ "wcs-ruhrgebiet": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCnfcfLSbQuwLPBqvLUR7-EA"
+  }
+ },
+ "westysession-hamburg": {
+  "youtube": {
+   "since": "2026-12-26",
+   "url": "UCVKXkHjN4FnRfLGsgzbrJ7g"
   }
  }
 }

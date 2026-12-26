@@ -1,51 +1,6 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "events": [
-  {
-   "title": "WCS 3 Raum Christmas Party",
-   "day": "2026-12-25",
-   "time": "19:30",
-   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
-   "url": "https://wcsstuttgart.dance/calendar/#event=announce-783-2026-12-25",
-   "region": "Stuttgart",
-   "actor": "wcs-stuttgart",
-   "address": "kalender",
-   "type": "party",
-   "city": "Stuttgart",
-   "lat": 48.7784,
-   "lon": 9.18,
-   "end_day": ""
-  },
-  {
-   "title": "Mein Tanzstudio West Coast Swing Party",
-   "day": "2026-12-25",
-   "time": "20:00",
-   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74b, 22041 Hamburg",
-   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "party",
-   "city": "Hamburg",
-   "lat": 53.5502,
-   "lon": 10.0013,
-   "end_day": ""
-  },
-  {
-   "title": "West Coast Swing Social",
-   "day": "2026-12-25",
-   "time": "21:00",
-   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
-   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "party",
-   "city": "Bremen",
-   "lat": 53.0758,
-   "lon": 8.8072,
-   "end_day": ""
-  },
   {
    "title": "WCS Party (UG) - Motto 3x3 Songs Stealing",
    "day": "2026-12-26",
@@ -6749,6 +6704,36 @@
    "city": "München",
    "lat": 48.1371,
    "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "Connecting Europe: Workshops mit Jerome Speck",
+   "day": "2027-04-25",
+   "time": "14:00",
+   "location": "Gneisenaustr. 16, 80992 München, DE",
+   "url": "https://www.dancewithus.live/events/jerome-speck.html",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "workshop",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
+   "end_day": ""
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-04-25",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "party",
+   "city": "Hildesheim",
+   "lat": 52.1527,
+   "lon": 9.9518,
    "end_day": ""
   }
  ]
