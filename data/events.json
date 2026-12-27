@@ -2,36 +2,6 @@
  "updated": "2026-12-27",
  "events": [
   {
-   "title": "[Beginner] Bootcamp West Coast Swing @weRK36",
-   "day": "2026-12-27",
-   "time": "15:00",
-   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
-   "url": "https://fomo.dance/",
-   "region": "",
-   "actor": "fomo-dance",
-   "address": "kalender",
-   "type": "workshop",
-   "city": "Berlin",
-   "lat": 52.5174,
-   "lon": 13.3951,
-   "end_day": ""
-  },
-  {
-   "title": "After X-Mas West Coast Swing Party @weRK36",
-   "day": "2026-12-27",
-   "time": "18:00",
-   "location": "Ella-Barowsky-Str. 70, 10829 Berlin, DE",
-   "url": "https://fomo.dance/",
-   "region": "",
-   "actor": "fomo-dance",
-   "address": "kalender",
-   "type": "party",
-   "city": "Berlin",
-   "lat": 52.5174,
-   "lon": 13.3951,
-   "end_day": ""
-  },
-  {
    "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
    "day": "2026-12-27",
    "time": "20:00",
@@ -1829,6 +1799,21 @@
    "city": "Münster",
    "lat": 51.9625,
    "lon": 7.6252,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Beginner Weekend (Sa/So, 8h insg.) - MUC",
+   "day": "2027-01-24",
+   "time": "10:30",
+   "location": "InterMissionMove, Tumblingerstr. 34a, 80337 München, DE",
+   "url": "https://hepcatclub.com",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "workshop",
+   "city": "München",
+   "lat": 48.1371,
+   "lon": 11.5754,
    "end_day": ""
   },
   {
