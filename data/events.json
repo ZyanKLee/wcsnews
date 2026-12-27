@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "events": [
   {
    "title": "[Beginner] Bootcamp West Coast Swing @weRK36",
@@ -1849,7 +1849,7 @@
   {
    "title": "West Coast Swing Sunday Social",
    "day": "2027-01-24",
-   "time": "15:00",
+   "time": "14:30",
    "location": "Freizeitheim Linden, Windheimstraße 4, 30451 Hannover",
    "url": "https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-sunday-social-hannover-1x9gqx/",
    "region": "Hannover",
@@ -6719,6 +6719,21 @@
    "city": "Hildesheim",
    "lat": 52.1527,
    "lon": 9.9518,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Lounge Montag",
+   "day": "2027-04-26",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "party",
+   "city": "Braunschweig",
+   "lat": 52.2647,
+   "lon": 10.5236,
    "end_day": ""
   }
  ]
