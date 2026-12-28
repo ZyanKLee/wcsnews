@@ -381,3 +381,23 @@ actor = "wcs-austria"
 name = "West Coast Swing Austria"
 reason = "YouTube Channel enthält keine erwähnenswerte Inhalte, abgesehen vom BroAm Podcast, der schon als Podcast bereit steht"
 date = "2026-12-25"
+
+[[rejected]]
+id = "youtube:UCanWqU75pVS-glspaU9UNBg"
+name = "Bret & Joëlle Navarre"
+reason = "seit über 365 Tagen kein Beitrag"
+date = "2026-12-28"
+
+[[rejected]]
+id = "mannheim.tanz-loft.de"
+name = "Tanzloft Mannheim"
+url = "https://mannheim.tanz-loft.de/"
+reason = "Die Seite bewirbt eine kommerzielle Tanzschule mit Kursen als Hauptinhalt und nennt eine GmbH."
+date = "2026-12-28"
+
+[[rejected]]
+id = "tanzschule-hoffmann.de/paartanz/westcoastswing"
+name = "West Coast Swing Tanzkurse - Braunschweigs 5* Tanzschule"
+url = "https://tanzschule-hoffmann.de/paartanz/westcoastswing/"
+reason = "Die Fundangaben zeigen eine kommerzielle Tanzschule, deren Angebot hauptsächlich aus Kursen besteht."
+date = "2026-12-28"
