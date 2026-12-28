@@ -1,36 +1,6 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "events": [
-  {
-   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
-   "day": "2026-12-27",
-   "time": "20:00",
-   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
-   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "party",
-   "city": "Hildesheim",
-   "lat": 52.1527,
-   "lon": 9.9518,
-   "end_day": ""
-  },
-  {
-   "title": "WCS Übungsabend - Let’s Move",
-   "day": "2026-12-28",
-   "time": "",
-   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
-   "url": "https://fomo.dance/",
-   "region": "",
-   "actor": "fomo-dance",
-   "address": "kalender",
-   "type": "party",
-   "city": "Denzlingen",
-   "lat": 48.0669,
-   "lon": 7.8863,
-   "end_day": ""
-  },
   {
    "title": "Dancing Week - WCS Practice Night",
    "day": "2026-12-28",
@@ -6974,6 +6944,51 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "Outdoor???",
+   "day": "2027-04-27",
+   "time": "19:00",
+   "location": "Schlossplatz, 76131 Karlsruhe, DE",
+   "url": "https://duckduckgo.com/?q=west+coast+swing+karlsruhe",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "stammtisch",
+   "city": "Karlsruhe",
+   "lat": 49.0069,
+   "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "Peer Practice",
+   "day": "2027-04-27",
+   "time": "19:00",
+   "location": "Röntgenstr. 1, 76133 Karlsruhe, DE",
+   "url": "https://www.wcs-ka.de/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "workshop",
+   "city": "Karlsruhe",
+   "lat": 49.0069,
+   "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "Social WCS",
+   "day": "2027-04-27",
+   "time": "20:30",
+   "location": "Röntgenstr. 1, 76133 Karlsruhe, DE",
+   "url": "https://wcs-ka.de/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Karlsruhe",
+   "lat": 49.0069,
+   "lon": 8.4034,
    "end_day": ""
   }
  ]

@@ -1,16 +1,1 @@
-{
- "wcs-stuttgart": {
-  "blog": {
-   "since": "2026-12-27",
-   "url": "https://wcsstuttgart.dance/feed.xml"
-  },
-  "kalender": {
-   "since": "2026-12-27",
-   "url": "https://wcsstuttgart.dance/calendar.ics"
-  },
-  "seite": {
-   "since": "2026-12-27",
-   "url": "https://wcsstuttgart.dance/"
-  }
- }
-}
+{}
