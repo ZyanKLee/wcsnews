@@ -1,21 +1,6 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "events": [
-  {
-   "title": "WCS Practice Lounge Montag",
-   "day": "2026-12-28",
-   "time": "19:30",
-   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
-   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-montag-braunschweig-1mf5zj/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "sonstiges",
-   "city": "Braunschweig",
-   "lat": 52.2647,
-   "lon": 10.5236,
-   "end_day": ""
-  },
   {
    "title": "[Practise / Party] West Coast Swing @TanzschuleKeller",
    "day": "2026-12-29",
@@ -1460,7 +1445,7 @@
    "title": "Workshop West Coast Swing",
    "day": "2027-01-17",
    "time": "13:00",
-   "location": "Aula Gorch-Fock-Straße (TTC Oldenburg), 26127 Oldenburg",
+   "location": "Aula Gorch-Fock-Straße (TTC Oldenburg), 26135 Oldenburg",
    "url": "https://www.wcs-hannover.de/events/2027-01-17-workshop-west-coast-swing-oldenburg-1t5hnp/",
    "region": "Hannover",
    "actor": "wcs-hannover",
@@ -4052,21 +4037,6 @@
    "end_day": ""
   },
   {
-   "title": "Tanznacht „Last Friday Swing“ (Drunken Sailor Festival-Party)",
-   "day": "2027-02-26",
-   "time": "20:30",
-   "location": "Haus der Jugend / Tanzschule, Hamburg-Harburg",
-   "url": "https://www.wcs-hannover.de/events/2027-02-26-tanznacht-last-friday-swing-drunken-sailor-festi-hamburg-14dsfh/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "party",
-   "city": "Hamburg",
-   "lat": 53.5502,
-   "lon": 10.0013,
-   "end_day": ""
-  },
-  {
    "title": "WCS Open Training (freier Übungsabend)",
    "day": "2027-02-26",
    "time": "20:30",
@@ -4079,6 +4049,21 @@
    "city": "Luzern",
    "lat": 47.0521,
    "lon": 8.3058,
+   "end_day": ""
+  },
+  {
+   "title": "Tanznacht „Last Friday Swing“ (Drunken Sailor Festival-Party)",
+   "day": "2027-02-26",
+   "time": "21:00",
+   "location": "Hamburg Dance Academy, Stader Str. 2–4, 21075 Hamburg-Harburg",
+   "url": "https://www.wcs-hannover.de/events/2027-02-26-tanznacht-last-friday-swing-drunken-sailor-festi-hamburg-14dsfh/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "party",
+   "city": "Hamburg",
+   "lat": 53.5502,
+   "lon": 10.0013,
    "end_day": ""
   },
   {
@@ -7409,6 +7394,66 @@
    "city": "Karlsruhe",
    "lat": 49.0069,
    "lon": 8.4034,
+   "end_day": ""
+  },
+  {
+   "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
+   "day": "2027-04-28",
+   "time": "18:30",
+   "location": "Elbe-Werkstätten, Südring 38, 22303 Hamburg",
+   "url": "https://www.wcs-hannover.de/events/laufend-westie-wednesday-wcs-party-mit-schnupperstunde-hamburg-yyzmfv/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "party",
+   "city": "Hamburg",
+   "lat": 53.5502,
+   "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Lounge Mittwoch",
+   "day": "2027-04-28",
+   "time": "19:30",
+   "location": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
+   "url": "https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "sonstiges",
+   "city": "Braunschweig",
+   "lat": 52.2647,
+   "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Practice Night",
+   "day": "2027-04-28",
+   "time": "20:30",
+   "location": "Tanzloft Stuttgart, Leuschnerstraße 36, Stuttgart",
+   "url": "https://wcsstuttgart.dance/calendar/#event=announce-797-2027-04-28",
+   "region": "Stuttgart",
+   "actor": "wcs-stuttgart",
+   "address": "kalender",
+   "type": "party",
+   "city": "Stuttgart",
+   "lat": 48.7784,
+   "lon": 9.18,
+   "end_day": ""
+  },
+  {
+   "title": "Mini Social",
+   "day": "2027-04-28",
+   "time": "21:00",
+   "location": "Südring 31, 59423 Unna, DE",
+   "url": "https://westiecommunity.de/event/mini-social/2027-04-28/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Unna",
+   "lat": 51.5349,
+   "lon": 7.689,
    "end_day": ""
   }
  ]
