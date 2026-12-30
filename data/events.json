@@ -32,21 +32,6 @@
    "end_day": ""
   },
   {
-   "title": "WCS Party - VORSILVESTER PARTY",
-   "day": "2026-12-30",
-   "time": "20:00",
-   "location": "Langgasse 80b, 6460 Imst, AT",
-   "url": "https://fomo.dance/",
-   "region": "",
-   "actor": "fomo-dance",
-   "address": "kalender",
-   "type": "party",
-   "city": "Imst",
-   "lat": 47.2382,
-   "lon": 10.7407,
-   "end_day": ""
-  },
-  {
    "title": "Weekly Social bei Westiefeld",
    "day": "2026-12-31",
    "time": "20:15",
@@ -254,6 +239,21 @@
    "city": "Braunschweig",
    "lat": 52.2647,
    "lon": 10.5236,
+   "end_day": ""
+  },
+  {
+   "title": "Übungsabend - Let's Move",
+   "day": "2027-01-05",
+   "time": "20:00",
+   "location": "Markgrafenstr. 125/3, 79211 Denzlingen, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Denzlingen",
+   "lat": 48.0669,
+   "lon": 7.8863,
    "end_day": ""
   },
   {
@@ -1064,6 +1064,21 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-01-15",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
    "end_day": ""
   },
   {
@@ -2372,6 +2387,21 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-01-29",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
+   "end_day": ""
+  },
+  {
    "title": "Tanznacht „Last Friday Swing“",
    "day": "2027-01-29",
    "time": "21:00",
@@ -2834,6 +2864,21 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-02-05",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
    "end_day": ""
   },
   {
@@ -3629,6 +3674,21 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-02-19",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
    "end_day": ""
   },
   {
@@ -4547,6 +4607,21 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-03-05",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
+   "end_day": ""
+  },
+  {
    "title": "WCS Intensive mit Hanna & Jérôme | Handy Moves 📱",
    "day": "2027-03-05",
    "time": "20:15",
@@ -5264,6 +5339,21 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-03-19",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
    "end_day": ""
   },
   {
@@ -6062,6 +6152,21 @@
    "end_day": ""
   },
   {
+   "title": "WCS Party",
+   "day": "2027-04-02",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
+   "end_day": ""
+  },
+  {
    "title": "WCS Intensive mit Hanna & Jérôme |",
    "day": "2027-04-02",
    "time": "20:15",
@@ -6794,6 +6899,21 @@
    "city": "Hamburg",
    "lat": 53.5502,
    "lon": 10.0013,
+   "end_day": ""
+  },
+  {
+   "title": "WCS Party",
+   "day": "2027-04-16",
+   "time": "20:00",
+   "location": "Willstätter Gymnasium, Innerer Laufer Platz 11, 90403 Nürnberg, DE",
+   "url": "https://fomo.dance/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Nürnberg",
+   "lat": 49.4539,
+   "lon": 11.0773,
    "end_day": ""
   },
   {
