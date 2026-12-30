@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "events": [
   {
    "title": "Westie Wednesday – WCS Party mit Schnupperstunde",
@@ -7439,6 +7439,51 @@
    "city": "Unna",
    "lat": 51.5349,
    "lon": 7.689,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social bei Westiefeld",
+   "day": "2027-04-29",
+   "time": "20:15",
+   "location": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
+   "url": "https://www.wcs-hannover.de/events/laufend-weekly-social-bei-westiefeld-bielefeld-11cs9l/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "party",
+   "city": "Bielefeld",
+   "lat": 52.0191,
+   "lon": 8.531,
+   "end_day": ""
+  },
+  {
+   "title": "Weekly Social Night",
+   "day": "2027-04-29",
+   "time": "20:30",
+   "location": "Machabäerstr. 28, 50668 Köln, DE",
+   "url": "https://westiecommunity.de/event/weekly-social-night/2027-04-29/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Köln",
+   "lat": 50.9384,
+   "lon": 6.96,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Social Dance",
+   "day": "2027-04-29",
+   "time": "21:00",
+   "location": "Duisburger Strasse 93-95, 40479 Düsseldorf, DE",
+   "url": "https://westiecommunity.de/event/west-coast-swing-social-dance-18/2027-04-29/",
+   "region": "",
+   "actor": "fomo-dance",
+   "address": "kalender",
+   "type": "party",
+   "city": "Düsseldorf",
+   "lat": 51.2254,
+   "lon": 6.7763,
    "end_day": ""
   }
  ]
