@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "events": [
   {
    "title": "Swingvester",
@@ -15,36 +15,6 @@
    "lat": 48.1565,
    "lon": 14.0244,
    "end_day": "2027-01-03"
-  },
-  {
-   "title": "Mein Tanzstudio West Coast Swing Party",
-   "day": "2027-01-01",
-   "time": "20:00",
-   "location": "Tanzschule Mein Tanzstudio, Rantzaustraße 74b, 22041 Hamburg",
-   "url": "https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "party",
-   "city": "Hamburg",
-   "lat": 53.5502,
-   "lon": 10.0013,
-   "end_day": ""
-  },
-  {
-   "title": "West Coast Swing Social",
-   "day": "2027-01-01",
-   "time": "21:00",
-   "location": "Tanzarena Hastedt, Alfred-Nobel-Straße 7A, 28207 Bremen",
-   "url": "https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/",
-   "region": "Hannover",
-   "actor": "wcs-hannover",
-   "address": "kalender",
-   "type": "party",
-   "city": "Bremen",
-   "lat": 53.0758,
-   "lon": 8.8072,
-   "end_day": ""
   },
   {
    "title": "WCS Party",
@@ -3362,6 +3332,21 @@
    "end_day": ""
   },
   {
+   "title": "West Coast Swing Masterclass mit Fabio Zanardelli",
+   "day": "2027-02-14",
+   "time": "20:00",
+   "location": "Hamburg (genaue Location via westcoastswing-hamburg.net)",
+   "url": "https://www.wcs-hannover.de/events/2027-02-14-west-coast-swing-masterclass-mit-fabio-zanardell-hamburg-11c7vf/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "festival",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
+   "end_day": ""
+  },
+  {
    "title": "WCS Practice Lounge Montag",
    "day": "2027-02-15",
    "time": "19:30",
@@ -5054,6 +5039,21 @@
    "city": "Hildesheim",
    "lat": 52.1527,
    "lon": 9.9518,
+   "end_day": ""
+  },
+  {
+   "title": "West Coast Swing Masterclass mit Fabio Zanardelli",
+   "day": "2027-03-14",
+   "time": "20:00",
+   "location": "Hamburg (genaue Location via westcoastswing-hamburg.net)",
+   "url": "https://www.wcs-hannover.de/events/2027-03-14-west-coast-swing-masterclass-mit-fabio-zanardell-hamburg-142fac/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "festival",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
    "end_day": ""
   },
   {
@@ -7097,6 +7097,21 @@
    "end_day": ""
   },
   {
+   "title": "West Coast Swing Masterclass mit Fabio Zanardelli",
+   "day": "2027-04-18",
+   "time": "20:00",
+   "location": "Hamburg (genaue Location via westcoastswing-hamburg.net)",
+   "url": "https://www.wcs-hannover.de/events/2027-04-18-west-coast-swing-masterclass-mit-fabio-zanardell-hamburg-3oikuv/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "festival",
+   "city": "Hannover",
+   "lat": 52.3745,
+   "lon": 9.7386,
+   "end_day": ""
+  },
+  {
    "title": "WCS Practice Lounge Montag",
    "day": "2027-04-19",
    "time": "19:30",
@@ -7694,6 +7709,21 @@
    "city": "Stuttgart",
    "lat": 48.7784,
    "lon": 9.18,
+   "end_day": ""
+  },
+  {
+   "title": "Sonntags-Übungsabend (inkl. West Coast Swing)",
+   "day": "2027-05-02",
+   "time": "20:00",
+   "location": "ADTV Tanzschule Bodscheller, Bahnhofsplatz 7, 31134 Hildesheim",
+   "url": "https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/",
+   "region": "Hannover",
+   "actor": "wcs-hannover",
+   "address": "kalender",
+   "type": "sonstiges",
+   "city": "Hildesheim",
+   "lat": 52.1527,
+   "lon": 9.9518,
    "end_day": ""
   }
  ]
